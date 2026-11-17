@@ -1,0 +1,182 @@
+"""Fetch a validated calendar snapshot once per Pelican build."""
+from datetime import date, datetime, timedelta, timezone
+from calendar import monthrange
+from pathlib import Path
+from urllib.parse import urlencode, urlparse, quote
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+from http.client import IncompleteRead, RemoteDisconnected
+from time import sleep
+import logging
+from zoneinfo import ZoneInfo
+import json
+from concurrent.futures import ThreadPoolExecutor
+from pelican import signals
+
+ZONE = ZoneInfo('America/New_York')
+TYPES = {'all': None, 'aa': 'AA', 'al-anon': 'Al-Anon', 'other': 'Other'}
+FIELDS = ('mid', 'title', 'startDateTime', 'endDateTime', 'calType', 'modeType', 'room', 'zoomRoom')
+PUBLIC_DETAILS = ('description', 'zoomLink', 'zid', 'zoomPasscode', 'zoomInvitation')
+
+def fetch_json(request, timeout):
+    """Retry complete reads of public GET responses after transient failures."""
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                return json.load(response)
+        except HTTPError as error:
+            error.close()
+            if error.code not in (408, 429, 500, 502, 503, 504):
+                raise
+            failure = error
+        except (TimeoutError, URLError, ConnectionError, IncompleteRead, RemoteDisconnected) as error:
+            failure = error
+        if attempt == 2:
+            raise RuntimeError('Calendar request failed after 3 attempts: ' + request.full_url) from failure
+        delay = 2 ** attempt
+        logging.getLogger(__name__).warning(
+            'Calendar request interrupted (%s); retrying in %ss: %s',
+            type(failure).__name__, delay, request.full_url)
+        sleep(delay)
+
+
+def fetch_detail(base, mid, timeout):
+    request = Request(base.rstrip('/') + '/' + quote(mid, safe=''), headers={'Accept': 'application/json'})
+    data = fetch_json(request, timeout)
+    if not isinstance(data, dict) or data.get('mid') != mid:
+        raise ValueError('Invalid public meeting detail')
+    return data
+
+def recurrence_label(raw):
+    if not raw.get('isRecurring'):
+        return 'One-time meeting'
+    pattern = raw.get('recurrencePattern') or {}
+    unit = {'daily':'day', 'weekly':'week', 'monthly':'month', 'yearly':'year'}.get(pattern.get('type'))
+    if not unit:
+        return 'Recurring meeting'
+    interval = pattern.get('interval') or 1
+    text = 'Repeats every ' + (unit if interval == 1 else str(interval) + ' ' + unit + 's')
+    days = pattern.get('daysOfWeek') or []
+    if pattern.get('type') == 'weekly' and days:
+        text += ' on ' + ', '.join(str(day) for day in days)
+    if pattern.get('endDate'):
+        text += '; ends ' + str(pattern['endDate'])[:10]
+    elif pattern.get('numberOfOccurrences'):
+        text += '; ' + str(pattern['numberOfOccurrences']) + ' occurrences'
+    return text
+
+
+def instant(value):
+    if not isinstance(value, str):
+        raise ValueError('Invalid meeting timestamp')
+    result = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if result.tzinfo is None:
+        raise ValueError('Meeting timestamps must include a timezone')
+    return result
+
+def fetch_week(base, start, timeout):
+    params = urlencode({'startDate': start.isoformat()})
+    request = Request(base.rstrip('/') + '/week?' + params, headers={'Accept': 'application/json'})
+    data = fetch_json(request, timeout)
+    if not isinstance(data, list):
+        raise ValueError('Calendar feed must return an array')
+    return data
+
+def normalize(records):
+    unique = {}
+    for raw in records:
+        if not isinstance(raw, dict) or not isinstance(raw.get('title'), str) or not raw['title'].strip():
+            raise ValueError('Invalid meeting title')
+        start, end = instant(raw.get('startDateTime')), instant(raw.get('endDateTime'))
+        if end <= start or not isinstance(raw.get('calType'), list) or not all(isinstance(v, str) for v in raw['calType']):
+            raise ValueError('Invalid meeting interval or categories')
+        item = {key: raw.get(key, '') for key in FIELDS}
+        for key in ('mid', 'modeType', 'room', 'zoomRoom'):
+            if not isinstance(item[key], str):
+                raise ValueError('Invalid meeting ' + key)
+        # zoomRoom is a label, not a URL. Preserve it independently.
+        for key in PUBLIC_DETAILS:
+            value = raw.get(key) or ''
+            if not isinstance(value, str):
+                raise ValueError('Invalid public detail ' + key)
+            item[key] = value
+        if urlparse(item['zoomLink']).scheme != 'https' or not urlparse(item['zoomLink']).netloc:
+            item['zoomLink'] = ''
+        item['recurrenceLabel'] = recurrence_label(raw)
+        item['startDateTime'], item['endDateTime'] = start.isoformat(), end.isoformat()
+        unique[(item['mid'] or item['title'], item['startDateTime'], item['endDateTime'])] = item
+    return sorted(unique.values(), key=lambda m: (instant(m['startDateTime']), m['title']))
+
+def for_day(meetings, day, category):
+    start = datetime.combine(day, datetime.min.time(), ZONE)
+    end = datetime.combine(day + timedelta(days=1), datetime.min.time(), ZONE)
+    return [m for m in meetings if instant(m['startDateTime']) < end and instant(m['endDateTime']) > start
+            and (TYPES[category] is None or TYPES[category] in m['calType'])]
+
+def build_snapshot(settings, now=None, fetcher=fetch_week, detail_fetcher=fetch_detail):
+    now = now or datetime.now(timezone.utc)
+    today = now.astimezone(ZONE).date()
+    current_week = today - timedelta(days=(today.weekday() + 1) % 7)
+    month_start = today.replace(day=1)
+    start = month_start - timedelta(days=(month_start.weekday() + 1) % 7)
+    weeks = int(settings.get('CALENDAR_WEEKS', 5))
+    if not 1 <= weeks <= 12:
+        raise ValueError('CALENDAR_WEEKS must be between 1 and 12')
+    horizon = current_week + timedelta(weeks=weeks, days=-1)
+    month_end = horizon.replace(day=monthrange(horizon.year, horizon.month)[1])
+    end = month_end + timedelta(days=(5 - month_end.weekday()) % 7)
+    records = []
+    week_start = start
+    while week_start <= end:
+        records.extend(fetcher(settings['CALENDAR_FEED_URL'], week_start, settings.get('CALENDAR_TIMEOUT', 20)))
+        week_start += timedelta(weeks=1)
+    if settings.get('CALENDAR_FETCH_DETAILS', False):
+        mids = sorted({m['mid'] for m in records if isinstance(m, dict) and isinstance(m.get('mid'), str) and m['mid']})
+        def fetch(mid):
+            return mid, detail_fetcher(settings['CALENDAR_FEED_URL'], mid, settings.get('CALENDAR_TIMEOUT', 20))
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            details = dict(executor.map(fetch, mids))
+        # Enrich public display fields only; never replace occurrence times,
+        # room/mode, or categories with a recurring series' base instance.
+        records = [{**record, **{key: details.get(record.get('mid'), {}).get(key, record.get(key, ''))
+                    for key in PUBLIC_DETAILS}} for record in records]
+    meetings = normalize(records)
+    meetings = [m for m in meetings if instant(m['startDateTime']).astimezone(ZONE).date() <= end
+                and instant(m['endDateTime']).astimezone(ZONE).date() >= start]
+    return {'schemaVersion': 1, 'updatedAt': now.astimezone(timezone.utc).isoformat(),
+            'startDate': start.isoformat(), 'endDate': end.isoformat(), 'today': today.isoformat(),
+            'meetings': meetings}
+
+def prepare(pelican):
+    # Fail the build on network/schema errors. Never silently publish stale data.
+    try:
+        snapshot = build_snapshot(pelican.settings)
+    except Exception as error:
+        raise RuntimeError('Calendar update failed; do not deploy this build.') from error
+    pelican.settings['_CALENDAR_SNAPSHOT'] = snapshot
+
+def add_context(generator):
+    snapshot = generator.settings['_CALENDAR_SNAPSHOT']
+    today = date.fromisoformat(snapshot['today'])
+    groups = {}
+    for category in TYPES:
+        groups[category] = []
+        for meeting in for_day(snapshot['meetings'], today, category):
+            item = dict(meeting)
+            for key in ('start', 'end'):
+                time = instant(item[key + 'DateTime']).astimezone(ZONE)
+                item[key + 'Label'] = time.strftime('%I:%M %p').lstrip('0')
+            groups[category].append(item)
+    generator.context['calendar_snapshot'] = snapshot
+    generator.context['calendar_today'] = groups
+    generator.context['calendar_updated_label'] = instant(snapshot['updatedAt']).astimezone(ZONE).strftime('%B %d, %Y at %I:%M %p %Z')
+
+def write_snapshot(pelican):
+    output = Path(pelican.settings['OUTPUT_PATH']) / 'calendar'
+    output.mkdir(parents=True, exist_ok=True)
+    (output / 'meetings.json').write_text(json.dumps(pelican.settings['_CALENDAR_SNAPSHOT'], ensure_ascii=False), encoding='utf-8')
+
+def register():
+    signals.initialized.connect(prepare)
+    signals.generator_init.connect(add_context)
+    signals.finalized.connect(write_snapshot)

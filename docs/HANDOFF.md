@@ -1,0 +1,30 @@
+# Handoff and remaining launch work
+
+## Artwork and content
+
+- Design uses cream, deep green, sage, and rust; live text, SVG interface icons, and responsive layouts.
+- Homepage hero uses the user-supplied `theme/static/images/hero-building.png`, a building illustration without a logo overlay. The header logo remains sourced from ICR’s public site. The original interim `building.png` is no longer used by the homepage.
+- Verify board roster and planned giving copy before launch. Mission/history, public phone, parking rules, and resource links were sourced from https://ithacacommunityrecovery.org/. Confirm accessible entrance, room access, arrival instructions, and detailed parking directions with ICR; these have not been invented.
+- Fonts are optional Google Fonts with local serif/sans fallbacks.
+
+## Calendar
+
+Calendar administrators maintain https://ithaca-recovery.vercel.app/; ICR must identify the responsible owner. The local Pelican calendar plugin fetches a calendar snapshot covering complete months at build time, renders the build day’s category lists into HTML, and writes static JSON for date/day/week controls. Today is the default; the build timestamp and full-schedule link remain visible. The website no longer requires a runtime proxy or CORS changes.
+
+[Calendar integration instructions](../integrations/calendar/README.md) describe the hourly/manual GitHub Actions build workflow. It produces a static artifact; connect the actual host’s deployment step and push the workflow to the repository’s default branch to activate scheduled publication. Neither remote scheduling nor production deployment has been activated here. Failed calendar fetches abort the build, allowing deployment to preserve the previous successful site. Browser visual, keyboard, and mobile checks remain open.
+
+Event details preserve Zoom room labels, offer recurrence summaries, filters, and direct event links, and fetch attendee-facing detail fields during the build. Hack4Impact’s November 16 API update resolves the Zoom-data blocker: the rebuilt 263-occurrence snapshot includes 233 occurrences with joining links, IDs, and passcodes, plus 203 with invitations. Descriptions remain empty in the source data. The local build and 11 Python tests pass; JavaScript tests could not be rerun because Node.js is unavailable. See the calendar integration notes for verification details.
+
+## Forms and newsletter
+
+Contact, Rentals, and Volunteer now have native, styled forms matching the verified header fields in ICR’s existing outreach log. The rental Google Form URL is retained as unused reference configuration; these three pages no longer render iframe forms or old-site inquiry links.
+
+The prepared [Apps Script integration](../integrations/apps-script/README.md) routes to Info Requests, Rental Requests, and Volunteer Request. It adds server timestamps, preserves internal board fields, and sends notification email. No live Sheet modifications or test submissions were made. Deployment and recipients are still needed; submit buttons remain disabled with a phone fallback until configured.
+
+Newsletter signup remains separate, pending confirmation of its mailing list, explicit consent, and delivery integration. Before launch, test each deployed inquiry form while signed out and verify the correct tab, one row, notification, and visitor confirmation.
+
+## Verification and deployment
+
+Builds and internal link validation are completed locally. Browser/keyboard/mobile visual checks and published form/calendar checks remain open. No production deployment or domain change was made. Configure redirects on the actual host: `_redirects` works on hosts supporting Netlify-style files; other hosts need equivalent rules. WordPress query aliases `?page_id=1913` and `?page_id=4777` need server-level query matching, not path-only redirect rules.
+
+Confirm the canonical `.com` versus existing `.org` domain, configure forms, obtain final artwork, verify page inventory against the current CMS, and review content with ICR before switching production.

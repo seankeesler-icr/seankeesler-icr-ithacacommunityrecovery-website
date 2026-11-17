@@ -1,0 +1,42 @@
+name: Build website and calendar
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: calendar-build-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements.txt
+      - name: Test calendar and form logic
+        run: |
+          python -m unittest discover -s scripts -p 'test_*.py'
+          node scripts/test-calendar.cjs
+          node scripts/test-inquiries.cjs
+      - name: Build with fresh calendar data
+        run: python scripts/build.py --production
+      - name: Upload complete static site
+        uses: actions/upload-artifact@v4
+        with:
+          name: website
+          path: output/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      # Add the production host's deployment action here. It must run only
+      # after a successful build, and publish the entire output/ directory.

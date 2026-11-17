@@ -1,0 +1,31 @@
+# Python environments and bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Generated Pelican site and caches
+/output/
+/cache/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local configuration and credentials (keep example files shareable)
+.env
+.env.*
+!.env.example
+!.env.*.example
+/.aws/
+
+# Editor, OS, and temporary files
+.DS_Store
+._*
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.log

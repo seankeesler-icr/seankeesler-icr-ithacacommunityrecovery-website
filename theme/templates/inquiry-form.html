@@ -1,0 +1,22 @@
+{% set inquiry = INQUIRY_FORMS[page.form] %}
+<section class="inquiry-panel" aria-labelledby="inquiry-heading">
+  <div class="inquiry-intro"><p class="eyebrow">LET’S CONNECT</p><h2 id="inquiry-heading">{{ inquiry.heading }}</h2><p>Required fields are marked <span aria-hidden="true">*</span>.</p></div>
+  <form class="inquiry-form" method="post" action="{{ INQUIRY_ENDPOINT|e }}" data-connected="{{ 'true' if INQUIRY_ENDPOINT else 'false' }}">
+    <input type="hidden" name="kind" value="{{ page.form }}">
+    <input type="hidden" name="request_id" value="">
+    <input type="hidden" name="origin" value="">
+    <div class="form-grid">
+      <div><label for="first-name">First name <span aria-hidden="true">*</span></label><input id="first-name" name="first_name" autocomplete="given-name" maxlength="100" required></div>
+      <div><label for="last-name">Last name <span aria-hidden="true">*</span></label><input id="last-name" name="last_name" autocomplete="family-name" maxlength="100" required></div>
+      <div><label for="email">Email address <span aria-hidden="true">*</span></label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+      <div><label for="phone">Phone <span class="optional">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="50"></div>
+      <div class="full-width"><label for="message">{{ 'About your gathering' if page.form == 'rentals' else 'Your message' }} {% if inquiry.message_required %}<span aria-hidden="true">*</span>{% else %}<span class="optional">(optional)</span>{% endif %}</label>{% if page.form == 'rentals' %}<p id="message-hint" class="field-hint">Dates, group size, and whether you need a regular meeting space or a one-time rental.</p>{% endif %}<textarea id="message" name="message" rows="6" maxlength="5000" {% if inquiry.message_required %}required{% endif %} {% if page.form == 'rentals' %}aria-describedby="message-hint"{% endif %}></textarea></div>
+    </div>
+    <div class="form-trap" aria-hidden="true"><label for="website">Leave this blank</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <p class="form-privacy">Your details will be shared with ICR volunteers to respond to this inquiry. Please avoid including sensitive personal information.</p>
+    {% if not INQUIRY_ENDPOINT %}<p class="form-setup">Online inquiries are not available yet. Please call <a href="tel:6072168754">607-216-8754</a> to reach ICR.</p>{% endif %}
+    <button class="button" type="submit" disabled>{{ inquiry.button }} <span aria-hidden="true">→</span></button>
+    <p class="form-status" role="status" aria-live="polite" tabindex="-1"></p>
+    <noscript><p>Please enable JavaScript to send this form, or call <a href="tel:6072168754">607-216-8754</a>.</p></noscript>
+  </form>
+</section>
