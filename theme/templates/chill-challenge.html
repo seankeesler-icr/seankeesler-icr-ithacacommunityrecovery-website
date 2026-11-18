@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} | {{ SITENAME }}{% endblock %}
+{% block content %}
+<article class="chill-page">
+  <section class="chill-hero" aria-labelledby="chill-title">
+    <img class="chill-hero-photo" src="{{ SITEURL }}/theme/images/chill-challenge/chill-hero.jpg" alt="Community members gathering along Cayuga Lake for the Ithaca Chill Challenge" fetchpriority="high">
+    <div class="chill-hero-copy">
+      <p class="eyebrow">A NEW YEAR’S TRADITION FOR 518</p>
+      <h1 id="chill-title">Ithaca<br>Chill Challenge</h1>
+      <p class="chill-tagline">Dip or dodge.<br>Make a difference.</p>
+      <p>A little winter courage. A whole lot of community.</p>
+      <a class="button" href="https://ithacachillchallenge.org/home">Visit the event website <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+
+  <section class="chill-intro" aria-labelledby="chill-about">
+    <div><p class="eyebrow">TAKE THE CHALLENGE</p><h2 id="chill-about">A polar plunge<br>with a purpose.</h2></div>
+    <div class="prose">{{ page.content }}<p>Event dates, registration availability, and participant information are maintained on the <a href="https://ithacachillchallenge.org/home">official Chill Challenge website</a>.</p></div>
+  </section>
+
+  <section class="chill-twist" aria-labelledby="chill-twist-title">
+    <div class="chill-section-heading"><p class="eyebrow">HERE’S THE TWIST</p><h2 id="chill-twist-title">Your supporters get a vote.</h2><p>Participants raise donations through their own fundraising pages. Donors choose which side to support, and the higher total decides the outcome.</p></div>
+    <div class="chill-choices">
+      <div class="chill-choice"><span class="chill-choice-number" aria-hidden="true">01</span><h3>Dip</h3><p>Support a participant’s plunge into the lake. Bring on the cheers from shore!</p></div>
+      <div class="chill-choice"><span class="chill-choice-number" aria-hidden="true">02</span><h3>Dodge</h3><p>Help a participant stay dry. You can make a difference without getting your feet wet.</p></div>
+    </div>
+    <p class="chill-twist-note">Either way, donations support Ithaca Community Recovery.</p>
+  </section>
+
+  <section class="chill-involvement" aria-labelledby="chill-help">
+    <div class="chill-section-heading"><p class="eyebrow">THERE’S A PLACE FOR EVERYONE</p><h2 id="chill-help">How will you take part?</h2></div>
+    <div class="chill-actions">
+      <a href="https://ithacachillchallenge.org/home"><span class="eyebrow">PARTICIPATE</span><h3>Take the plunge</h3><p>Find the latest event details and registration information.</p><span class="chill-action-link">Explore the event ↗</span></a>
+      <a href="https://ithacachillchallenge.org/profile/search"><span class="eyebrow">DONATE</span><h3>Back a participant</h3><p>Find a fundraiser and put your support behind dip or dodge.</p><span class="chill-action-link">Find participants ↗</span></a>
+      <a href="https://ithacachillchallenge.org/faq"><span class="eyebrow">GET READY</span><h3>Plan your challenge</h3><p>Read the event team’s answers to common participant questions.</p><span class="chill-action-link">Read the FAQ ↗</span></a>
+      <a href="mailto:events@ithacachillchallenge.org"><span class="eyebrow">SPONSOR</span><h3>Show your support</h3><p>Ask the event team about corporate sponsorship opportunities.</p><span class="chill-action-link">Contact the event team ↗</span></a>
+    </div>
+  </section>
+
+  <section class="chill-moments" aria-labelledby="chill-gallery-title">
+    <div class="chill-section-heading"><p class="eyebrow">COLD WATER. WARM COMMUNITY.</p><h2 id="chill-gallery-title">A tradition worth sharing.</h2></div>
+    <div class="chill-gallery">
+      <img src="{{ SITEURL }}/theme/images/chill-challenge/dip.jpg" alt="Chill Challenge participants taking a dip in Cayuga Lake" loading="lazy" width="1000" height="700">
+      <img src="{{ SITEURL }}/theme/images/chill-challenge/community.jpg" alt="Chill Challenge participants and onlookers along the lakeshore" loading="lazy" width="1000" height="700">
+      <img src="{{ SITEURL }}/theme/images/chill-challenge/celebrate.jpg" alt="A line of Chill Challenge participants in the lake beside colorful balloons" loading="lazy" width="1000" height="700">
+    </div>
+    <p class="chill-gallery-note">Scenes from past Chill Challenges. <a href="https://ithacachillchallenge.org/event/archives">Explore previous years ↗</a></p>
+  </section>
+
+  <section class="chill-support" aria-labelledby="chill-impact">
+    <div><p class="eyebrow">KEEP 518 WELCOMING</p><h2 id="chill-impact">Every dip. Every dodge.<br>Every gift matters.</h2><p>Your support helps maintain the meeting spaces that bring our recovery community together at 518 West Seneca Street.</p></div>
+    <div class="chill-support-links"><a class="button" href="https://ithacachillchallenge.org/home">Visit the Chill Challenge website ↗</a><a href="{{ SITEURL }}/donate/">More ways to support ICR ›</a></div>
+  </section>
+</article>
+{% endblock %}

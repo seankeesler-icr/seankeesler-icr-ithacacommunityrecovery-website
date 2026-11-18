@@ -14,7 +14,7 @@ Your gift helps sustain a welcoming space for recovery and connection at 518.
 
 ## Ithaca Chill Challenge
 
-[Join or support the Chill Challenge](https://ithacachillchallenge.org), a New Year’s community fundraiser.
+[Join or support the Chill Challenge](../chill-challenge/), a New Year’s community fundraiser.
 
 ## Planned giving
 
