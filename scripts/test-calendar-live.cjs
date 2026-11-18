@@ -43,5 +43,18 @@ const options={api:'https://example.org/api/retrieve/meeting',snapshotURL:'/cale
   await assert.rejects(()=>broken('2026-11-03','2026-11-03'));
   const invalidSaved=c.createScheduleLoader({...options,fetcher:async url=>url===options.snapshotURL?response({...saved,schemaVersion:999}):response(null)});
   await assert.rejects(()=>invalidSaved('2026-11-03','2026-11-03'));
+  for(const apiFails of [false,true]){
+    const requested=[];
+    const apiOnly=c.createScheduleLoader({...options,allowFallback:false,fetcher:async url=>{
+      requested.push(url);
+      if(apiFails)throw Error('API unavailable');
+      return response([meeting]);
+    }});
+    if(apiFails)await assert.rejects(()=>apiOnly('2026-11-03','2026-11-03'));
+    else {const result=await apiOnly('2026-11-03','2026-11-03');assert.equal(result.source,'live');assert.equal(result.requestURLs.length,1);}
+    assert.ok(requested.every(url=>url.startsWith(options.api+'/range?')));
+    assert.ok(!requested.includes(options.snapshotURL));
+  }
+  console.log('Passed API-only demonstration: live success and failure never request saved data.');
   console.log('Passed live calendar requests, 31-day limit, overnight coverage, safe fields, caching, timeout, fallback, recovery, and total failure tests.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -29,6 +29,32 @@
     date.setUTCMonth(date.getUTCMonth()+direction);
     return date.toISOString().slice(0,10);
   }
+  const minuteFormat=new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  function daySegment(meeting,date){
+    function minutes(value){const p=Object.fromEntries(minuteFormat.formatToParts(new Date(value)).map(p=>[p.type,p.value]));return Number(p.hour)*60+Number(p.minute);}
+    const start=localDate(meeting.startDateTime)<date?0:minutes(meeting.startDateTime);
+    const end=localDate(meeting.endDateTime)>date?1440:minutes(meeting.endDateTime);
+    // A fall-back clock change can repeat an hour. Keep such meetings visible.
+    return {meeting,start,end:end>start?end:Math.min(1440,start+Math.max(1,(Date.parse(meeting.endDateTime)-Date.parse(meeting.startDateTime))/60000))};
+  }
+  function weekLayout(meetings,date){
+    const segments=meetings.map(m=>daySegment(m,date)).sort((a,b)=>a.start-b.start || a.end-b.end);
+    let group=[],groupEnd=-1;
+    function place(){
+      const ends=[];
+      for(const segment of group){
+        let lane=ends.findIndex(end=>end<=segment.start);
+        if(lane<0)lane=ends.length;
+        ends[lane]=segment.end;segment.lane=lane;
+      }
+      for(const segment of group)segment.lanes=ends.length;
+    }
+    for(const segment of segments){
+      if(segment.start>=groupEnd){place();group=[];}
+      group.push(segment);groupEnd=Math.max(groupEnd,segment.end);
+    }
+    place();return segments;
+  }
   function label(value, short = false) {
     return new Intl.DateTimeFormat('en-US', {timeZone:'UTC', weekday:short?'short':'long', month:short?'short':'long', day:'numeric', year:short?undefined:'numeric'}).format(new Date(value + 'T12:00:00Z'));
   }
@@ -55,18 +81,24 @@
       return start <= date && last >= date && (!categoryTypes[category] || m.calType.includes(categoryTypes[category]));
     });
   }
+  function roomLocation(room){
+    if(!room || !room.trim())return '';
+    const name=room.trim();
+    const floor=name.toLowerCase()==='unity room'?'Basement':name.toLowerCase()==='serenity room'?'First floor':'Second floor';
+    return name+' · '+floor;
+  }
   function safeLink(value) {
     try { const u = new URL(value); return u.protocol === 'https:' ? u.href : null; } catch { return null; }
   }
-  function matchesFilters(m, mode = '', room = '', query = '') {
-    return (!mode || m.modeType === mode) && (!room || m.room === room || m.zoomRoom === room) &&
+  function matchesFilters(m, mode = '', query = '', name = '') {
+    return (!name || m.title === name) && (!mode || m.modeType === mode) &&
       (!query.trim() || [m.title, m.description, m.room, m.zoomRoom, ...(m.calType || [])].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   }
   function validateSnapshot(snapshot) {
     if (!snapshot || snapshot.schemaVersion !== 1 || !validDate(snapshot.startDate) || !validDate(snapshot.endDate) || snapshot.endDate < snapshot.startDate || !Number.isFinite(Date.parse(snapshot.updatedAt))) throw Error('Invalid snapshot');
     return {...snapshot,meetings:normalize(snapshot.meetings),source:'saved'};
   }
-  function createScheduleLoader({api, snapshotURL, fetcher=fetch, now=()=>Date.now(), timeout=12000}) {
+  function createScheduleLoader({api, snapshotURL, fetcher=fetch, now=()=>Date.now(), timeout=12000, allowFallback=true}) {
     const cache=new Map(), pending=new Map();
     let saved;
     async function read(url){
@@ -89,17 +121,18 @@
       const request=(async()=>{
         // Include the preceding day so overnight meetings can continue into
         // the first visible day. Split months at the API's 31-day limit.
-        const requests=[];
+        const requests=[], requestURLs=[];
         for(let first=addDays(start,-1);first<=end;){
           const last=addDays(first,30)<end?addDays(first,30):end;
           const url=new URL(api.replace(/\/$/,'')+'/range');
           url.searchParams.set('startDate',first);url.searchParams.set('endDate',last);
+          requestURLs.push(url.href);
           requests.push(read(url.href).then(normalize));
           first=addDays(last,1);
         }
         const meetings=normalize((await Promise.all(requests)).flat());
         const fetchedAt=now();
-        const result={meetings,startDate:start,endDate:end,updatedAt:new Date(fetchedAt).toISOString(),fetchedAt,source:'live'};
+        const result={meetings,startDate:start,endDate:end,updatedAt:new Date(fetchedAt).toISOString(),fetchedAt,source:'live',requestURLs};
         // Keep only a small, recent cache; never present cached data as a fresh check.
         for(const [key,value] of cache)if(fetchedAt-value.fetchedAt>=60000)cache.delete(key);
         if(cache.size>=12)cache.delete(cache.keys().next().value);
@@ -112,27 +145,33 @@
     return async function(start,end,{force=false}={}){
       try{return await live(start,end,force);}
       catch(error){
+        if(!allowFallback)throw error;
         console.warn('Live calendar request failed; loading the saved schedule.',error);
         return await snapshot();
       }
     };
   }
   // Pure helpers also support deterministic timezone/category tests.
-  globalThis.ICRCalendar = {localDate, validDate, addDays, weekStart, viewDates, navigate, normalize, forDay, safeLink, matchesFilters, validateSnapshot, createScheduleLoader};
+  globalThis.ICRCalendar = {localDate, validDate, addDays, weekStart, viewDates, navigate, daySegment, weekLayout, normalize, forDay, safeLink, roomLocation, matchesFilters, validateSnapshot, createScheduleLoader};
   if (typeof document === 'undefined') return;
   const root = document.querySelector('[data-calendar]');
   if (!root) return;
   const $ = selector => root.querySelector(selector);
   const initialParams = new URL(location.href).searchParams;
+  const apiOnly=root.dataset.apiOnly==='true';
   let selected = validDate(initialParams.get('date') || '') ? initialParams.get('date') : localDate();
   let view = ['day','week','month'].includes(initialParams.get('view')) ? initialParams.get('view') : 'day';
   let sequence = 0;
-  const dayStates = new Map();
-  const getSchedule=createScheduleLoader({api:root.dataset.api,snapshotURL:root.dataset.snapshot});
+  const getSchedule=createScheduleLoader({api:root.dataset.api,snapshotURL:root.dataset.snapshot,allowFallback:!apiOnly});
+  if(apiOnly){
+    $('[data-meetings]').replaceChildren();
+    $('[data-updated]').textContent='API-only demonstration: waiting for live meetings. Saved fallback disabled.';
+    if($('[data-api-proof]'))$('[data-api-proof]').hidden=false;
+  }
   const category = root.dataset.category;
   $('[data-date]').value = selected;
   $('.calendar-toolbar').hidden = false;
-  $('[data-filters]').hidden = false;
+  $('[data-filters]').hidden = view==='day';
 
   function element(tag, text, cls) {
     const e = document.createElement(tag);
@@ -152,33 +191,94 @@
     if (localDate(m.endDateTime) > date) clock.append(element('small','Ends ' + label(localDate(m.endDateTime), true)));
     const body = element('div', undefined, 'meeting-body');
     body.append(element('h4', m.title));
-    const rooms = [m.room, m.zoomRoom && 'Zoom: '+m.zoomRoom].filter(Boolean);
-    if (rooms.length) body.append(element('p', rooms.join(' · '),'meeting-location'));
+    if(m.room)body.append(element('p',roomLocation(m.room),'meeting-location'));
     const tags = element('div', undefined, 'meeting-tags');
     for (const type of m.calType) {
       const badge=element('span',type);badge.dataset.type=type;tags.append(badge);
     }
     if(m.modeType){
-      const badge=element('span',m.modeType==='Remote'?'Zoom':m.modeType==='Hybrid'?'Hybrid · In person + Zoom':m.modeType);
+      const badge=element('span',m.modeType==='Remote'?'Zoom':m.modeType);
       badge.dataset.mode=m.modeType;tags.append(badge);
     }
     body.append(tags);
-    const more = element('details',undefined,'meeting-details');
-    const summary = element('summary','Meeting details');
-    summary.append(element('span',' for '+m.title,'sr-only'));
-    more.append(summary);
-    if (m.recurrenceLabel) more.append(element('p',m.recurrenceLabel));
+    const more = element('div',undefined,'meeting-details');
     if (m.description) more.append(element('p',m.description,'meeting-description'));
     const online = safeLink(m.zoomLink);
-    if (online) { const a=element('a','Join Zoom Meeting ↗','meeting-join');a.href=online;a.target='_blank';a.rel='noopener noreferrer';more.append(a); }
-    if (m.zid) more.append(element('p','Meeting ID: '+m.zid));
-    if (m.zoomPasscode) more.append(element('p','Passcode: '+m.zoomPasscode));
-    if (m.zoomInvitation) { const invitation=element('details');invitation.append(element('summary','Zoom invitation'),element('pre',m.zoomInvitation));more.append(invitation); }
-    if (['Hybrid','Remote'].includes(m.modeType) && !online) more.append(element('p','Online joining details are not supplied in the public calendar data.'));
-    if (m.mid) { const a=element('a','View this meeting in the recovery calendar ↗');a.href='https://ithaca-recovery.vercel.app/?mid='+encodeURIComponent(m.mid);more.append(a); }
+    if(online || m.zid || m.zoomPasscode){
+      const join=element('section',undefined,'meeting-online');
+      join.setAttribute('aria-label','Attend online');
+      if(online){const a=element('a','Join via Zoom ↗','meeting-join');a.href=online;a.target='_blank';a.rel='noopener noreferrer';join.append(a);}
+      const credentials=element('div',undefined,'meeting-credentials');
+      if(m.zid)credentials.append(element('p','Meeting ID: '+m.zid));
+      if(m.zoomPasscode)credentials.append(element('p','Passcode: '+m.zoomPasscode));
+      if(credentials.childElementCount)join.append(credentials);
+      more.append(join);
+    }
+    if (m.mid) { const a=element('a','Recovery calendar ↗');a.href='https://ithaca-recovery.vercel.app/?mid='+encodeURIComponent(m.mid);more.append(a); }
     body.append(more);
     item.append(clock, body);
     return item;
+  }
+  function openMeeting(meeting,date){
+    const dialog=element('dialog',undefined,'calendar-meeting-dialog');
+    dialog.setAttribute('aria-label',meeting.title);
+    const close=element('button','Close','calendar-retry');close.type='button';
+    close.addEventListener('click',()=>dialog.close());
+    const list=element('ul',undefined,'meeting-list');
+    list.append(card(meeting,date));dialog.append(close,element('p',label(date)),list);
+    document.body.append(dialog);
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    dialog.showModal();
+  }
+  function weekCalendar(dates,days,snapshot){
+    const layouts=days.map((meetings,i)=>weekLayout(meetings,dates[i]));
+    const segments=layouts.flat();
+    const firstHour=Math.min(7,...segments.map(s=>Math.floor(s.start/60)));
+    const lastHour=Math.max(22,...segments.map(s=>Math.ceil(s.end/60)));
+    const height=(lastHour-firstHour)*80;
+    const scroll=element('div',undefined,'calendar-week-scroll');
+    scroll.tabIndex=0;scroll.setAttribute('role','region');
+    scroll.setAttribute('aria-label','Weekly meeting calendar. Hours in Ithaca time. Scroll to see all days and times.');
+    const grid=element('div',undefined,'calendar-week-grid');
+    grid.append(element('div','Ithaca time','calendar-week-corner'));
+    for(const date of dates){
+      const heading=element('h3',(date===localDate()?'Today · ':'')+label(date,true),'calendar-week-heading');
+      if(date===localDate())heading.classList.add('is-today');grid.append(heading);
+    }
+    const axis=element('div',undefined,'calendar-week-axis');axis.style.height=height+'px';
+    for(let hour=firstHour;hour<lastHour;hour++){
+      const tick=element('div',(hour%12||12)+(hour<12?' AM':' PM'),'calendar-week-hour');
+      tick.style.top=((hour-firstHour)*80)+'px';axis.append(tick);
+    }
+    grid.append(axis);
+    for(let i=0;i<dates.length;i++){
+      const date=dates[i],column=element('section',undefined,'calendar-week-column');
+      column.style.height=height+'px';column.setAttribute('aria-label',label(date));
+      if(date===localDate())column.classList.add('is-today');
+      if(date<snapshot.startDate || date>snapshot.endDate){
+        column.append(element('p','Schedule unavailable','calendar-week-note'));column.classList.add('is-unavailable');
+      }else if(!layouts[i].length)column.append(element('p','No meetings','calendar-week-note'));
+      for(const segment of layouts[i]){
+        const m=segment.meeting,event=element('button',undefined,'calendar-week-event');event.type='button';
+        event.dataset.type=m.calType[0] || 'Other';
+        event.style.top=((segment.start-firstHour*60)/60*80)+'px';
+        event.style.height=((segment.end-segment.start)/60*80)+'px';
+        event.style.left=(segment.lane/segment.lanes*100)+'%';
+        event.style.width=(100/segment.lanes)+'%';
+        const time=timeFormat.format(new Date(m.startDateTime))+'–'+timeFormat.format(new Date(m.endDateTime));
+        const compactTime=timeFormat.formatRange(new Date(m.startDateTime),new Date(m.endDateTime));
+        event.append(element('span',compactTime,'calendar-week-event-time'),element('strong',m.title));
+        const badges=element('span',undefined,'meeting-tags');
+        if(m.modeType){const badge=element('span',m.modeType==='Remote'?'Zoom':m.modeType);badge.dataset.mode=m.modeType;badges.append(badge);}
+        event.append(badges);
+        if(segment.end-segment.start<45)event.classList.add('is-short');
+        event.title=[m.title,time,m.calType.join(', '),m.modeType,roomLocation(m.room)].filter(Boolean).join(' · ');
+        event.setAttribute('aria-label',m.title+', '+label(date)+', '+time+'. '+m.calType.join(', ')+'. '+(m.modeType||'')+'. Open meeting details.');
+        event.addEventListener('click',()=>openMeeting(m,date));column.append(event);
+      }
+      grid.append(column);
+    }
+    scroll.append(grid);return scroll;
   }
   async function load({force=false}={}) {
     if (!validDate(selected)) return;
@@ -186,15 +286,18 @@
     // Carry the same date and view through ordinary category links, including
     // opening a category in a new tab. URLs also preserve state on reload.
     const currentURL = new URL(location.href);
+    currentURL.searchParams.delete('apiOnly');
     currentURL.searchParams.set('view',view);
     currentURL.searchParams.set('date',selected);
     history.replaceState(null,'',currentURL);
     for(const link of root.querySelectorAll('.meeting-tabs a')){
       const url=new URL(link.href);
+      url.searchParams.delete('apiOnly');
       url.searchParams.set('view',view);
       url.searchParams.set('date',selected);
       link.href=url.href;
     }
+    $('[data-filters]').hidden=view==='day';
     const dates = viewDates(selected,view);
     const start = dates[0];
     $('[data-heading]').textContent = view==='month' ? new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'long',year:'numeric'}).format(new Date(start+'T12:00:00Z')) : view==='week' ? `${label(start,true)} – ${label(dates[6],true)}` : label(selected);
@@ -208,25 +311,36 @@
     $('[data-status]').textContent='Checking current meetings…';
     $('[data-retry]').hidden=true;
     root.setAttribute('aria-busy','true');
-    $('[data-refresh]').disabled=true;
     try {
       const snapshot=await getSchedule(start,dates.at(-1),{force});
       if(mine!==sequence)return;
       const data=snapshot.meetings;
-      const roomSelect=$('[data-room]'), previousRoom=roomSelect.value;
-      const rooms=[...new Set(data.filter(m=>!categoryTypes[category]||m.calType.includes(categoryTypes[category])).flatMap(m=>[m.room,m.zoomRoom]).filter(Boolean))].sort();
-      if(previousRoom && !rooms.includes(previousRoom))rooms.push(previousRoom);
-      roomSelect.replaceChildren(element('option','All rooms'));
-      roomSelect.firstChild.value='';
-      for(const room of rooms){const option=element('option',room);option.value=room;roomSelect.append(option);}
-      roomSelect.value=previousRoom;
+      const nameSelect=$('[data-name]'),previousName=nameSelect.value;
+      const names=[...new Set(data.filter(m=>!categoryTypes[category]||m.calType.includes(categoryTypes[category])).map(m=>m.title))].sort((a,b)=>a.localeCompare(b));
+      // Preserve a chosen meeting when browsing dates without its occurrences.
+      if(previousName && !names.includes(previousName))names.push(previousName);
+      nameSelect.replaceChildren(element('option','All meeting names'));
+      nameSelect.firstChild.value='';
+      for(const name of names){const option=element('option',name);option.value=name;nameSelect.append(option);}
+      nameSelect.value=previousName;
       // Navigation remains available outside the saved range: the live API
       // may cover dates that were not present when the site was built.
       $('[data-date]').removeAttribute('min');$('[data-date]').removeAttribute('max');
       $('[data-previous]').disabled=false;$('[data-next]').disabled=false;
       const updated = new Intl.DateTimeFormat('en-US',{timeZone:zone,dateStyle:'medium',timeStyle:'short'}).format(new Date(snapshot.updatedAt));
-      $('[data-updated]').textContent=snapshot.source==='live'?'Live schedule checked '+updated+' (Ithaca time).':'Live calendar unavailable. Showing the saved schedule from '+updated+' (Ithaca time).';
+      $('[data-updated]').hidden=snapshot.source==='live' && !apiOnly;
+      $('[data-updated]').textContent=snapshot.source==='live'?'':'Live calendar unavailable. Showing the saved schedule from '+updated+' (Ithaca time).';
       $('[data-retry]').hidden=snapshot.source==='live';
+      if(apiOnly){
+        $('[data-updated]').textContent='API-only: '+data.length+' occurrences received directly from the Calendar API. Checked '+updated+' (Ithaca time). No saved data used.';
+        if($('[data-api-requests]')){
+          $('[data-api-requests]').replaceChildren();
+          for(const url of snapshot.requestURLs){
+            const item=element('li'),link=element('a',url);
+            link.href=url;link.target='_blank';link.rel='noopener noreferrer';item.append(link);$('[data-api-requests]').append(item);
+          }
+        }
+      }
       if(dates.every(date=>date<snapshot.startDate || date>snapshot.endDate)) {
         $('[data-meetings]').replaceChildren();
         $('[data-status]').textContent='This date is outside the saved schedule ('+label(snapshot.startDate,true)+' – '+label(snapshot.endDate,true)+'). Open the full schedule for current meetings.';
@@ -253,8 +367,11 @@
         scroll.append(monthGrid);
         fragment.append(scroll);
       }
-      for(const date of dates){
-        const meetings=forDay(data,date,category).filter(m=>matchesFilters(m,$('[data-mode]').value,$('[data-room]').value,$('[data-search]').value));total+=meetings.length;
+      const days=dates.map(date=>forDay(data,date,category).filter(m=>view==='day' || matchesFilters(m,$('[data-mode]').value,$('[data-search]').value,$('[data-name]').value)));
+      if(view==='week')fragment.append(weekCalendar(dates,days,snapshot));
+      for(let dayIndex=0;dayIndex<dates.length;dayIndex++){
+        const date=dates[dayIndex],meetings=days[dayIndex];total+=meetings.length;
+        if(view==='week')continue;
         const available=date>=snapshot.startDate && date<=snapshot.endDate;
         if(view==='month'){
           const cell=element('section',undefined,'calendar-month-day');
@@ -296,18 +413,8 @@
           monthGrid.append(cell);
           continue;
         }
-        const section=element(view!=='day'?'details':'section',undefined,'meeting-day');
-        const heading=element('h3',date===localDate()?'Today · '+label(date,true):label(date,true));
-        if(view!=='day'){
-          section.classList.add('meeting-day-collapsible');
-          section.open=dayStates.get(date) ?? (view==='week' || date===localDate());
-          const summary=element('summary');
-          summary.append(heading,element('span',available?`${meetings.length} meeting${meetings.length===1?'':'s'}`:'Schedule unavailable','meeting-day-count'));
-          section.append(summary);
-          section.addEventListener('toggle',()=>{
-            if(section.isConnected)dayStates.set(date,section.open);
-          });
-        }else section.append(heading);
+        const section=element('section',undefined,'meeting-day');
+        section.append(element('h3',date===localDate()?'Today · '+label(date,true):label(date,true)));
         if(!available)section.append(element('p','This day is outside the saved schedule. Open the full schedule for current meetings.','calendar-empty'));
         else if(meetings.length){const list=element('ul',undefined,'meeting-list');for(const m of meetings)list.append(card(m,date));section.append(list);}
         else section.append(element('p','No meetings match this date and the selected filters.','calendar-empty'));
@@ -325,11 +432,12 @@
     } catch(error) {
       if(mine!==sequence)return;
       $('[data-meetings]').replaceChildren();
-      $('[data-updated]').textContent='The live calendar and saved schedule could not be loaded.';
+      $('[data-updated]').hidden=false;
+      $('[data-updated]').textContent=apiOnly?'API-only request failed. No saved schedule was requested or displayed.':'The live calendar and saved schedule could not be loaded.';
       $('[data-status]').textContent='Meetings are unavailable right now. Try again or open the full schedule below.';
       $('[data-retry]').hidden=false;
     } finally {
-      if(mine===sequence){root.removeAttribute('aria-busy');$('[data-refresh]').disabled=false;}
+      if(mine===sequence)root.removeAttribute('aria-busy');
     }
   }
   for(const b of root.querySelectorAll('[data-view]'))b.addEventListener('click',()=>{view=b.dataset.view;load();});
@@ -338,17 +446,15 @@
   $('[data-today]').addEventListener('click',()=>{selected=localDate();$('[data-date]').value=selected;load();});
   $('[data-date]').addEventListener('change',e=>{if(validDate(e.target.value)){selected=e.target.value;load();}});
   $('[data-retry]').addEventListener('click',()=>load({force:true}));
-  $('[data-refresh]').addEventListener('click',()=>load({force:true}));
   $('[data-mode]').addEventListener('change',load);
-  $('[data-room]').addEventListener('change',load);
+  $('[data-name]').addEventListener('change',load);
   $('[data-search]').addEventListener('input',load);
-  $('[data-clear]').addEventListener('click',()=>{$('[data-mode]').value='';$('[data-room]').value='';$('[data-search]').value='';load();});
-  // Refresh visible calendars every minute and when returning to the tab.
+  $('[data-clear]').addEventListener('click',()=>{$('[data-mode]').value='';$('[data-search]').value='';$('[data-name]').value='';load();});
+  // Refresh when returning to the tab; no periodic polling.
   // Avoid disrupting an expanded meeting's details while someone reads them.
   function refresh(){
-    if(!document.hidden && !root.hasAttribute('aria-busy') && !root.querySelector('.meeting-details[open]'))load();
+    if(!document.hidden && !root.hasAttribute('aria-busy') && !document.querySelector('.calendar-meeting-dialog[open]'))load();
   }
-  setInterval(refresh,60000);
   document.addEventListener('visibilitychange',refresh);
   load();
 })();

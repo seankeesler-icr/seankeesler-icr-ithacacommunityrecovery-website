@@ -90,10 +90,16 @@ class CalendarPluginTests(TestCase):
         self.assertNotIn('<script>',output)
         self.assertNotIn('<img src=x',output)
         self.assertIn('&lt;script&gt;',output)
-        self.assertIn('Unity Room - Zoom',output)
+        self.assertNotIn('Unity Room - Zoom',output)
+        self.assertIn('Attend online',output)
+        self.assertNotIn('Meeting details',output)
+        self.assertNotIn(meeting['recurrenceLabel'],output)
+        self.assertNotIn('<details',output)
+        self.assertIn('Unity Room · Basement',output)
+        self.assertNotIn('Full joining instructions',output)
         self.assertIn('https://example.org/join',output)
         self.assertIn('Passcode: code',output)
-        self.assertIn('Public invitation',output)
+        self.assertNotIn('Public invitation',output)
 
     def test_week_request_uses_documented_start_date_only(self):
         from io import BytesIO
@@ -171,8 +177,20 @@ class CalendarPluginTests(TestCase):
             CALENDARS={'all':{'url':'https://example.org'}},page={'calendar':'all'},
             calendar_snapshot=snapshot,calendar_today={'all':[]})
         self.assertIn('data-snapshot="../calendar/meetings.json"',html)
-        self.assertIn('src="../theme/calendar.js?v=20261117-live2"',html)
+        self.assertIn('src="../theme/calendar.js?v=20261118-compact-joining"',html)
         for page_url,expected in [
             ('http://localhost:8000/icr-new-meetings-page/','http://localhost:8000/calendar/meetings.json'),
             ('https://sean.keesler.org/icr/icr-new-meetings-page/','https://sean.keesler.org/icr/calendar/meetings.json')]:
             self.assertEqual(urljoin(page_url,'../calendar/meetings.json'),expected)
+
+    def test_api_demo_embeds_no_meetings_or_snapshot_reference(self):
+        from jinja2 import Environment, FileSystemLoader, StrictUndefined
+        environment=Environment(loader=FileSystemLoader(str(Path(__file__).resolve().parents[1]/'theme/templates')),undefined=StrictUndefined)
+        html=environment.get_template('calendar.html').render(
+            SITEURL='',CALENDAR_FEED_URL='https://example.org/api',
+            CALENDARS={'all':{'url':'https://example.org'}},
+            page={'calendar':'all','calendar_api_only':'true'})
+        self.assertIn('data-api-only="true"',html)
+        self.assertIn('<div data-meetings></div>',html)
+        self.assertNotIn('meetings.json',html)
+        self.assertNotIn('meeting-card',html)

@@ -1062,7 +1062,7 @@ label {
 
 .calendar-filters {
     display: grid;
-    grid-template-columns: minmax(180px, 1.5fr) 1fr 1fr auto;
+    grid-template-columns: minmax(150px, 1.2fr) minmax(170px, 1.5fr) 1fr auto;
     gap: 15px;
     align-items: end;
     margin: 0 0 28px
@@ -1260,7 +1260,7 @@ label {
 .meeting-body h4 { grid-column: 1; grid-row: 1; font-size: 21px; margin: 0; }
 .meeting-body > .meeting-tags { grid-column: 2; grid-row: 1; justify-content: flex-end; max-width: 340px; }
 .meeting-body > .meeting-location { grid-column: 1; grid-row: 2; margin: 0; font-size: 13px; }
-.meeting-body > .meeting-details { grid-column: 2; grid-row: 2; margin: 0; border: 0; padding: 0; }
+.meeting-body > .meeting-details { grid-column: 1 / -1; grid-row: 3; margin: 0; border: 0; padding: 0; }
 .meeting-body > .meeting-details > summary { font-size: 13px; text-align: right; }
 .meeting-body > .meeting-details[open] { grid-column: 1 / -1; grid-row: 3; border-top: 1px solid var(--border); padding-top: 8px; }
 .meeting-body > .meeting-details[open] > summary { text-align: left; }
@@ -1301,3 +1301,117 @@ label {
 }
 .calendar-freshness .calendar-updated { margin: 0; flex: 1 1 240px; }
 .calendar-freshness button { font-size: 13px; padding: 8px 12px; }
+
+.calendar-api-proof {
+    background: #edf3ef;
+    border: 1px solid #a8bfae;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font: 14px/1.6 'DM Sans', sans-serif;
+}
+.calendar-api-proof[hidden] { display: none; }
+.calendar-api-proof p { margin: 8px 0; }
+.calendar-api-proof ul { margin: 8px 0; padding-left: 20px; overflow-wrap: anywhere; }
+
+/* Seven day columns on a shared hourly scale; simultaneous events share lanes. */
+.calendar-week-scroll {
+    overflow: auto;
+    max-height: 780px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 20px 0;
+    background: #fffefa;
+    isolation: isolate;
+}
+.calendar-week-grid { display: grid; grid-template-columns: 72px repeat(7,minmax(165px,1fr)); min-width: 1227px; }
+.calendar-week-heading, .calendar-week-corner {
+    position: sticky; top: 0; z-index: 4; background: var(--green); color: white;
+    margin: 0; padding: 14px 8px; font: 600 13px/1.4 'DM Sans',sans-serif;
+    border-right: 1px solid #456055;
+}
+.calendar-week-corner { left: 0; z-index: 6; }
+.calendar-week-heading.is-today { background: var(--rust); }
+.calendar-week-axis { position: sticky; left: 0; z-index: 3; background: #f8f7f1; }
+.calendar-week-hour { position: absolute; left: 0; right: 0; padding: 3px 6px; border-top: 1px solid var(--border); font: 11px 'DM Sans',sans-serif; }
+.calendar-week-column {
+    position: relative; min-width: 0; border-left: 1px solid var(--border);
+    background: repeating-linear-gradient(to bottom, #d6d9d0 0, #d6d9d0 1px, transparent 1px, transparent 40px, #edefe7 40px, #edefe7 41px, transparent 41px, transparent 80px);
+}
+.calendar-week-column.is-today { background-color: #fff7ed; }
+.calendar-week-column.is-unavailable { background-color: #eeeee9; }
+.calendar-week-note { font: 12px/1.5 'DM Sans',sans-serif; padding: 8px; margin: 0; }
+.calendar-week-event {
+    position: absolute; box-sizing: border-box; min-height: 0; overflow: hidden;
+    border: 1px solid #b4c2ba; border-left: 4px solid #647d6d; border-radius: 5px;
+    background: #edf3ef; color: #263c3b; text-align: left;
+    padding: 5px; font: 12px/1.3 'DM Sans',sans-serif; cursor: pointer;
+}
+.calendar-week-event[data-type="AA"] { background: #edf4fc; border-left-color: #3c74a6; }
+.calendar-week-event[data-type="Al-Anon"] { background: #f4eef8; border-left-color: #8b55a8; }
+.calendar-week-event[data-type="Other"] { background: #fcf3e5; border-left-color: #ad782d; }
+.calendar-week-event { display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 2px; align-content: start; }
+.calendar-week-event > strong, .calendar-week-event-time { display: block; }
+.calendar-week-event > strong {
+    margin: 0;
+    align-self: start;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+.calendar-week-event-time { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.calendar-week-event .meeting-tags { margin: 0; flex-wrap: nowrap; overflow: hidden; }
+.calendar-week-event.is-short { grid-template-rows: auto minmax(0,1fr); }
+.calendar-week-event.is-short .meeting-tags { display: none; }
+.calendar-week-event .meeting-tags span { font-size: 9px; padding: 2px 4px; }
+.calendar-week-event:hover { filter: brightness(.97); z-index: 2; }
+.calendar-week-event:focus-visible { outline: 3px solid var(--rust); outline-offset: -3px; z-index: 2; }
+.calendar-meeting-dialog { width: min(800px,calc(100% - 32px)); max-height: 85vh; overflow: auto; padding: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--cream); color: var(--green); }
+.calendar-meeting-dialog::backdrop { background: #102e2680; }
+.calendar-meeting-dialog > p { font-size: 16px; margin: 12px 0; }
+.calendar-meeting-dialog .meeting-body { display: block; }
+.calendar-meeting-dialog .meeting-body > * { margin-bottom: 8px; }
+.calendar-meeting-dialog .meeting-body > .meeting-tags { justify-content: flex-start; }
+
+
+/* Keep the joining action and credentials together in a compact horizontal row. */
+.meeting-body > .meeting-details {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    padding-top: 4px;
+}
+.meeting-details > .meeting-description {
+    flex-basis: 100%;
+    margin: 0;
+}
+.meeting-online {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex: 1 1 auto;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.meeting-details .meeting-join {
+    padding: 8px 12px;
+    font: 500 14px/1.4 'DM Sans',sans-serif;
+    white-space: nowrap;
+}
+.meeting-credentials { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+.meeting-credentials p { margin: 0; font-size: 12px; }
+.meeting-details > a {
+    display: inline-block;
+    margin: 0;
+    font: 13px/1.5 'DM Sans',sans-serif;
+    margin-left: auto;
+}
+@media(max-width:600px) {
+    .meeting-details > a { margin-left: 0; }
+    .meeting-online { flex-basis: 100%; }
+}

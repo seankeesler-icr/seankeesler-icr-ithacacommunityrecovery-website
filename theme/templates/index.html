@@ -1,3 +1,45 @@
-{% extends "base.html" %}{% block content %}<section class="hero"><div class="hero-copy"><p class="eyebrow">WELCOME TO 518</p><h1>A place for recovery.<br>A place for community.</h1><p class="hero-description">Welcoming meeting spaces in the heart of Ithaca.</p><a class="button" href="{{ SITEURL }}/icr-new-meetings-page/">Find a meeting <span aria-hidden="true">›</span></a><svg class="sprig" viewBox="0 0 160 100" aria-hidden="true"><path d="M0 95Q60 50 140 20"/><path d="M25 77Q15 20 45 10Q60 47 25 77M50 61Q65 13 98 20Q88 52 50 61M70 48Q105 60 137 41Q111 23 70 48M25 78Q58 100 87 85Q63 65 25 78"/></svg></div><div class="hero-art"><img src="{{ SITEURL }}/theme/images/hero-building.png" alt="Line drawing of Ithaca Community Recovery’s home at 518 West Seneca Street" fetchpriority="high"></div></section>
-<section class="pathways" aria-label="How can we help?">{% for title,desc,url,icon in [('Find a meeting','Browse our welcoming recovery meetings.','icr-new-meetings-page/','people'),('Plan your visit','Get directions, parking info, and what to expect at 518.','visit/','pin'),('Rent a room','Welcoming spaces for meetings and events.','rentals/','calendar')] %}<a class="path-card" href="{{ SITEURL }}/{{ url }}"><span class="icon"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">{% if icon == 'people' %}<circle cx="24" cy="15" r="6"/><circle cx="9" cy="21" r="4"/><circle cx="39" cy="21" r="4"/><path d="M12 41v-6c0-13 24-13 24 0v6M2 41v-7q0-7 9-7M46 41v-7q0-7-9-7"/>{% elif icon == 'pin' %}<path d="M24 44S8 28 8 18a16 16 0 0 1 32 0c0 10-16 26-16 26Z"/><circle cx="24" cy="18" r="6"/>{% else %}<rect x="5" y="9" width="38" height="34" rx="3"/><path d="M5 19h38M14 4v11M34 4v11"/>{% endif %}</svg></span><span><h2>{{ title }}</h2><p>{{ desc }}</p></span><span class="arrow" aria-hidden="true">›</span></a>{% endfor %}</section>
-<section class="explore"><h2>Explore our meetings</h2><div>{% for label,url in [('AA Meetings','icr-aa-meetings/'),('Al-Anon Meetings','icr-al-anon/'),('Other Meetings','icr-other-meetings/')] %}<a href="{{ SITEURL }}/{{ url }}">{{ label }} <span aria-hidden="true">›</span></a>{% endfor %}</div></section><div id="subscribe" class="subscribe-strip"><p>Stay connected with 518 news, events, and announcements.</p><a href="{{ SITEURL }}/subscribe/">Sign up for our newsletter <span aria-hidden="true">↗</span></a></div>{% endblock %}
+{% extends "base.html" %}{% block content %}<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow">WELCOME TO 518</p>
+        <h1>A place for community recovery.</h1>
+        <p class="hero-description">Ithaca Community Recovery is a not-for-profit corporation serving as a community
+            resource. We provide safe, affordable, drug/alcohol free meeting and event space for 12 Step and other
+            recovery oriented groups, individuals and their families.</p><a class="button"
+            href="{{ SITEURL }}/icr-new-meetings-page/">Find a meeting <span aria-hidden="true">›</span></a><svg
+            class="sprig" viewBox="0 0 160 100" aria-hidden="true">
+            <path d="M0 95Q60 50 140 20" />
+            <path
+                d="M25 77Q15 20 45 10Q60 47 25 77M50 61Q65 13 98 20Q88 52 50 61M70 48Q105 60 137 41Q111 23 70 48M25 78Q58 100 87 85Q63 65 25 78" />
+        </svg>
+    </div>
+    <div class="hero-art"><img src="{{ SITEURL }}/theme/images/hero-building.png"
+            alt="Line drawing of Ithaca Community Recovery’s home at 518 West Seneca Street" fetchpriority="high"></div>
+</section>
+<section class="pathways" aria-label="How can we help?">{% for title,desc,url,icon in [('Volunteer with us','Give your
+    time and help keep 518 welcoming for everyone.','volunteer/','people'),('Plan your visit','Get directions, parking
+    info, and what to expect at 518.','visit/','pin'),('Rent a room','Welcoming spaces for meetings and
+    events.','rentals/','calendar')] %}<a class="path-card" href="{{ SITEURL }}/{{ url }}"><span class="icon"><svg
+                viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">{% if icon
+                == 'people' %}
+                <circle cx="24" cy="15" r="6" />
+                <circle cx="9" cy="21" r="4" />
+                <circle cx="39" cy="21" r="4" />
+                <path d="M12 41v-6c0-13 24-13 24 0v6M2 41v-7q0-7 9-7M46 41v-7q0-7-9-7" />{% elif icon == 'pin' %}
+                <path d="M24 44S8 28 8 18a16 16 0 0 1 32 0c0 10-16 26-16 26Z" />
+                <circle cx="24" cy="18" r="6" />{% else %}
+                <rect x="5" y="9" width="38" height="34" rx="3" />
+                <path d="M5 19h38M14 4v11M34 4v11" />{% endif %}
+            </svg></span><span>
+            <h2>{{ title }}</h2>
+            <p>{{ desc }}</p>
+        </span><span class="arrow" aria-hidden="true">›</span></a>{% endfor %}</section>
+<section class="explore">
+    <h2>Explore our meetings</h2>
+    <div>{% for label,url in [('AA Meetings','icr-aa-meetings/'),('Al-Anon Meetings','icr-al-anon/'),('Other
+        Meetings','icr-other-meetings/')] %}<a href="{{ SITEURL }}/{{ url }}">{{ label }} <span
+                aria-hidden="true">›</span></a>{% endfor %}</div>
+</section>
+<div id="subscribe" class="subscribe-strip">
+    <p>Stay connected with 518 news, events, and announcements.</p><a href="{{ SITEURL }}/subscribe/">Sign up for our
+        newsletter <span aria-hidden="true">↗</span></a>
+</div>{% endblock %}

@@ -2,11 +2,17 @@
 
 The browser fetches current meetings and attendee-facing fields directly from Hack4Impact’s public API. Pelican still builds a validated static snapshot and category-specific HTML as the fallback. Hosting stays static, without a proxy or Worker. Hack4Impact must continue allowing browser requests through CORS.
 
+## API-only demonstration
+
+Open `/calendar-api-demo/` (locally: `http://localhost:8000/calendar-api-demo/`). This page embeds no meeting cards or snapshot URL; its meeting container is empty until the browser receives live API data. It never requests the saved JSON, including after an API failure. A demonstration panel shows the API request URLs, received occurrence count, and check time. Day/Week/Month work in this mode. Category links return to the normal live calendar with saved-data fallback enabled; API-only mode is confined to the dedicated demonstration page. Reloading the page makes a fresh request.
+
+For an independent check, open the browser Network panel before reloading and filter by `range`: responses should come from `ithaca-recovery.vercel.app`. Filtering by `meetings.json` should show zero requests. Blocking the API and reloading should show an error with an empty calendar, proving the saved schedule cannot fill the demo. Regular calendar pages retain their fallback.
+
 ## Live requests and fallback
 
 - Each Day/Week/Month selection requests `/range?startDate=...&endDate=...`. The preceding day is included for overnight meetings; requests are split into at most 31 inclusive days.
 - Each fetch omits credentials, bypasses the browser HTTP cache, and has a 12-second timeout, including reading the body. Concurrent requests for the same view share a request. Successful results are cached in memory for up to 60 seconds to support filters without repeated API calls.
-- Visible pages check every 60 seconds and on tab return. Updates pause while a meeting’s details are open. Closing details allows the next scheduled check. A status above the meetings states when live data was checked. **Refresh now** bypasses the in-memory cache; live failures are also logged to the browser console.
+- There is no periodic polling. The calendar checks on page load, date/view changes, and tab return. Tab-return updates pause while a meeting’s details are open. Regular pages omit the live-check timestamp; saved-data fallback notices remain visible. Day view hides and ignores optional filters, while Week and Month retain them. Reloading the page starts with a fresh in-memory cache; live failures are also logged to the browser console.
 - Network, HTTP, JSON, or validation errors use `calendar/meetings.json` from the last successful deployed build. The page labels it as saved data with its original timestamp and offers **Try again**. Failed live requests are not cached, so the next check can recover.
 - Outside the saved date range, dates are marked unavailable rather than empty. If both live and saved data fail, the page shows an error and the full-calendar link. Navigation remains available to request other dates live.
 - Without JavaScript, the build-date HTML list remains available, explicitly labeled by date.
@@ -31,7 +37,7 @@ Each week uses `/week?startDate=YYYY-MM-DD` (Sunday through Saturday of the supp
 
 ## What visitors see
 
-Today is selected using Ithaca time, with Day, Week, and Month controls. Category links preserve the selected date and view. Category, format, room, and search filters apply to the loaded data. Month view is a calendar grid; Week view has collapsible days. Labels and colors distinguish fellowships and formats. Live recurrence information is summarized as recurring/one-time; actual occurrences and exceptions remain the upstream app’s responsibility.
+Today is selected using Ithaca time, with Day, Week, and Month controls. Category links preserve the selected date and view. Category, format, meeting-name, and search filters apply to the loaded data. Month view is a calendar grid; Week view has Sunday–Saturday columns, hourly rows in Ithaca time, and cards positioned by start time and duration. Concurrent meetings share horizontal lanes; overnight meetings continue in the following day’s column. Clicking a card opens full details in a dialog. The grid scrolls horizontally on smaller screens. Labels and colors distinguish fellowships and formats. Live recurrence information is summarized as recurring/one-time; actual occurrences and exceptions remain the upstream app’s responsibility.
 
 ## Scheduled rebuilds
 
@@ -61,7 +67,7 @@ Native events provide:
 - Expandable event details available with and without JavaScript.
 - Physical room, format, and separate Zoom room label.
 - Recurrence summaries; actual occurrences/exceptions remain the upstream app’s responsibility.
-- Search plus In Person/Hybrid/Remote and physical/Zoom room filters with JavaScript.
+- Search plus meeting-name and In Person/Hybrid/Remote filters with JavaScript.
 - Join Zoom, meeting ID, passcode, and expandable invitation when returned by the public endpoint.
 - A direct link to the event in the original calendar (`/?mid=...`).
 

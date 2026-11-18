@@ -25,7 +25,7 @@ See [handoff and launch gaps](docs/HANDOFF.md) and [URL inventory](docs/URLS.md)
 
 ## Calendar plugin
 
-Calendar pages fetch current meetings directly from Hack4Impact’s public API, including attendee details. They check for updates every minute while visible and when returning to the tab; refreshes pause while meeting details are expanded. Day/week/month, category navigation, and filters use the live data. A short in-memory cache avoids fetching again for every filter change.
+Calendar pages fetch current meetings directly from Hack4Impact’s public API, including attendee details. They check for updates on page load and when returning to the tab; refreshes pause while meeting details are expanded. Day/week/month, category navigation, and filters use the live data. A short in-memory cache avoids fetching again for every filter change.
 
 Each Pelican build also creates `calendar/meetings.json` and rendered meeting lists. If the live API fails or times out, the browser uses that saved schedule and clearly labels its build timestamp. Without JavaScript, visitors see the rendered build-date list. Keep occasional rebuilds/deployments running so the fallback stays useful; live updates do not need a rebuild.
 
