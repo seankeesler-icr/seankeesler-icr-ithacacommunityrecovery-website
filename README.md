@@ -25,9 +25,11 @@ See [handoff and launch gaps](docs/HANDOFF.md) and [URL inventory](docs/URLS.md)
 
 ## Calendar plugin
 
-The local Pelican plugin in `plugins/recovery_calendar` fetches a fresh calendar snapshot on each build. The output is fully static. No runtime proxy or CORS configuration is needed. Today’s meetings are rendered into HTML; a generated static JSON file supports day/week/date browsing, and the schedule shows its build timestamp.
+Calendar pages fetch current meetings directly from Hack4Impact’s public API, including attendee details. They check for updates every minute while visible and when returning to the tab; refreshes pause while meeting details are expanded. Day/week/month, category navigation, and filters use the live data. A short in-memory cache avoids fetching again for every filter change.
 
-[Calendar settings and scheduled rebuilds](integrations/calendar/README.md) explain the hourly/manual GitHub Actions workflow. It currently produces a build artifact; production deployment must be connected to your host before scheduled builds update the live website.
+Each Pelican build also creates `calendar/meetings.json` and rendered meeting lists. If the live API fails or times out, the browser uses that saved schedule and clearly labels its build timestamp. Without JavaScript, visitors see the rendered build-date list. Keep occasional rebuilds/deployments running so the fallback stays useful; live updates do not need a rebuild.
+
+[Calendar settings and scheduled rebuilds](integrations/calendar/README.md) describe the hourly/manual GitHub Actions workflow. It currently produces a build artifact; production deployment must be connected to your host before scheduled builds update the saved fallback on the live website.
 
 ## Development server
 

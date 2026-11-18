@@ -1,6 +1,15 @@
-# Build-time Pelican calendar plugin
+# Live calendar with a Pelican fallback
 
-`plugins/recovery_calendar` fetches the calendar app’s public JSON during every Pelican build. It validates and deduplicates the results, publishes only meeting display fields, renders the build day’s meetings into category-specific HTML, and writes `output/calendar/meetings.json` for day/week browsing. The site is fully static; it needs no API proxy, Worker, browser CORS permission, or runtime calls to the calendar app.
+The browser fetches current meetings and attendee-facing fields directly from Hack4Impact’s public API. Pelican still builds a validated static snapshot and category-specific HTML as the fallback. Hosting stays static, without a proxy or Worker. Hack4Impact must continue allowing browser requests through CORS.
+
+## Live requests and fallback
+
+- Each Day/Week/Month selection requests `/range?startDate=...&endDate=...`. The preceding day is included for overnight meetings; requests are split into at most 31 inclusive days.
+- Each fetch omits credentials, bypasses the browser HTTP cache, and has a 12-second timeout, including reading the body. Concurrent requests for the same view share a request. Successful results are cached in memory for up to 60 seconds to support filters without repeated API calls.
+- Visible pages check every 60 seconds and on tab return. Updates pause while a meeting’s details are open. Closing details allows the next scheduled check. A status above the meetings states when live data was checked. **Refresh now** bypasses the in-memory cache; live failures are also logged to the browser console.
+- Network, HTTP, JSON, or validation errors use `calendar/meetings.json` from the last successful deployed build. The page labels it as saved data with its original timestamp and offers **Try again**. Failed live requests are not cached, so the next check can recover.
+- Outside the saved date range, dates are marked unavailable rather than empty. If both live and saved data fail, the page shows an error and the full-calendar link. Navigation remains available to request other dates live.
+- Without JavaScript, the build-date HTML list remains available, explicitly labeled by date.
 
 ## Build and preview
 
@@ -18,13 +27,11 @@ The build needs internet access. Open http://localhost:8001/icr-new-meetings-pag
 - `CALENDAR_WEEKS = 5` sets a five-week forward horizon from the current week in America/New_York. Fetching begins at the Sunday on or before the first of the current month and extends through the Saturday on or after the last day of the horizon’s month, so past meetings and complete months are available.
 - `CALENDAR_TIMEOUT = 20` is the timeout in seconds for each weekly request.
 
-Each week uses `/week?startDate=YYYY-MM-DD` (Sunday through Saturday of the supplied date’s week). Live builds verified that the returned occurrences have dates in their respective weeks. There is no recurrence expansion on the website: the calendar app remains responsible for occurrences and exceptions. Hack4Impact confirmed the public day, week, range (up to 31 days), and meeting-detail endpoints on November 16, 2026. Browser requests are supported; the site retains its build-time snapshot architecture.
+Each week uses `/week?startDate=YYYY-MM-DD` (Sunday through Saturday of the supplied date’s week). Live builds verified that the returned occurrences have dates in their respective weeks. There is no recurrence expansion on the website: the calendar app remains responsible for occurrences and exceptions. Hack4Impact confirmed the public day, week, range (up to 31 days), and meeting-detail endpoints on November 16, 2026. Browser requests are supported; build-time fetching remains the fallback source.
 
 ## What visitors see
 
-Today is selected using Ithaca time, with optional day/week controls. Category pages include meetings tagged with that category, including shared AA/Al-Anon meetings. All dates, filters, and view changes use the static snapshot after its initial load. No timers, background polling, or tab-return refreshes fetch calendar data. A timestamp identifies when the schedule was fetched at build time, rather than when the page was opened.
-
-Browsers without JavaScript receive the build day’s list, clearly labeled by date. When the selected day/week falls outside the stored range, the site explains that limitation and links to the full calendar rather than claiming there are no meetings. The external schedule remains available for the latest changes.
+Today is selected using Ithaca time, with Day, Week, and Month controls. Category links preserve the selected date and view. Category, format, room, and search filters apply to the loaded data. Month view is a calendar grid; Week view has collapsible days. Labels and colors distinguish fellowships and formats. Live recurrence information is summarized as recurring/one-time; actual occurrences and exceptions remain the upstream app’s responsibility.
 
 ## Scheduled rebuilds
 
@@ -39,7 +46,7 @@ See GitHub’s schedule documentation: https://docs.github.com/en/actions/refere
 ## Verification
 
 - Offline plugin tests cover rolling date ranges, timezone/DST handling, categories, duplicate/overnight meetings, safe links, field allowlisting, output/context generation, empty results, and fetch failure.
-- JavaScript tests cover the view’s date/category helpers.
+- JavaScript tests cover date/category helpers and the live loader: timeout, fallback, recovery, empty results, API range limits, caching, and overnight coverage. Run `node scripts/test-calendar.cjs` and `node scripts/test-calendar-live.cjs`.
 - Live development/production builds validate the complete feed and generate static JSON and rendered HTML.
 - Browser visual/keyboard/mobile checks remain unavailable because the browser access host was unavailable.
 
@@ -60,6 +67,6 @@ Native events provide:
 
 November 16, 2026 verification after the Hack4Impact API update: the November 15–December 19 snapshot contains 263 occurrences and 32 unique meeting IDs. Zoom links, meeting IDs, and passcodes are populated on 233 occurrences; invitations are populated on 203. All descriptions are currently empty. The weekly endpoint returns the attendee fields directly and responds with `Access-Control-Allow-Origin: *`. The existing detail enrichment also succeeds against the updated API. No joining links are inferred from room labels.
 
-The local build succeeded, and generated category pages contain the Zoom join links. All 11 offline Python tests passed, including the documented weekly request shape and nullable attendee fields. JavaScript tests could not be rerun in this session because Node.js is unavailable; no browser JavaScript was changed. These checks do not verify a production deployment.
+November 17 verification: all 16 Python tests and both JavaScript suites pass. The public range API returned HTTP 200 with `Access-Control-Allow-Origin: *`. The production build succeeded and includes live loading plus the saved fallback. These checks do not verify a production deployment.
 
-This remains a native list layout, rather than a duplicate of the app’s room/time grid or management interface. Browser visual and keyboard verification remain outstanding because the browser access host is unavailable.
+Day/Week use native meeting cards; Month uses a calendar grid. Browser visual and keyboard verification remain outstanding because the browser access host is unavailable.

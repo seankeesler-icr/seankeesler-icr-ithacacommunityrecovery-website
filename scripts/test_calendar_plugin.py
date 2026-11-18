@@ -160,3 +160,19 @@ class CalendarPluginTests(TestCase):
             with self.assertRaises(json.JSONDecodeError):calendar.fetch_week('https://example.org/api',date(2026,11,1),20)
         self.assertEqual(request.call_count,1)
         pause.assert_not_called()
+
+    def test_fallback_url_stays_on_preview_or_deployed_origin(self):
+        from urllib.parse import urljoin
+        from jinja2 import Environment, FileSystemLoader
+        environment=Environment(loader=FileSystemLoader(str(Path(__file__).resolve().parents[1]/'theme/templates')))
+        snapshot=calendar.build_snapshot(self.settings,self.now,lambda *args:[])
+        html=environment.get_template('calendar.html').render(
+            SITEURL='https://sean.keesler.org/icr',CALENDAR_FEED_URL='https://example.org/api',
+            CALENDARS={'all':{'url':'https://example.org'}},page={'calendar':'all'},
+            calendar_snapshot=snapshot,calendar_today={'all':[]})
+        self.assertIn('data-snapshot="../calendar/meetings.json"',html)
+        self.assertIn('src="../theme/calendar.js?v=20261117-live2"',html)
+        for page_url,expected in [
+            ('http://localhost:8000/icr-new-meetings-page/','http://localhost:8000/calendar/meetings.json'),
+            ('https://sean.keesler.org/icr/icr-new-meetings-page/','https://sean.keesler.org/icr/calendar/meetings.json')]:
+            self.assertEqual(urljoin(page_url,'../calendar/meetings.json'),expected)

@@ -9,11 +9,11 @@
 
 ## Calendar
 
-Calendar administrators maintain https://ithaca-recovery.vercel.app/; ICR must identify the responsible owner. The local Pelican calendar plugin fetches a calendar snapshot covering complete months at build time, renders the build day’s category lists into HTML, and writes static JSON for date/day/week controls. Today is the default; the build timestamp and full-schedule link remain visible. The website no longer requires a runtime proxy or CORS changes.
+Calendar administrators maintain https://ithaca-recovery.vercel.app/; ICR must identify the responsible owner. Calendar pages fetch live public data directly from that API, checking every minute while visible and on tab return (paused while meeting details are open). The live API must continue supporting browser CORS. Pelican builds still generate the saved snapshot and no-JavaScript HTML lists. API failures fall back to that snapshot with a clear build timestamp; dates outside the saved range are marked unavailable. Keep scheduled rebuilds and deployment running to maintain the fallback. No runtime proxy is needed.
 
 [Calendar integration instructions](../integrations/calendar/README.md) describe the hourly/manual GitHub Actions build workflow. It produces a static artifact; connect the actual host’s deployment step and push the workflow to the repository’s default branch to activate scheduled publication. Neither remote scheduling nor production deployment has been activated here. Failed calendar fetches abort the build, allowing deployment to preserve the previous successful site. Browser visual, keyboard, and mobile checks remain open.
 
-Event details preserve Zoom room labels, offer recurrence summaries, filters, and direct event links, and fetch attendee-facing detail fields during the build. Hack4Impact’s November 16 API update resolves the Zoom-data blocker: the rebuilt 263-occurrence snapshot includes 233 occurrences with joining links, IDs, and passcodes, plus 203 with invitations. Descriptions remain empty in the source data. The local build and 11 Python tests pass; JavaScript tests could not be rerun because Node.js is unavailable. See the calendar integration notes for verification details.
+Event details preserve Zoom room labels, recurrence summaries, filters, and direct event links. Both live and build-time data include attendee-facing Zoom links, IDs, passcodes, and invitations when provided. Descriptions remain empty in the source data. All 16 Python tests and both JavaScript suites pass; the November 17 production build succeeds. Browser visual checks remain unavailable. See the calendar integration notes for verification details.
 
 ## Forms and newsletter
 

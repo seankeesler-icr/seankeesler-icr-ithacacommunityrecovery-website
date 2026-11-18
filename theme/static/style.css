@@ -1290,3 +1290,14 @@ label {
     .meeting-time { padding: 0; }
     .meeting-body h4 { font-size: 20px; }
 }
+
+.calendar-freshness {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 12px 0;
+}
+.calendar-freshness .calendar-updated { margin: 0; flex: 1 1 240px; }
+.calendar-freshness button { font-size: 13px; padding: 8px 12px; }

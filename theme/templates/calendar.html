@@ -1,5 +1,5 @@
 {% set calendar = CALENDARS[page.calendar] %}
-<section class="native-calendar" data-calendar data-snapshot="{{ SITEURL }}/calendar/meetings.json" data-updated="{{ calendar_snapshot.updatedAt|e }}" data-category="{{ page.calendar|e }}" aria-label="Recovery meeting schedule">
+<section class="native-calendar" data-calendar data-api="{{ CALENDAR_FEED_URL|e }}" data-snapshot="../calendar/meetings.json" data-updated="{{ calendar_snapshot.updatedAt|e }}" data-category="{{ page.calendar|e }}" aria-label="Recovery meeting schedule">
 <nav class="meeting-tabs" aria-label="Meeting categories">{% for label, url, key in [('All meetings','icr-new-meetings-page/','all'),('AA','icr-aa-meetings/','aa'),('Al-Anon','icr-al-anon/','al-anon'),('Other meetings','icr-other-meetings/','other')] %}<a href="{{ SITEURL }}/{{ url }}" {% if page.calendar == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 <div class="calendar-toolbar" hidden>
   <div class="calendar-view" role="group" aria-label="Schedule view"><button type="button" data-view="day" aria-pressed="true">Day</button><button type="button" data-view="week" aria-pressed="false">Week</button><button type="button" data-view="month" aria-pressed="false">Month</button></div>
@@ -11,10 +11,13 @@
 <div><label for="meeting-room">Room</label><select id="meeting-room" data-room><option value="">All rooms</option></select></div>
 <button type="button" class="calendar-retry" data-clear>Clear filters</button>
 </div><div class="calendar-heading"><h2 data-heading>Meetings for {{ calendar_snapshot.today }}</h2><p class="muted">Times shown in Ithaca time (America/New_York).</p></div>
+<div class="calendar-freshness">
+<p class="calendar-updated muted" data-updated role="status">Showing the saved schedule from {{ calendar_updated_label }} until the live calendar loads.</p>
+<button type="button" class="calendar-retry" data-refresh>Refresh now</button>
+</div>
 <p class="calendar-status" data-status role="status" aria-live="polite">{{ calendar_today[page.calendar]|length }} meetings listed for {{ calendar_snapshot.today }}.</p>
 <button type="button" class="calendar-retry" data-retry hidden>Try again</button>
 <div data-meetings><section class="meeting-day"><h3>{{ calendar_snapshot.today }}</h3>{% if calendar_today[page.calendar] %}<ul class="meeting-list">{% for meeting in calendar_today[page.calendar] %}{% include 'meeting-card.html' %}{% endfor %}</ul>{% else %}<p class="calendar-empty">No meetings listed for this day.</p>{% endif %}</section></div>
-<p class="calendar-updated muted" data-updated>Schedule updated {{ calendar_updated_label }}.</p>
 <p><a class="calendar-external" data-external href="{{ calendar.url|e }}">Open full schedule ↗</a></p>
 <noscript><p>The list above is for {{ calendar_snapshot.today }}, when the site was built. Enable JavaScript to browse other dates, or open the full schedule for the latest information.</p></noscript>
-</section><script src="{{ SITEURL }}/theme/calendar.js" defer></script>
+</section><script src="../theme/calendar.js?v=20261117-live2" defer></script>
