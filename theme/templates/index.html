@@ -15,6 +15,8 @@
     <div class="hero-art"><img src="{{ SITEURL }}/theme/images/hero-building.png"
             alt="Line drawing of Ithaca Community Recovery’s home at 518 West Seneca Street" fetchpriority="high"></div>
 </section>
+{% if latest_posts %}<section class="latest-posts" aria-labelledby="latest-posts-title"><div class="latest-posts-heading"><h2 id="latest-posts-title">Latest posts</h2><a href="{{ SITEURL }}/news/">All news & events ›</a></div><div class="posts-list">{% for post in latest_posts %}{% include 'post-card.html' %}{% endfor %}</div></section>{% endif %}
+
 <section class="pathways" aria-label="How can we help?">{% for title,desc,url,icon in [('Volunteer with us','Give your
     time and help keep 518 welcoming for everyone.','volunteer/','people'),('Plan your visit','Get directions, parking
     info, and what to expect at 518.','visit/','pin'),('Rent a room','Welcoming spaces for meetings and
@@ -39,6 +41,7 @@
         Meetings','icr-other-meetings/')] %}<a href="{{ SITEURL }}/{{ url }}">{{ label }} <span
                 aria-hidden="true">›</span></a>{% endfor %}</div>
 </section>
+
 <div id="subscribe" class="subscribe-strip">
     <p>Stay connected with 518 news, events, and announcements.</p><a href="{{ SITEURL }}/subscribe/">Sign up for our
         newsletter <span aria-hidden="true">↗</span></a>

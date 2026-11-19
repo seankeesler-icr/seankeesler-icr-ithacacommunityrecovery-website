@@ -1477,3 +1477,29 @@ label {
     .chill-gallery { grid-template-columns: 1fr; }
     .chill-gallery img { height: 230px; }
 }
+
+.latest-posts { padding: 30px 0; }
+.latest-posts-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.latest-posts-heading h2 { font-size: 36px; font-weight: 500; margin: 0; }
+.latest-posts-heading > a { font: 14px 'DM Sans',sans-serif; color: var(--rust); }
+.posts-list { display: grid; gap: 18px; }
+.post-preview { display: grid; grid-template-columns: 200px minmax(0,1fr); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fffefa; text-decoration: none; }
+.post-preview-art { padding: 24px; background: var(--green); color: var(--cream); display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+.post-preview-art > span:first-child { font-size: 60px; line-height: 1; }
+.post-preview-art > span:last-child { font: 11px/1.6 'DM Sans',sans-serif; letter-spacing: 2px; }
+.post-preview-copy { padding: 24px 28px; }
+.post-preview-copy h3 { font-size: 30px; font-weight: 500; margin: 8px 0; }
+.post-preview-copy > p:not(.eyebrow) { font: 15px/1.6 'DM Sans',sans-serif; margin: 8px 0 16px; }
+.post-preview-copy .eyebrow { margin: 0; }
+.post-read { font: 500 14px 'DM Sans',sans-serif; color: var(--rust); }
+.post-back { display: inline-block; font: 14px 'DM Sans',sans-serif; color: var(--rust); margin-bottom: 24px; }
+.post-example-note, .post-window-notice { background: #e8ebdf; padding: 16px 20px; border-radius: 8px; font: 14px/1.6 'DM Sans',sans-serif; max-width: 850px; margin: 20px 0 28px; }
+.post-example-note p { margin: 6px 0 0; }
+.post-page .prose { max-width: 850px; }
+@media(max-width:600px) {
+    .post-preview { grid-template-columns: 1fr; }
+    .post-preview-art { flex-direction: row; align-items: center; padding: 18px 22px; }
+    .post-preview-art > span:first-child { font-size: 40px; }
+    .post-preview-copy { padding: 20px 22px; }
+    .latest-posts-heading { flex-wrap: wrap; }
+}

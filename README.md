@@ -46,3 +46,7 @@ SITE_BASE_URL=https://sean.keesler.org/icr make publish
 Upload the **contents** of `output/` into the existing website’s `icr/` directory. Do not replace the main website’s document root. This sets navigation, assets, canonical URLs, sitemap, calendar snapshot and search links to the subdirectory. For a different folder, change `SITE_BASE_URL` and the upload destination together. The server must serve directory `index.html` files. Redirect rules in `_redirects` need host-specific installation if the host does not support that format. A subdirectory's robots.txt does not control crawlers; optionally add this site's sitemap URL to the main domain's root robots.txt without replacing its existing rules.
 
 In Apps Script, add `https://sean.keesler.org` to `ALLOWED_ORIGINS` (origin only, no `/icr` path). Form submissions can then confirm on this host. Rebuild/redeploy after calendar updates; configure the scheduled build with the same `SITE_BASE_URL` and a deployment step targeting only that directory.
+
+## Latest posts
+
+The homepage shows up to three announcements inside their publish/hide window; `/news/` lists all currently visible posts. See [post authoring and visibility dates](docs/POSTS.md). The Block Party sample is explicitly marked as a past-event example and is promoted November 18–30, 2026. Hidden posts retain direct links but leave listings, search, and sitemap on the next successful rebuild/deployment.

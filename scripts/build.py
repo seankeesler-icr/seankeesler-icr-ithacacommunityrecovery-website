@@ -15,8 +15,9 @@ prefix = urlparse(SITEURL).path.rstrip('/')
 locations=[]
 subprocess.run([sys.executable,'-m','pelican','content','-s','publishconf.py' if production else 'pelicanconf.py'],cwd=ROOT,check=True)
 class Text(HTMLParser):
- def __init__(self):super().__init__();self.parts=[];self.main=False;self.title=False;self.name=''
+ def __init__(self):super().__init__();self.parts=[];self.main=False;self.title=False;self.name='';self.visible=True
  def handle_starttag(self,t,a):
+  if dict(a).get('data-post-visible')=='false':self.visible=False
   if t=='main':self.main=True
   if t=='h1':self.title=True
  def handle_endtag(self,t):
@@ -28,6 +29,7 @@ class Text(HTMLParser):
 records=[]
 for path in sorted((ROOT/'output').rglob('index.html')):
  p=Text();p.feed(path.read_text());url='/'+str(path.parent.relative_to(ROOT/'output'))+'/'
+ if not p.visible:continue
  if url=='/./':url='/'
  locations.append(PRODUCTION_URL+url)
  records.append(dict(title=p.name or 'Ithaca Community Recovery',url=prefix+url,text=' '.join(x for x in p.parts if x)))
