@@ -56,7 +56,7 @@
     place();return segments;
   }
   function label(value, short = false) {
-    return new Intl.DateTimeFormat('en-US', {timeZone:'UTC', weekday:short?'short':'long', month:short?'short':'long', day:'numeric', year:short?undefined:'numeric'}).format(new Date(value + 'T12:00:00Z'));
+    return new Intl.DateTimeFormat('en-US', {timeZone:'UTC', weekday:short?'short':'long', month:short?'short':'long', day:'numeric', year:undefined}).format(new Date(value + 'T12:00:00Z'));
   }
   function normalize(data) {
     if (!Array.isArray(data)) throw Error('Invalid meeting feed');
@@ -190,33 +190,29 @@
     if (localDate(m.startDateTime) < date) clock.append(element('small','Continues from previous day'));
     if (localDate(m.endDateTime) > date) clock.append(element('small','Ends ' + label(localDate(m.endDateTime), true)));
     const body = element('div', undefined, 'meeting-body');
-    body.append(element('h4', m.title));
+    const heading=element('div',undefined,'meeting-header');
+    heading.append(element('h4',m.title));
     if(m.room)body.append(element('p',roomLocation(m.room),'meeting-location'));
     const tags = element('div', undefined, 'meeting-tags');
     for (const type of m.calType) {
       const badge=element('span',type);badge.dataset.type=type;tags.append(badge);
     }
     if(m.modeType){
-      const badge=element('span',m.modeType==='Remote'?'Zoom':m.modeType);
+      const badge=element('span',m.modeType==='Remote'?'Online':m.modeType);
       badge.dataset.mode=m.modeType;tags.append(badge);
     }
-    body.append(tags);
+    heading.append(tags);
+    body.prepend(heading);
     const more = element('div',undefined,'meeting-details');
-    if (m.description) more.append(element('p',m.description,'meeting-description'));
+    if (m.description) body.append(element('p',m.description,'meeting-description'));
     const online = safeLink(m.zoomLink);
-    if(online || m.zid || m.zoomPasscode){
+    if(online){
       const join=element('section',undefined,'meeting-online');
       join.setAttribute('aria-label','Attend online');
       if(online){const a=element('a','Join via Zoom ↗','meeting-join');a.href=online;a.target='_blank';a.rel='noopener noreferrer';join.append(a);}
-      const credentials=element('div',undefined,'meeting-credentials');
-      if(m.zid)credentials.append(element('p','Meeting ID: '+m.zid));
-      if(m.zoomPasscode)credentials.append(element('p','Passcode: '+m.zoomPasscode));
-      if(credentials.childElementCount)join.append(credentials);
       more.append(join);
     }
-    if (m.mid) { const a=element('a','Recovery calendar ↗');a.href='https://ithaca-recovery.vercel.app/?mid='+encodeURIComponent(m.mid);more.append(a); }
-    body.append(more);
-    item.append(clock, body);
+    item.append(clock,body,more);
     return item;
   }
   function openMeeting(meeting,date){
@@ -269,7 +265,7 @@
         const compactTime=timeFormat.formatRange(new Date(m.startDateTime),new Date(m.endDateTime));
         event.append(element('span',compactTime,'calendar-week-event-time'),element('strong',m.title));
         const badges=element('span',undefined,'meeting-tags');
-        if(m.modeType){const badge=element('span',m.modeType==='Remote'?'Zoom':m.modeType);badge.dataset.mode=m.modeType;badges.append(badge);}
+        if(m.modeType){const badge=element('span',m.modeType==='Remote'?'Online':m.modeType);badge.dataset.mode=m.modeType;badges.append(badge);}
         event.append(badges);
         if(segment.end-segment.start<45)event.classList.add('is-short');
         event.title=[m.title,time,m.calType.join(', '),m.modeType,roomLocation(m.room)].filter(Boolean).join(' · ');
@@ -300,7 +296,7 @@
     $('[data-filters]').hidden=view==='day';
     const dates = viewDates(selected,view);
     const start = dates[0];
-    $('[data-heading]').textContent = view==='month' ? new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'long',year:'numeric'}).format(new Date(start+'T12:00:00Z')) : view==='week' ? `${label(start,true)} – ${label(dates[6],true)}` : label(selected);
+    $('[data-heading]').textContent = view==='month' ? new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'long',year:'numeric'}).format(new Date(start+'T12:00:00Z')) : view==='week' ? `${label(start,true)} – ${label(dates[6],true)}` : (selected===localDate()?'Today · ':'')+label(selected);
     for (const b of root.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed',String(b.dataset.view===view));
     $('[data-previous]').setAttribute('aria-label',`Previous ${view}`);
     $('[data-next]').setAttribute('aria-label',`Next ${view}`);
@@ -402,10 +398,10 @@
               event.append(time,element('span',meeting.title));
               const badges=element('span',undefined,'meeting-tags');
               for(const type of meeting.calType){const badge=element('span',type);badge.dataset.type=type;badges.append(badge);}
-              if(meeting.modeType){const badge=element('span',meeting.modeType==='Remote'?'Zoom':meeting.modeType);badge.dataset.mode=meeting.modeType;badges.append(badge);}
+              if(meeting.modeType){const badge=element('span',meeting.modeType==='Remote'?'Online':meeting.modeType);badge.dataset.mode=meeting.modeType;badges.append(badge);}
               event.append(badges);
-              event.setAttribute('aria-label',meeting.title+', '+time.textContent+', '+label(date)+'. View day and meeting details.');
-              event.addEventListener('click',openDay);
+              event.setAttribute('aria-label',meeting.title+', '+time.textContent+', '+label(date)+'. Open meeting details.');
+              event.addEventListener('click',()=>openMeeting(meeting,date));
               item.append(event);list.append(item);
             }
             cell.append(list);
@@ -414,7 +410,7 @@
           continue;
         }
         const section=element('section',undefined,'meeting-day');
-        section.append(element('h3',date===localDate()?'Today · '+label(date,true):label(date,true)));
+        section.setAttribute('aria-label',label(date));
         if(!available)section.append(element('p','This day is outside the saved schedule. Open the full schedule for current meetings.','calendar-empty'));
         else if(meetings.length){const list=element('ul',undefined,'meeting-list');for(const m of meetings)list.append(card(m,date));section.append(list);}
         else section.append(element('p','No meetings match this date and the selected filters.','calendar-empty'));
@@ -428,7 +424,7 @@
         }
       }
       $('[data-meetings]').replaceChildren(fragment);
-      $('[data-status]').textContent=`${total} meeting${total===1?'':'s'} listed${categoryTypes[category]?' for '+categoryTypes[category]:''}.` + (dates.some(date=>date<snapshot.startDate || date>snapshot.endDate)?' Some days are outside the saved schedule and are marked unavailable.':'');
+      $('[data-status]').textContent=`${total} meeting${total===1?'':'s'}${categoryTypes[category]?' · '+categoryTypes[category]:''} · All times Eastern.` + (dates.some(date=>date<snapshot.startDate || date>snapshot.endDate)?' Some days are outside the saved schedule and are marked unavailable.':'');
     } catch(error) {
       if(mine!==sequence)return;
       $('[data-meetings]').replaceChildren();

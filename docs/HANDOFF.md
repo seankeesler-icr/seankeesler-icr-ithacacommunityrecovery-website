@@ -3,7 +3,7 @@
 ## Artwork and content
 
 - Design uses cream, deep green, sage, and rust; live text, SVG interface icons, and responsive layouts.
-- Homepage hero uses the user-supplied `theme/static/images/hero-building.png`, a building illustration without a logo overlay. The header logo remains sourced from ICR’s public site. The original interim `building.png` is no longer used by the homepage.
+- Homepage hero uses the user-supplied `theme/static/images/518-HOPE-Sign-CROPPED.png` as a full-width photo behind a dark green gradient, with white mission text and the meeting button. The treatment matches the Chill Challenge hero. The previous building illustration is retained as an unused asset. The header logo remains sourced from ICR’s public site.
 - Verify board roster and planned giving copy before launch. Mission/history, public phone, parking rules, and resource links were sourced from https://ithacacommunityrecovery.org/. Confirm accessible entrance, room access, arrival instructions, and detailed parking directions with ICR; these have not been invented.
 - Fonts are optional Google Fonts with local serif/sans fallbacks.
 

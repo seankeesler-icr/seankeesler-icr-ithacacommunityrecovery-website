@@ -50,3 +50,5 @@ In Apps Script, add `https://sean.keesler.org` to `ALLOWED_ORIGINS` (origin only
 ## Latest posts
 
 The homepage shows up to three announcements inside their publish/hide window; `/news/` lists all currently visible posts. See [post authoring and visibility dates](docs/POSTS.md). The Block Party sample is explicitly marked as a past-event example and is promoted November 18–30, 2026. Hidden posts retain direct links but leave listings, search, and sitemap on the next successful rebuild/deployment.
+
+The build emits a fingerprinted stylesheet (`output/theme/style-<hash>.css`) referenced by the generated HTML. Upload the complete `output/` contents, including this file, together. Uploading only HTML or retaining an older `theme/style.css` can produce a mismatched layout.

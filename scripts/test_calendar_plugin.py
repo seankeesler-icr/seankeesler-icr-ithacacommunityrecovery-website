@@ -93,12 +93,15 @@ class CalendarPluginTests(TestCase):
         self.assertNotIn('Unity Room - Zoom',output)
         self.assertIn('Attend online',output)
         self.assertNotIn('Meeting details',output)
+        self.assertNotIn('Recovery calendar',output)
+        self.assertIn('class="meeting-header"',output)
         self.assertNotIn(meeting['recurrenceLabel'],output)
         self.assertNotIn('<details',output)
         self.assertIn('Unity Room · Basement',output)
         self.assertNotIn('Full joining instructions',output)
         self.assertIn('https://example.org/join',output)
-        self.assertIn('Passcode: code',output)
+        self.assertNotIn('Passcode:',output)
+        self.assertNotIn('Meeting ID:',output)
         self.assertNotIn('Public invitation',output)
 
     def test_week_request_uses_documented_start_date_only(self):
@@ -177,7 +180,7 @@ class CalendarPluginTests(TestCase):
             CALENDARS={'all':{'url':'https://example.org'}},page={'calendar':'all'},
             calendar_snapshot=snapshot,calendar_today={'all':[]})
         self.assertIn('data-snapshot="../calendar/meetings.json"',html)
-        self.assertIn('src="../theme/calendar.js?v=20261118-compact-joining"',html)
+        self.assertIn('src="../theme/calendar.js?v=20261120-month-details"',html)
         for page_url,expected in [
             ('http://localhost:8000/icr-new-meetings-page/','http://localhost:8000/calendar/meetings.json'),
             ('https://sean.keesler.org/icr/icr-new-meetings-page/','https://sean.keesler.org/icr/calendar/meetings.json')]:

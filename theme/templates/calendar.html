@@ -12,13 +12,13 @@
 <div><label for="meeting-name">Meeting name</label><select id="meeting-name" data-name><option value="">All meeting names</option></select></div>
 <div><label for="meeting-mode">Meeting format</label><select id="meeting-mode" data-mode><option value="">All formats</option><option>In Person</option><option>Hybrid</option><option>Remote</option></select></div>
 <button type="button" class="calendar-retry" data-clear>Clear filters</button>
-</div><div class="calendar-heading"><h2 data-heading>{% if api_only %}Loading live meetings…{% else %}Meetings for {{ calendar_snapshot.today }}{% endif %}</h2><p class="muted">Times shown in Ithaca time (America/New_York).</p></div>
+</div><div class="calendar-heading"><h2 data-heading>{% if api_only %}Loading live meetings…{% else %}Meetings for {{ calendar_snapshot.today }}{% endif %}</h2></div>
 <div class="calendar-freshness">
 <p class="calendar-updated muted" data-updated role="status">{% if api_only %}Waiting for the Calendar API. No saved data is included on this page.{% else %}Showing the saved schedule from {{ calendar_updated_label }} until the live calendar loads.{% endif %}</p>
 </div>
-<p class="calendar-status" data-status role="status" aria-live="polite">{% if api_only %}Loading meetings from the API…{% else %}{{ calendar_today[page.calendar]|length }} meetings listed for {{ calendar_snapshot.today }}.{% endif %}</p>
+<p class="calendar-status" data-status role="status" aria-live="polite">{% if api_only %}Loading meetings from the API…{% else %}{{ calendar_today[page.calendar]|length }} meetings · All times Eastern.{% endif %}</p>
 <button type="button" class="calendar-retry" data-retry hidden>Try again</button>
-<div data-meetings>{% if not api_only %}<section class="meeting-day"><h3>{{ calendar_snapshot.today }}</h3>{% if calendar_today[page.calendar] %}<ul class="meeting-list">{% for meeting in calendar_today[page.calendar] %}{% include 'meeting-card.html' %}{% endfor %}</ul>{% else %}<p class="calendar-empty">No meetings listed for this day.</p>{% endif %}</section>{% endif %}</div>
+<div data-meetings>{% if not api_only %}<section class="meeting-day" aria-label="Meetings for {{ calendar_snapshot.today }}">{% if calendar_today[page.calendar] %}<ul class="meeting-list">{% for meeting in calendar_today[page.calendar] %}{% include 'meeting-card.html' %}{% endfor %}</ul>{% else %}<p class="calendar-empty">No meetings listed for this day.</p>{% endif %}</section>{% endif %}</div>
 <p><a class="calendar-external" data-external href="{{ calendar.url|e }}">Open full schedule ↗</a></p>
 <noscript><p>{% if api_only %}Enable JavaScript to run this API-only demonstration. No meeting data is embedded in this page.{% else %}The list above is for {{ calendar_snapshot.today }}, when the site was built. Enable JavaScript to browse other dates, or open the full schedule for the latest information.{% endif %}</p></noscript>
-</section><script src="../theme/calendar.js?v=20261118-compact-joining" defer></script>
+</section><script src="../theme/calendar.js?v=20261120-month-details" defer></script>

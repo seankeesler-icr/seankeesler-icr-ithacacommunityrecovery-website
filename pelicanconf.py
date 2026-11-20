@@ -1,3 +1,9 @@
+from hashlib import sha256 as _sha256
+from pathlib import Path as _Path
+
+# A content hash prevents new page markup from loading an older cached layout.
+STYLE_VERSION = _sha256((_Path(__file__).parent / 'theme/static/style.css').read_bytes()).hexdigest()[:12]
+
 AUTHOR = 'Ithaca Community Recovery'
 SITENAME = 'Ithaca Community Recovery'
 SITEURL = ''

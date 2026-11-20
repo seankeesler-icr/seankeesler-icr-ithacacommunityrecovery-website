@@ -1,19 +1,16 @@
-{% extends "base.html" %}{% block content %}<section class="hero">
+{% extends "base.html" %}{% block content %}<section class="hero hero-photo">
+    <img class="home-hero-photo" src="{{ SITEURL }}/theme/images/518-HOPE-Sign-CROPPED.png"
+        alt="Ithaca Community Recovery at 518 West Seneca Street, with a sign reading Hope, Healing, Recovery — Next Right"
+        fetchpriority="high">
     <div class="hero-copy">
         <p class="eyebrow">WELCOME TO 518</p>
         <h1>A place for community recovery.</h1>
         <p class="hero-description">Ithaca Community Recovery is a not-for-profit corporation serving as a community
             resource. We provide safe, affordable, drug/alcohol free meeting and event space for 12 Step and other
             recovery oriented groups, individuals and their families.</p><a class="button"
-            href="{{ SITEURL }}/icr-new-meetings-page/">Find a meeting <span aria-hidden="true">›</span></a><svg
-            class="sprig" viewBox="0 0 160 100" aria-hidden="true">
-            <path d="M0 95Q60 50 140 20" />
-            <path
-                d="M25 77Q15 20 45 10Q60 47 25 77M50 61Q65 13 98 20Q88 52 50 61M70 48Q105 60 137 41Q111 23 70 48M25 78Q58 100 87 85Q63 65 25 78" />
-        </svg>
+            href="{{ SITEURL }}/icr-new-meetings-page/">Find a meeting <span aria-hidden="true">›</span></a>
     </div>
-    <div class="hero-art"><img src="{{ SITEURL }}/theme/images/hero-building.png"
-            alt="Line drawing of Ithaca Community Recovery’s home at 518 West Seneca Street" fetchpriority="high"></div>
+
 </section>
 {% if latest_posts %}<section class="latest-posts" aria-labelledby="latest-posts-title"><div class="latest-posts-heading"><h2 id="latest-posts-title">Latest posts</h2><a href="{{ SITEURL }}/news/">All news & events ›</a></div><div class="posts-list">{% for post in latest_posts %}{% include 'post-card.html' %}{% endfor %}</div></section>{% endif %}
 
