@@ -27,7 +27,7 @@ CALENDARS = {
 }
 # Only set verified, public Google Forms embed URLs. No credentials belong here.
 FORMS = {'contact': '', 'rentals': 'https://docs.google.com/forms/d/e/1FAIpQLSfgLguEQGfOCY_FvsADG2GUuy9pPpQbxTwlKpnyoBN8E8-jmg/viewform?embedded=true', 'volunteer': '', 'subscribe': ''}
-NAV = [('Meetings', 'icr-new-meetings-page/'), ('Visit 518', 'visit/'), ('Rentals', 'rentals/'), ('Chill Challenge', 'chill-challenge/'), ('About', 'about/')]
+NAV = [('Meetings', 'icr-new-meetings-page/'), ('Visit 518', 'visit/'), ('Rentals', 'rentals/'), ('Chill Challenge', 'chill-challenge-2027/'), ('About', 'about/')]
 FOOTER_NAV = [('News & events', 'news/'), ('Contact', 'contact/'), ('Resources', 'resources/'), ('Volunteer', 'volunteer/'), ('Subscribe', 'subscribe/'), ('Code of Conduct', 'code-of-conduct/'), ('Search', 'search/')]
 
 # Public Apps Script web-app /exec URL; private routing stays in Script Properties.
