@@ -4,7 +4,7 @@
 
 The overview adapts the user-supplied screenshot into the existing cream/green/rust theme. It describes the fundraiser without promoting the screenshot’s expired 2025 date, unverified totals, or registration availability. The official website has a 2027 sponsorship announcement alongside older dates and closed registration text, so time-sensitive arrangements remain on that site. Registration/donation transactions are handled there; this page introduces the event and links out.
 
-The hero uses the user-supplied `~/Downloads/chill-hero.jpg`, copied to `theme/static/images/chill-challenge-2027/chill-hero.jpg`.
+The hero uses the user-supplied `~/Downloads/chill-hero.jpg`, copied to `theme/static/images/chill-challenge/chill-hero.jpg`.
 
 Gallery photos were downloaded from the official 2025 event archive on November 18, 2026:
 
