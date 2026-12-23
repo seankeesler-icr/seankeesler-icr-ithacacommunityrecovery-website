@@ -22,7 +22,7 @@ All three have A:H: Date and Time, First Name, Last Name, Email, Phone, Message,
    - `CONTACT_RECIPIENT`: the approved contact inbox
    - `RENTALS_RECIPIENT`: the approved rental inbox
    - `VOLUNTEER_RECIPIENT`: the approved volunteer inbox
-   - `ALLOWED_ORIGINS`: comma-separated exact origins, e.g. `http://localhost:8000,https://ithacacommunityrecovery.com` (no trailing slash). Add the actual preview origin and remove local testing origins before launch.
+   - `ALLOWED_ORIGINS`: comma-separated exact origins, e.g. `http://localhost:8000,https://ithacacommunityrecovery.org` (no trailing slash). Add the actual preview origin and remove local testing origins before launch.
 3. Run `setup()` and authorize access. It checks A:H against the verified headers and adds I:J tracking headers, **Website Submission ID** and **Website Notification Status**, on these three tabs only. It refuses conflicting headers/data. Review those two additional columns with ICR before running setup. Keep the log private; share only with authorized volunteers.
 4. Deploy → New deployment → Web app. Execute as the ICR owner; permit **Anyone**, including signed-out visitors (subject to Workspace policy). Authorize the spreadsheet and email scopes. The endpoint is public; spreadsheet sharing stays private. Do not publish private Sheet data.
 5. Copy the deployed `/exec` URL into `INQUIRY_ENDPOINT` in `pelicanconf.py`, then rebuild with `make html` or `make publish`.

@@ -1,7 +1,7 @@
 import os
 from urllib.parse import urlparse
 from pelicanconf import *
-# Override per deployment, e.g. https://sean.keesler.org/icr
+# Set SITE_BASE_URL only for a separate preview deployment.
 PRODUCTION_URL = os.environ.get('SITE_BASE_URL', PRODUCTION_URL).rstrip('/')
 parsed = urlparse(PRODUCTION_URL)
 if parsed.scheme not in ('http', 'https') or not parsed.netloc or parsed.query or parsed.fragment:

@@ -15,7 +15,7 @@ Open http://localhost:8000. For production use `.venv/bin/python scripts/build.p
 
 ## Configuration
 
-`pelicanconf.py` contains navigation, the production domain, live calendar URL, and public Google Forms embed URLs. Production domain currently follows the requested `.com` domain; existing public content was found on `.org`. Confirm the canonical domain before launch.
+`pelicanconf.py` supplies shared settings and local development defaults. `make publish` uses `publishconf.py` to rebuild `output/` with absolute URLs at `https://ithacacommunityrecovery.org`. Leave `SITE_BASE_URL` unset for production. Deploy the contents of `output/` at the domain root and include `https://ithacacommunityrecovery.org` in Apps Script’s `ALLOWED_ORIGINS`.
 
 Contact, Rentals, and Volunteer use native styled forms configured by `INQUIRY_FORMS`. Set `INQUIRY_ENDPOINT` to an ICR-owned Apps Script web-app URL to activate submission. Until connected, the forms display a phone fallback and a disabled submit button. [Deployment instructions](integrations/apps-script/README.md) cover the existing outreach log, routing, and live verification.
 
@@ -35,7 +35,7 @@ Each Pelican build also creates `calendar/meetings.json` and rendered meeting li
 
 Run `make devserver` to build, serve at http://localhost:8000, and automatically rebuild when content, theme, plugin, build scripts, or configuration changes. Refresh the browser after a rebuild. Use `make devserver PORT=8002` if the default port is occupied. Stop with Ctrl+C. Every rebuild uses the complete build wrapper, including a fresh calendar snapshot and updated search/sitemap files; internet access is required. `make serve` builds and serves without watching.
 
-## Deploy under a subdirectory
+## Optional staging build under a subdirectory
 
 For https://sean.keesler.org/icr/:
 
