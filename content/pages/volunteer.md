@@ -1,5 +1,6 @@
 Title: Volunteer
 Slug: volunteer
+Description: Volunteer with Ithaca Community Recovery and help support a welcoming space for the local recovery community.
 Keywords: volunteering, volunteers, get involved
 Form: volunteer
 

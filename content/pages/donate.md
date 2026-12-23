@@ -1,5 +1,7 @@
 Title: Keep the doors open
 Slug: donate
+Description: Support Ithaca Community Recovery through annual gifts, event sponsorships and planned giving to keep meeting space affordable.
+Social_image: wp-content/uploads/donate_heart.png
 Keywords: giving, gifts, donate, donations
 
 

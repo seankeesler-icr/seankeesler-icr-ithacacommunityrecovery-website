@@ -1,5 +1,6 @@
 Title: A place for community
 Slug: about
+Description: Learn how Ithaca Community Recovery became a home for recovery meetings and community gatherings at 518 West Seneca Street.
 Keywords: mission, history, nonprofit, organization
 
 

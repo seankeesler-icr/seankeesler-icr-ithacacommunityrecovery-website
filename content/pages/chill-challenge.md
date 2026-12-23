@@ -1,5 +1,7 @@
 Title: Ithaca Chill Challenge
 Slug: chill-challenge-2027
+Description: Participate in Ithaca's annual New Year's Day polar plunge fundraiser supporting Ithaca Community Recovery.
+Social_image: wp-content/uploads/New_Chill_2024_Screensaver_art.jpg
 Keywords: polar plunge, fundraiser, dip, dodge, New Year's
 Template: chill-challenge
 

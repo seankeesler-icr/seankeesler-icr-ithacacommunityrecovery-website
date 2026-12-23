@@ -1,5 +1,7 @@
 Title: Code of Conduct
 Slug: code-of-conduct
+Description: Read the rules for visitors and groups using Ithaca Community Recovery facilities, including safety, privacy and conduct expectations.
+Social_image: wp-content/uploads/ICR_banner.jpg
 Keywords: rules, policies, behavior, safety
 
 

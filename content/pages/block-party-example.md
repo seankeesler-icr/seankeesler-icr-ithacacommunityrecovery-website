@@ -1,5 +1,6 @@
 Title: The 518 Block Party
 Slug: block-party-example
+Description: Look back at the 518 Block Party, a past community gathering with music, games and food in downtown Ithaca.
 Template: post
 Post: true
 Publish_on: 2026-11-18

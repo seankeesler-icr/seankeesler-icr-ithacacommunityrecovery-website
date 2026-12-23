@@ -1,5 +1,6 @@
 Title: Planned giving
 Slug: planned-giving
+Description: Learn how to include Ithaca Community Recovery in your will or trust and find our legal name, address and federal tax ID.
 Keywords: legacy, estate, will, trust, bequest, inheritance
 
 ## Leave a Legacy…your most important gift for a better tomorrow.

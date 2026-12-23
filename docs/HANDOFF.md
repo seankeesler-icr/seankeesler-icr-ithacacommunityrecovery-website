@@ -27,4 +27,36 @@ Newsletter signup remains separate, pending confirmation of its mailing list, ex
 
 Builds and internal link validation are completed locally. Browser/keyboard/mobile visual checks and published form/calendar checks remain open. No production deployment or domain change was made. Configure redirects on the actual host: `_redirects` works on hosts supporting Netlify-style files; other hosts need equivalent rules. WordPress query aliases `?page_id=1913` and `?page_id=4777` need server-level query matching, not path-only redirect rules.
 
-Confirm the canonical `.com` versus existing `.org` domain, configure forms, obtain final artwork, verify page inventory against the current CMS, and review content with ICR before switching production.
+Configure forms, obtain final artwork, verify page inventory against the current CMS, and review content with ICR before switching production.
+
+## SEO and social sharing checklist
+
+The initial WordPress and Pelican comparison covered only the homepage and `/rentals/`. Both Pelican pages had descriptive titles and canonical links but shared one description. Check the full production build before marking site-wide items complete.
+
+### Before launch
+
+- [ ] Keep the Pelican titles. Run `make publish` with `SITE_BASE_URL` unset. Check every generated page for one canonical URL using `https://ithacacommunityrecovery.org` and the correct path. Check the sitemap for preview hosts and old `/icr/` paths. Repeat on the live domain after cutover.
+- [ ] Preserve the homepage Bing verification tag (`msvalidate.01` = `19F3E5B7A34211595D2A88D42A85C7BD`). Confirm whether ICR uses Yandex and retain `yandex-verification` = `dab0e563a53e71bf` if active.
+- [ ] Confirm that an ICR administrator can access the production property in Google Search Console. Identify and preserve the verification method through any DNS or hosting changes. Recheck access after cutover.
+- [ ] Add linked `Organization` and `WebSite` JSON-LD. Include the legal name, alternate name ICR, canonical website, logo, address, phone, nonprofit status, and verified Facebook and Instagram profile URLs. Validate the generated markup and check that the public logo loads.
+- [ ] Review robots preview directives for public pages. Preserve `noindex` on `/calendar-api-demo/` and confirm it stays out of the sitemap.
+
+### Before or shortly after launch
+
+- [ ] Give each public page a distinct meta description. Start with the suggested copy below and check the generated HTML for missing or duplicate descriptions.
+- [ ] Restore Open Graph fields `og:title`, `og:description`, `og:url`, `og:site_name`, `og:locale`, `og:type`, `og:image`, `og:image:width`, `og:image:height`, and `og:image:type`. Add `twitter:card`. Test homepage and rental previews with absolute production image URLs and matching page titles, descriptions, and canonical URLs.
+- [ ] Restore `WebPage` JSON-LD on each public page and link it to the site and organization. Validate representative pages from each template.
+
+| Page | Suggested meta description |
+| --- | --- |
+| Home | Find addiction recovery meetings, community resources and welcoming meeting spaces at 518 West Seneca Street in Ithaca, NY. |
+| Meetings | Find daily AA, Al-Anon and other recovery meetings at Ithaca Community Recovery, including meeting times, rooms and online options. |
+| Rentals | Rent affordable, alcohol-free meeting and event space in downtown Ithaca, NY. |
+| Volunteer | Volunteer with Ithaca Community Recovery and help support a welcoming space for the local recovery community. |
+| Chill Challenge | Participate in Ithaca's annual New Year's Day polar plunge fundraiser supporting Ithaca Community Recovery. |
+
+### Optional follow-up
+
+- [ ] Consider `BreadcrumbList` and additional page-specific structured data where they reflect the site's navigation and visible content.
+
+Skip WordPress generator metadata, plugin identification tags, and the old sitelinks search box `SearchAction`.

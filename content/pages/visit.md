@@ -1,5 +1,6 @@
 Title: Plan your visit
 Slug: visit
+Description: Plan your visit to 518 West Seneca Street in Ithaca with directions, parking information and contact details.
 Keywords: directions, parking, accessibility, location, address
 
 

@@ -23,6 +23,14 @@ Contact, Rentals, and Volunteer use native styled forms configured by `INQUIRY_F
 
 See [handoff and launch gaps](docs/HANDOFF.md) and [URL inventory](docs/URLS.md).
 
+## Search and sharing metadata
+
+Add a unique, single-line `Description:` to each Markdown page. Use `Keywords:` for internal search. Optional `Social_image:` paths start with `theme/images/` and have no leading slash. Register a new image in `SEO['images']` in `pelicanconf.py` with its pixel dimensions, MIME type and alt text. New pages without an override use the default image.
+
+Social previews use each page’s title and description. Keep the original assets under `content/wp-content/uploads/` so previously shared image URLs still work. The `article:modified_time` tag comes from the latest commit touching the page Markdown or, for the homepage, `theme/templates/index.html`. Uncommitted edits and calendar refreshes do not change it. Build with full Git history for complete dates. When history is unavailable or ends at a shallow boundary, the tag is omitted.
+
+Edit `ORGANIZATION` and `SEO` in `pelicanconf.py` for shared information, homepage copy and verification codes. The base template includes `seo.html` and `structured-data.html` automatically. Use `Robots: noindex` to exclude a page from indexing and the sitemap. This leaves internal search unchanged.
+
 ## Calendar plugin
 
 Calendar pages fetch current meetings directly from Hack4Impact’s public API, including attendee details. They check for updates on page load and when returning to the tab; refreshes pause while meeting details are expanded. Day/week/month, category navigation, and filters use the live data. A short in-memory cache avoids fetching again for every filter change.

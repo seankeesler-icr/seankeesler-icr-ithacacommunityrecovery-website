@@ -10,6 +10,7 @@ SITEURL = ''
 PRODUCTION_URL = 'https://ithacacommunityrecovery.org'
 OUTPUT_PATH = 'output/'
 PATH = 'content'
+STATIC_PATHS = ['images', 'wp-content/uploads']
 TIMEZONE = 'America/New_York'
 DEFAULT_LANG = 'en'
 THEME = 'theme'
@@ -41,10 +42,52 @@ INQUIRY_FORMS = {
 
 # Fetch a fresh calendar snapshot during every build.
 PLUGIN_PATHS = ['plugins']
-PLUGINS = ['recovery_calendar', 'scheduled_posts']
+PLUGINS = ['recovery_calendar', 'scheduled_posts', 'social_dates']
 CALENDAR_FEED_URL = 'https://ithaca-recovery.vercel.app/api/retrieve/meeting'
 CALENDAR_WEEKS = 5
 CALENDAR_TIMEOUT = 20
 
 # Match the signed-out app's event details; fetch once per unique meeting ID.
 CALENDAR_FETCH_DETAILS = True
+
+# Shared identity and social previews. Asset paths are relative to the site root.
+ORGANIZATION = {
+    'name': SITENAME,
+    'alternateName': 'ICR',
+    'telephone': '+1-607-216-8754',
+    'nonprofitStatus': 'https://schema.org/Nonprofit501c3',
+    'address': {
+        '@type': 'PostalAddress',
+        'streetAddress': '518 West Seneca Street',
+        'addressLocality': 'Ithaca',
+        'addressRegion': 'NY',
+        'postalCode': '14850',
+        'addressCountry': 'US',
+    },
+    'sameAs': [
+        'https://www.facebook.com/ithacacommunityrecovery',
+        'https://www.instagram.com/ithacacommunityrecovery/',
+    ],
+}
+SEO = {
+    'logo': 'theme/images/logo.jpg',
+    'home_description': 'Find addiction recovery meetings, community resources and welcoming meeting spaces at 518 West Seneca Street in Ithaca, NY.',
+    'home_image': 'wp-content/uploads/518-HOPE-Sign-CROPPED.png',
+    'default_image': 'theme/images/518-HOPE-Sign-CROPPED.png',
+    'images': {
+        'theme/images/518-HOPE-Sign-CROPPED.png': {
+            'width': 1208, 'height': 689, 'type': 'image/png',
+            'alt': 'The Hope, Healing, Recovery sign at 518 West Seneca Street',
+        },
+        'wp-content/uploads/518-HOPE-Sign-CROPPED.png': {'width': 1208, 'height': 689, 'type': 'image/png'},
+        'wp-content/uploads/New_Chill_2024_Screensaver_art.jpg': {'width': 2403, 'height': 1599, 'type': 'image/jpeg'},
+        'wp-content/uploads/ICR_banner.jpg': {'width': 750, 'height': 108, 'type': 'image/jpeg'},
+        'wp-content/uploads/donate_heart.png': {'width': 644, 'height': 364, 'type': 'image/png'},
+        'wp-content/uploads/Serenity-Room-Photo-cropped-background.jpg': {'width': 1200, 'height': 521, 'type': 'image/jpeg'},
+    },
+    'locale': 'en_US',
+    'twitter_card': 'summary_large_image',
+    'robots': 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+    'bing_verification': '19F3E5B7A34211595D2A88D42A85C7BD',
+    'yandex_verification': 'dab0e563a53e71bf',
+}

@@ -1,5 +1,7 @@
 Title: Rent a room
 Slug: rentals
+Description: Rent affordable, alcohol-free meeting and event space in downtown Ithaca, NY.
+Social_image: wp-content/uploads/Serenity-Room-Photo-cropped-background.jpg
 Keywords: venue, meeting space, room hire, room reservation, space rental
 Form: rentals
 

@@ -1,5 +1,7 @@
 Title: Contact
 Slug: contact
+Description: Contact Ithaca Community Recovery with questions about meetings, services or the building at 518 West Seneca Street.
+Social_image: wp-content/uploads/ICR_banner.jpg
 Keywords: email, telephone, phone, questions
 Form: contact
 

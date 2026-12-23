@@ -1,0 +1,27 @@
+{% set organization = dict(ORGANIZATION, url=root, logo=root ~ SEO.logo) %}
+{% set publisher = {'@id': root ~ '#organization'} %}
+{% set site = {'@id': root ~ '#website'} %}
+{% set webpage = {
+  '@type': 'WebPage', '@id': canonical ~ '#webpage', 'url': canonical,
+  'name': title|striptags, 'description': description, 'inLanguage': DEFAULT_LANG,
+  'isPartOf': site, 'publisher': publisher
+} %}
+{% if image_url %}{% set _ = webpage.update(image=image_url) %}{% endif %}
+{% set graph = [
+  dict(organization, **{'@type': 'Organization', '@id': publisher['@id']}),
+  dict(site, **{'@type': 'WebSite', 'name': SITENAME, 'url': root,
+                'publisher': publisher, 'inLanguage': DEFAULT_LANG}),
+  webpage
+] %}
+{% if page %}
+{% set crumbs = {'@id': canonical ~ '#breadcrumb'} %}
+{% set _ = webpage.update(breadcrumb=crumbs) %}
+{% set _ = graph.append({
+  '@type': 'BreadcrumbList', '@id': crumbs['@id'],
+  'itemListElement': [
+    {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': root},
+    {'@type': 'ListItem', 'position': 2, 'name': page.title|striptags, 'item': canonical}
+  ]
+}) %}
+{% endif %}
+<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@graph': graph}|tojson }}</script>
