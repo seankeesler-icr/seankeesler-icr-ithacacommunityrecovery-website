@@ -19,7 +19,7 @@ Open http://localhost:8000. For production use `.venv/bin/python scripts/build.p
 
 Contact, Rentals, and Volunteer use native styled forms configured by `INQUIRY_FORMS`. Set `INQUIRY_ENDPOINT` to an ICR-owned Apps Script web-app URL to activate submission. Until connected, the forms display a phone fallback and a disabled submit button. [Deployment instructions](integrations/apps-script/README.md) cover the existing outreach log, routing, and live verification.
 
-`FORMS` still supports the separate newsletter Google Forms embed. Its legacy signup link remains a preview fallback and must be replaced before retiring the old site. Recipient emails and private Sheets configuration belong in Apps Script properties, never in static files.
+`NEWSLETTER_URL` points to the Zeffy signup form with `utm_source=website` for referral tracking. Recipient emails and private Sheets configuration belong in Apps Script properties, never in static files.
 
 See [handoff and launch gaps](docs/HANDOFF.md) and [URL inventory](docs/URLS.md).
 

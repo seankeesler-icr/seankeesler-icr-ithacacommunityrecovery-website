@@ -1,5 +1,6 @@
 Title: Rent a room
 Slug: rentals
+Keywords: venue, meeting space, room hire, room reservation, space rental
 Form: rentals
 
 Make room for connection at 518. ICR offers affordable meeting, office, and program space in downtown Ithaca, with off-street parking.

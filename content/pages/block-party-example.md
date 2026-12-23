@@ -25,4 +25,4 @@ The original announcement thanked:
 
 ## Stay connected
 
-For current opportunities to gather and support ICR, [visit the Chill Challenge page](../chill-challenge/), [explore volunteering](../volunteer/), or [sign up for 518 news](../subscribe/).
+For current opportunities to gather and support ICR, [visit the Chill Challenge page](../chill-challenge-2027/), [explore volunteering](../volunteer/), or [sign up for 518 news](../subscribe/).

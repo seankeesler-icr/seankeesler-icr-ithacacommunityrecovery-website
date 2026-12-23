@@ -1,5 +1,6 @@
 Title: Keep the doors open
 Slug: donate
+Keywords: giving, gifts, donate, donations
 
 
 Your gift helps sustain a welcoming space for recovery and connection at 518.
@@ -14,7 +15,7 @@ Your gift helps sustain a welcoming space for recovery and connection at 518.
 
 ## Ithaca Chill Challenge
 
-[Join or support the Chill Challenge](../chill-challenge/), a New Year’s community fundraiser.
+[Join or support the Chill Challenge](../chill-challenge-2027/), a New Year’s community fundraiser.
 
 ## Planned giving
 

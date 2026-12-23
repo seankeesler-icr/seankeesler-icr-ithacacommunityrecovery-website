@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} | {{ SITENAME }}{% endblock %}
+{% block content %}
+<article class="fund-guide" data-post-visible="false">
+  <p><a href="https://ithacachillchallenge.org"><img src="../theme/images/chill-challenge/fundraising.jpg" alt="Ithaca Chill Challenge"></a></p>
+  <div class="fund-heading">
+    <a class="eyebrow" href="https://ithacachillchallenge.org">Chill Challenge</a>
+    <h1>Fundraising Help</h1>
+  </div>
+  {% set intro, body = page.content.split('<!-- steps -->') %}
+  {% set parts = body.split('<!-- email -->') %}
+  <div class="fund-intro">{{ intro }}</div>
+  <div class="fund-steps">{{ parts[0] }}</div>
+  <div class="fund-examples">
+    <h2>Sample fundraising emails</h2>
+    {% for email in parts[1:] %}
+    <section>
+      <h3>Example {{ loop.index }}</h3>
+      <div class="fund-letter">{{ email }}</div>
+    </section>
+    {% endfor %}
+  </div>
+</article>
+<script>
+for (const letter of document.querySelectorAll('.fund-letter')) {
+  if (!navigator.clipboard?.writeText) break;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Copy email';
+  button.setAttribute('aria-live', 'polite');
+  letter.previousElementSibling.append(button);
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(letter.innerText);
+      button.textContent = 'Copied!';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(letter);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = 'Copy manually';
+    }
+    setTimeout(() => button.textContent = 'Copy email', 3000);
+  };
+}
+</script>
+{% endblock %}

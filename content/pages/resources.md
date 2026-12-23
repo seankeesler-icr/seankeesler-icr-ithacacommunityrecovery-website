@@ -1,5 +1,6 @@
 Title: Recovery resources
 Slug: resources
+Keywords: assistance, treatment, recovery services
 
 
 Explore recovery fellowships, regional meeting lists, and local services. Each organization maintains its own information.

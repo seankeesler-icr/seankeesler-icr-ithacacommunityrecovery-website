@@ -1,5 +1,6 @@
 Title: Board of Directors
 Slug: icr-board-directors
+Keywords: leadership, governance, officers, trustees
 
 
 ICR is operated by an all-volunteer board. The current public roster lists:

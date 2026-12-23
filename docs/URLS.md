@@ -17,8 +17,8 @@ Inventory from the existing homepage/navigation and donation page, November 12, 
 | `/icr-other-meetings/` | unchanged |
 | `/icr-board-directors/` | unchanged |
 | `/planned-giving/` | unchanged |
-| `/#subscribe` | retained anchor with link to `/subscribe/` |
+| `/#subscribe` | retained anchor with direct link to the Zeffy newsletter form |
 
 Friendly aliases `/meetings/`, `/aa-meetings/`, `/al-anon/`, `/other-meetings/` have permanent redirect rules generated in `_redirects`. Host must additionally redirect `/?page_id=1913` to `/icr-new-meetings-page/`; investigate `/?page_id=4777` (legacy meditation page) before mapping it to `/icr-other-meetings/`. Check CMS for any unlinked public pages before launch.
 
-The new `/chill-challenge/` overview is linked from the main navigation and donation page. Registration, participant donations, and event FAQ links lead to the existing official event website.
+The new `/chill-challenge-2027/` overview is linked from the main navigation and donation page. Registration, participant donations, and event FAQ links lead to the existing official event website.

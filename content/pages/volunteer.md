@@ -1,5 +1,6 @@
 Title: Volunteer
 Slug: volunteer
+Keywords: volunteering, volunteers, get involved
 Form: volunteer
 
 Help keep 518 welcoming. Tell ICR about your interests, availability, and the skills you would like to share. An ICR volunteer will review your inquiry.

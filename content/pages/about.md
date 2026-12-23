@@ -1,5 +1,6 @@
 Title: A place for community
 Slug: about
+Keywords: mission, history, nonprofit, organization
 
 
 ICR brings people together through affordable, substance-free space for recovery meetings, community gatherings, and family support.

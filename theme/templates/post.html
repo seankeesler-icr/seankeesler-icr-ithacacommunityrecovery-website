@@ -7,6 +7,6 @@
   <h1>{{ page.title }}</h1>
   {% if not page.post_visible %}<p class="post-window-notice">{% if page.post_window_state == 'expired' %}This announcement is no longer being promoted.{% else %}This announcement is not yet in its publishing window.{% endif %}</p>{% endif %}
   {% if page.post_example|default('') == 'true' %}<aside class="post-example-note"><strong>Example announcement</strong><p>This is a past event, used to demonstrate scheduled posts. It appears in listings from November 18 through November 30, 2026, and is hidden starting December 1. The direct link remains available.</p></aside>{% endif %}
-  <div class="prose">{{ page.content }}</div>
+  <div class="prose">{{ page.content|replace('href="../subscribe/"', 'href="' ~ NEWSLETTER_URL|e ~ '"') }}</div>
 </article>
 {% endblock %}

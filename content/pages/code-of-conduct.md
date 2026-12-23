@@ -1,5 +1,6 @@
 Title: Code of Conduct
 Slug: code-of-conduct
+Keywords: rules, policies, behavior, safety
 
 
 Violation of ANY of the rules below OR any violation of the New York State Penal Code may lead to serious consequences including but not limited to: police involvement being told to immediately vacate the building and grounds being banned from the premises for a period of time other restrictions on your use of the premises.

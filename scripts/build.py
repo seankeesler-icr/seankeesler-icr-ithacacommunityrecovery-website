@@ -19,9 +19,10 @@ subprocess.run([sys.executable,'-m','pelican','content','-s','publishconf.py' if
 style_path = ROOT / 'output/theme/style.css'
 (style_path.parent / ('style-' + STYLE_VERSION + '.css')).write_bytes(style_path.read_bytes())
 class Text(HTMLParser):
- def __init__(self):super().__init__();self.parts=[];self.main=False;self.title=False;self.name='';self.visible=True
+ def __init__(self):super().__init__();self.parts=[];self.main=False;self.title=False;self.name='';self.visible=True;self.keywords=''
  def handle_starttag(self,t,a):
   if dict(a).get('data-post-visible')=='false':self.visible=False
+  if t=='body':self.keywords=dict(a).get('data-keywords','')
   if t=='main':self.main=True
   if t=='h1':self.title=True
  def handle_endtag(self,t):
@@ -36,7 +37,7 @@ for path in sorted((ROOT/'output').rglob('index.html')):
  if not p.visible:continue
  if url=='/./':url='/'
  locations.append(PRODUCTION_URL+url)
- records.append(dict(title=p.name or 'Ithaca Community Recovery',url=prefix+url,text=' '.join(x for x in p.parts if x)))
+ records.append(dict(title=p.name or 'Ithaca Community Recovery',url=prefix+url,keywords=p.keywords,text=' '.join(x for x in p.parts if x)))
 (ROOT/'output/search-index.json').write_text(json.dumps(records))
 (ROOT/'output/sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+escape(location)+'</loc></url>' for location in locations)+'</urlset>')
 (ROOT/'output/robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+PRODUCTION_URL+'/sitemap.xml\n')

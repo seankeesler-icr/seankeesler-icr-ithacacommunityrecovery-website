@@ -1637,3 +1637,98 @@ label {
     .meeting-card { grid-template-columns: minmax(0,1fr); padding: 10px 12px; }
 }
 .calendar-meeting-dialog .meeting-card { grid-template-columns: minmax(0,1fr); }
+
+/* Chill Challenge participant guide */
+.fund-guide {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--cream);
+    margin-bottom: 28px;
+    display: grid;
+    grid-template-columns: 42% 58%;
+    --gutter: clamp(20px, 5vw, 68px);
+}
+.fund-guide > p { grid-area: 1 / 1 / 2 / -1; margin: 0; }
+.fund-guide img { width: 100%; }
+.fund-heading, .fund-intro {
+    background: var(--green);
+    color: var(--cream);
+    padding: 40px var(--gutter);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+}
+.fund-heading { padding-right: 0; }
+.fund-heading a { color: var(--sage); margin: 0 0 12px; }
+.fund-heading h1 { font-size: clamp(34px, 4vw, 56px); margin: 0; font-weight: 400; }
+.fund-intro p { font-size: clamp(19px, 2vw, 25px); line-height: 1.45; margin: 0; }
+.fund-steps, .fund-examples { grid-column: 1 / -1; padding: 42px var(--gutter); }
+.fund-steps > p:first-child { font-size: 25px; line-height: 1.35; max-width: 38em; margin: 0; }
+.fund-steps ol {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.35fr;
+    gap: 32px;
+    padding: 0;
+    margin: 30px 0;
+    list-style: none;
+    counter-reset: tip;
+}
+.fund-steps li, .fund-steps > p:last-child { font: 16px/1.65 'DM Sans', sans-serif; }
+.fund-steps li::before {
+    counter-increment: tip;
+    content: counter(tip, decimal-leading-zero);
+    display: block;
+    border-top: 1px solid #b6bcae;
+    padding: 14px 0;
+    color: var(--rust);
+    font: 30px Georgia, serif;
+}
+.fund-steps a { color: var(--rust); font-weight: 600; }
+.fund-steps li a { display: block; margin-top: 12px; }
+.fund-steps > p:last-child { border-top: 1px solid var(--border); padding-top: 22px; margin: 0; }
+.fund-examples { background: #e6eade; }
+.fund-examples h2 { text-align: center; font-size: clamp(30px, 4vw, 46px); margin: 0; font-weight: 400; }
+.fund-examples section {
+    max-width: 800px;
+    margin: 28px auto 0;
+    background: #fffefa;
+    border-radius: 12px;
+    padding: 26px clamp(18px, 4vw, 48px);
+    border: 1px solid var(--border);
+}
+.fund-examples h3 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 25px;
+    letter-spacing: -.5px;
+    margin: 0;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+.fund-examples button {
+    background: var(--green);
+    color: white;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 24px;
+    font: 600 15px 'DM Sans', sans-serif;
+    cursor: pointer;
+}
+.fund-examples button:hover { background: var(--rust); }
+.fund-letter { font: 18px/1.65 Georgia, serif; overflow-wrap: anywhere; }
+.fund-letter ol { padding-left: 1.4em; }
+.fund-letter li + li { margin-top: 10px; }
+@media (max-width: 800px) {
+    .fund-guide { display: block; }
+    .fund-heading { padding: 26px var(--gutter) 0; }
+    .fund-intro { padding: 16px var(--gutter) 26px; }
+    .fund-steps, .fund-examples { padding-block: 28px; }
+    .fund-steps ol { grid-template-columns: 1fr; gap: 20px; }
+    .fund-steps > p:first-child { font-size: 22px; }
+    .fund-letter { font-size: 17px; }
+}

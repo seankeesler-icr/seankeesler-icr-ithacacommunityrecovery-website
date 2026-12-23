@@ -28,7 +28,8 @@ CALENDARS = {
 # Only set verified, public Google Forms embed URLs. No credentials belong here.
 FORMS = {'contact': '', 'rentals': 'https://docs.google.com/forms/d/e/1FAIpQLSfgLguEQGfOCY_FvsADG2GUuy9pPpQbxTwlKpnyoBN8E8-jmg/viewform?embedded=true', 'volunteer': '', 'subscribe': ''}
 NAV = [('Meetings', 'icr-new-meetings-page/'), ('Visit 518', 'visit/'), ('Rentals', 'rentals/'), ('Chill Challenge', 'chill-challenge-2027/'), ('About', 'about/')]
-FOOTER_NAV = [('News & events', 'news/'), ('Contact', 'contact/'), ('Resources', 'resources/'), ('Volunteer', 'volunteer/'), ('Subscribe', 'subscribe/'), ('Code of Conduct', 'code-of-conduct/'), ('Search', 'search/')]
+NEWSLETTER_URL = 'https://www.zeffy.com/en-US/newsletter-form/subscribe-to-get-notified-about-new-events-17150?utm_source=website'
+FOOTER_NAV = [('News & events', 'news/'), ('Contact', 'contact/'), ('Resources', 'resources/'), ('Volunteer', 'volunteer/'), ('Subscribe', NEWSLETTER_URL), ('Code of Conduct', 'code-of-conduct/'), ('Search', 'search/')]
 
 # Public Apps Script web-app /exec URL; private routing stays in Script Properties.
 INQUIRY_ENDPOINT = 'https://script.google.com/macros/s/AKfycby9srG3VktsSBABv4kFNqJKbr44AeoPqZuKU_TZ7G2VXNUDItaoLVTpIZ5kYdu-JMIWJg/exec'

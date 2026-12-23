@@ -1,5 +1,44 @@
+// Keep word families explicit so unrelated words retain their meaning.
+const wordFamilies = new Map();
+for (const family of [
+  'rent rents rented renting rental rentals',
+  'donate donates donated donating donation donations',
+  'volunteer volunteers volunteering volunteered',
+  'meet meeting meetings',
+  'room rooms', 'event events', 'gift gifts', 'venue venues',
+  'reservation reservations', 'space spaces'
+]) {
+  const words = family.split(' ');
+  for (const word of words) wordFamilies.set(word, words[0]);
+}
+
+function searchWords(text) {
+  return (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
+    .map(word => wordFamilies.get(word) || word);
+}
+
+function searchPages(records, query) {
+  const terms = [...new Set(searchWords(query))];
+  if (!terms.length) return [];
+  const matches = [];
+  for (const record of records) {
+    const slug = record.url.split('/').filter(Boolean).pop() || '';
+    const fields = [record.title, slug, record.keywords || '', record.text]
+      .map(field => new Set(searchWords(field)));
+    const weights = [8, 6, 4, 1];
+    let score = 0;
+    for (const term of terms) {
+      const index = fields.findIndex(field => field.has(term));
+      if (index < 0) { score = 0; break; }
+      score += weights[index];
+    }
+    if (score) matches.push({record, score});
+  }
+  return matches.sort((a, b) => b.score - a.score).map(match => match.record);
+}
+
 const form=document.querySelector('#search-form');
-if(form){const q=document.querySelector('#query'),status=document.querySelector('#search-status'),list=document.querySelector('#search-results');const search=async()=>{list.replaceChildren();const term=q.value.trim().toLowerCase();if(!term)return;status.textContent='Searching…';try{const response=await fetch((document.body.dataset.siteUrl || '') + '/search-index.json');if(!response.ok)throw Error();const records=await response.json();const results=records.filter(r=>(r.title+' '+r.text).toLowerCase().includes(term));status.textContent=results.length+' result'+(results.length===1?'':'s')+' found.';for(const r of results){const li=document.createElement('li'),a=document.createElement('a'),p=document.createElement('p');a.href=r.url;a.textContent=r.title;p.textContent=r.text.slice(0,190)+'…';li.append(a,p);list.append(li)}}catch{status.textContent='Search is unavailable. Please use the navigation or try again.'}};form.addEventListener('submit',e=>{e.preventDefault();search()});q.value=new URLSearchParams(location.search).get('q')||'';if(q.value)search()}
+if(form){const q=document.querySelector('#query'),status=document.querySelector('#search-status'),list=document.querySelector('#search-results');const search=async()=>{list.replaceChildren();const term=q.value.trim().toLowerCase();if(!term)return;status.textContent='Searching…';try{const response=await fetch((document.body.dataset.siteUrl || '') + '/search-index.json');if(!response.ok)throw Error();const records=await response.json();const results=searchPages(records, term);status.textContent=results.length+' result'+(results.length===1?'':'s')+' found.';for(const r of results){const li=document.createElement('li'),a=document.createElement('a'),p=document.createElement('p');a.href=r.url;a.textContent=r.title;p.textContent=r.text.slice(0,190)+'…';li.append(a,p);list.append(li)}}catch{status.textContent='Search is unavailable. Please use the navigation or try again.'}};form.addEventListener('submit',e=>{e.preventDefault();search()});q.value=new URLSearchParams(location.search).get('q')||'';if(q.value)search()}
 
 // Normal HTML form POST avoids relying on cross-origin fetch/CORS support.
 // Apps Script acknowledges the saved row via postMessage from its sandbox.

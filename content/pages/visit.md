@@ -1,5 +1,6 @@
 Title: Plan your visit
 Slug: visit
+Keywords: directions, parking, accessibility, location, address
 
 
 ## Find us at 518
