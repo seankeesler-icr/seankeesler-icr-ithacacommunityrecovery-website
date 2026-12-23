@@ -1,8 +1,7 @@
 {% set api_only = page.calendar_api_only|default('') == 'true' %}
-{% set calendar = CALENDARS[page.calendar] %}
-<section class="native-calendar" data-calendar data-api="{{ CALENDAR_FEED_URL|e }}" {% if api_only %}data-api-only="true"{% else %}data-snapshot="../calendar/meetings.json" data-updated="{{ calendar_snapshot.updatedAt|e }}"{% endif %} data-category="{{ page.calendar|e }}" aria-label="Recovery meeting schedule">
+<section class="native-calendar" data-calendar data-api="{{ CALENDAR_FEED_URL|e }}" {% if api_only %}data-api-only="true"{% else %}data-snapshot="../calendar/meetings.json" data-updated="{{ calendar_snapshot.updatedAt|e }}" data-built-day="{{ calendar_snapshot.today }}"{% endif %} data-category="{{ page.calendar|e }}" aria-label="Recovery meeting schedule">
 <aside class="calendar-api-proof" data-api-proof {% if not api_only %}hidden{% endif %}><strong>API-only demonstration</strong><p>This calendar starts empty and loads meetings directly from the Calendar API in your browser. The saved schedule is disabled. If the API fails, this page shows an error instead.</p><p>Requests used for the current view:</p><ul data-api-requests></ul></aside>
-<nav class="meeting-tabs" aria-label="Meeting categories">{% for label, url, key in [('All meetings','icr-new-meetings-page/','all'),('AA','icr-aa-meetings/','aa'),('Al-Anon','icr-al-anon/','al-anon'),('Other meetings','icr-other-meetings/','other')] %}<a href="{{ SITEURL }}/{{ url }}" {% if page.calendar == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<nav class="meeting-tabs" aria-label="Meeting categories">{% for label, url, key in [('All meetings','icr-new-meetings-page/','all'),('AA','icr-aa-meetings/','aa'),('Al-Anon','icr-al-anon/','al-anon'),('Other meetings','icr-other-meetings/','other')] %}<a href="{{ SITEURL }}/{{ url }}" {% if page.calendar == key %}aria-current="page"{% endif %}>{% if key in ['all','other'] and not api_only %}{{ label.split()[0] }}<span class="tab-suffix"> meetings</span>{% else %}{{ label }}{% endif %}</a>{% endfor %}</nav>
 <div class="calendar-toolbar" hidden>
   <div class="calendar-view" role="group" aria-label="Schedule view"><button type="button" data-view="day" aria-pressed="true">Day</button><button type="button" data-view="week" aria-pressed="false">Week</button><button type="button" data-view="month" aria-pressed="false">Month</button></div>
   <div class="calendar-dates"><button type="button" data-previous aria-label="Previous day">←</button><button type="button" data-today>Today</button><button type="button" data-next aria-label="Next day">→</button><label class="sr-only" for="calendar-date">Choose a date</label><input id="calendar-date" type="date" data-date required min="2020-01-01" max="2100-12-31"></div>
@@ -19,6 +18,18 @@
 <p class="calendar-status" data-status role="status" aria-live="polite">{% if api_only %}Loading meetings from the API…{% else %}{{ calendar_today[page.calendar]|length }} meetings · All times Eastern.{% endif %}</p>
 <button type="button" class="calendar-retry" data-retry hidden>Try again</button>
 <div data-meetings>{% if not api_only %}<section class="meeting-day" aria-label="Meetings for {{ calendar_snapshot.today }}">{% if calendar_today[page.calendar] %}<ul class="meeting-list">{% for meeting in calendar_today[page.calendar] %}{% include 'meeting-card.html' %}{% endfor %}</ul>{% else %}<p class="calendar-empty">No meetings listed for this day.</p>{% endif %}</section>{% endif %}</div>
-<p><a class="calendar-external" data-external href="{{ calendar.url|e }}">Open full schedule ↗</a></p>
-<noscript><p>{% if api_only %}Enable JavaScript to run this API-only demonstration. No meeting data is embedded in this page.{% else %}The list above is for {{ calendar_snapshot.today }}, when the site was built. Enable JavaScript to browse other dates, or open the full schedule for the latest information.{% endif %}</p></noscript>
-</section><script src="../theme/calendar.js?v=20261120-month-details" defer></script>
+<noscript><p>{% if api_only %}Enable JavaScript to run this API-only demonstration. No meeting data is embedded in this page.{% else %}The list above is for {{ calendar_snapshot.today }}, when the site was built. Enable JavaScript to browse other dates and check for updates.{% endif %}</p></noscript>
+{% if not api_only %}
+<nav class="meeting-links" aria-label="More meeting information">
+  {% if page.calendar == 'aa' %}
+  <a href="https://aaithaca.org/">Ithaca Area AA Intergroup ↗</a>
+  <a href="https://aaithaca.org/meetings/">All Ithaca-area AA meetings ↗</a>
+  {% elif page.calendar == 'al-anon' %}
+  <a href="https://al-anon.org/">Al-Anon Family Groups ↗</a>
+  {% elif page.calendar == 'other' %}
+  <a href="{{ SITEURL }}/resources/">Explore recovery resources</a>
+  {% endif %}
+  <a href="{{ SITEURL }}/visit/">Directions, parking and room locations</a>
+</nav>
+{% endif %}
+</section><script src="../theme/calendar.js?v=20261223-meeting-pages" defer></script>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} | {{ SITENAME }}{% endblock %}
+{% block content %}
+{% set body, founders = page.content.split('<!-- founders -->') %}
+{% set sections = body.split('<!-- community -->') %}
+<article class="page-panel about-page">
+  <h1>{{ page.title }}</h1>
+  <div class="about-history">
+    <div class="prose">{{ sections[0] }}</div>
+    <div class="history-photos">
+      <figure>
+        <img src="{{ SITEURL }}/theme/images/history/childrens-home-1909.jpg" width="1024" height="791" alt="The brick Children’s Home with an arched porch and dormer windows in 1909.">
+        <figcaption>Ithaca Children’s Home, 1909</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ SITEURL }}/theme/images/history/childrens-home-1930s.jpg" width="1024" height="801" alt="A group beside a car with luggage in front of the Children’s Home in the 1930s.">
+        <figcaption>Outside the Children’s Home, 1930s</figcaption>
+      </figure>
+    </div>
+    {% if sections|length > 1 %}<div class="prose about-community">{{ sections[1] }}</div>{% endif %}
+  </div>
+  <section id="founders" class="founding-board">
+    <div class="prose">{{ founders }}</div>
+  </section>
+</article>
+{% endblock %}

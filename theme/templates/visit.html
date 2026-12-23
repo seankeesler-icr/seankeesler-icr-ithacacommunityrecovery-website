@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} | {{ SITENAME }}{% endblock %}
+{% block content %}
+<article class="page-panel visit-page">
+  <header class="visit-contact">
+    <h1>{{ page.title }}</h1>
+    <address>{{ ORGANIZATION.address.streetAddress|e }}<br>
+      {{ ORGANIZATION.address.addressLocality|e }}, {{ ORGANIZATION.address.addressRegion|e }} {{ ORGANIZATION.address.postalCode|e }}
+    </address>
+    <div class="visit-actions">
+      <a class="button" href="https://www.google.com/maps/dir/?api=1&amp;destination=518+West+Seneca+Street+Ithaca+NY+14850">Get directions <span aria-hidden="true">↗</span></a>
+      <a href="tel:6072168754">607-216-8754</a>
+    </div>
+  </header>
+  <div class="visit-photos">
+    <figure>
+      <img src="{{ SITEURL }}/theme/images/visit/front.jpg" width="1024" height="906" alt="Brick building with a peaked canopy above the front steps and a green 518 sign.">
+      <figcaption>West Seneca Street view</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ SITEURL }}/theme/images/visit/rear.jpg" width="1024" height="805" alt="Rear doors under a green awning facing the paved parking area.">
+      <figcaption>View from the rear parking area</figcaption>
+    </figure>
+  </div>
+  <div class="prose">{{ page.content }}</div>
+</article>
+{% endblock %}

@@ -177,10 +177,13 @@ class CalendarPluginTests(TestCase):
         snapshot=calendar.build_snapshot(self.settings,self.now,lambda *args:[])
         html=environment.get_template('calendar.html').render(
             SITEURL='https://sean.keesler.org/icr',CALENDAR_FEED_URL='https://example.org/api',
-            CALENDARS={'all':{'url':'https://example.org'}},page={'calendar':'all'},
+            page={'calendar':'all'},
             calendar_snapshot=snapshot,calendar_today={'all':[]})
+        self.assertNotIn('data-external',html)
+        self.assertNotIn('full schedule',html.lower())
         self.assertIn('data-snapshot="../calendar/meetings.json"',html)
-        self.assertIn('src="../theme/calendar.js?v=20261120-month-details"',html)
+        self.assertIn('src="../theme/calendar.js?v=20261223-meeting-pages"',html)
+        self.assertIn(f'data-built-day="{snapshot["today"]}"',html)
         for page_url,expected in [
             ('http://localhost:8000/icr-new-meetings-page/','http://localhost:8000/calendar/meetings.json'),
             ('https://sean.keesler.org/icr/icr-new-meetings-page/','https://sean.keesler.org/icr/calendar/meetings.json')]:
@@ -191,7 +194,6 @@ class CalendarPluginTests(TestCase):
         environment=Environment(loader=FileSystemLoader(str(Path(__file__).resolve().parents[1]/'theme/templates')),undefined=StrictUndefined)
         html=environment.get_template('calendar.html').render(
             SITEURL='',CALENDAR_FEED_URL='https://example.org/api',
-            CALENDARS={'all':{'url':'https://example.org'}},
             page={'calendar':'all','calendar_api_only':'true'})
         self.assertIn('data-api-only="true"',html)
         self.assertIn('<div data-meetings></div>',html)

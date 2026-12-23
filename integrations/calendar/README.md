@@ -14,7 +14,7 @@ For an independent check, open the browser Network panel before reloading and fi
 - Each fetch omits credentials, bypasses the browser HTTP cache, and has a 12-second timeout, including reading the body. Concurrent requests for the same view share a request. Successful results are cached in memory for up to 60 seconds to support filters without repeated API calls.
 - There is no periodic polling. The calendar checks on page load, date/view changes, and tab return. Tab-return updates pause while a meeting’s details are open. Regular pages omit the live-check timestamp; saved-data fallback notices remain visible. Day view hides and ignores optional filters, while Week and Month retain them. Reloading the page starts with a fresh in-memory cache; live failures are also logged to the browser console.
 - Network, HTTP, JSON, or validation errors use `calendar/meetings.json` from the last successful deployed build. The page labels it as saved data with its original timestamp and offers **Try again**. Failed live requests are not cached, so the next check can recover.
-- Outside the saved date range, dates are marked unavailable rather than empty. If both live and saved data fail, the page shows an error and the full-calendar link. Navigation remains available to request other dates live.
+- Only show the embedded list for its exact New York day. Other views can preview the saved JSON while loading if it covers the entire requested range. If the API fails without a matching schedule, show an unavailable message with a retry button. Navigation remains available to request other dates live.
 - Without JavaScript, the build-date HTML list remains available, explicitly labeled by date.
 
 ## Build and preview

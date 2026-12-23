@@ -98,6 +98,9 @@
     if (!snapshot || snapshot.schemaVersion !== 1 || !validDate(snapshot.startDate) || !validDate(snapshot.endDate) || snapshot.endDate < snapshot.startDate || !Number.isFinite(Date.parse(snapshot.updatedAt))) throw Error('Invalid snapshot');
     return {...snapshot,meetings:normalize(snapshot.meetings),source:'saved'};
   }
+  function coversRange(snapshot,start,end) {
+    return snapshot.startDate<=start && snapshot.endDate>=end;
+  }
   function createScheduleLoader({api, snapshotURL, fetcher=fetch, now=()=>Date.now(), timeout=12000, allowFallback=true}) {
     const cache=new Map(), pending=new Map();
     let saved;
@@ -142,14 +145,33 @@
       pending.set(key,request);
       try{return await request;}finally{pending.delete(key);}
     }
-    return async function(start,end,{force=false}={}){
+    async function loadRange(start,end,{force=false,onCached,hasEmbedded=false}={}){
+      // A snapshot can predate the request and still cover its entire range.
+      // A late snapshot must never overwrite a completed live request.
+      const recent=allowFallback && cache.get(start+'|'+end);
+      let checking=true;
+      let preview;
+      if(onCached && allowFallback){
+        if(recent)onCached(recent);
+        else if(!hasEmbedded){
+          preview=snapshot().catch(()=>null);
+          preview.then(data=>{
+            if(checking && data && coversRange(data,start,end))onCached(data);
+          }).catch(error=>console.warn('Could not preview the saved schedule.',error));
+        }
+      }
       try{return await live(start,end,force);}
       catch(error){
         if(!allowFallback)throw error;
         console.warn('Live calendar request failed; loading the saved schedule.',error);
-        return await snapshot();
-      }
-    };
+        if(recent && onCached)return {...recent,source:'saved'};
+        if(hasEmbedded)throw error;
+        const data=await (preview || snapshot().catch(()=>null));
+        if(data && coversRange(data,start,end))return data;
+        throw error;
+      }finally{checking=false;}
+    }
+    return loadRange;
   }
   // Pure helpers also support deterministic timezone/category tests.
   globalThis.ICRCalendar = {localDate, validDate, addDays, weekStart, viewDates, navigate, daySegment, weekLayout, normalize, forDay, safeLink, roomLocation, matchesFilters, validateSnapshot, createScheduleLoader};
@@ -169,6 +191,11 @@
     if($('[data-api-proof]'))$('[data-api-proof]').hidden=false;
   }
   const category = root.dataset.category;
+  const listContainer=$('[data-meetings]');
+  const builtDay=root.dataset.builtDay;
+  const builtList=listContainer.firstElementChild;
+  const builtNotice=$('[data-updated]').textContent;
+  const formatUpdated = new Intl.DateTimeFormat('en-US',{timeZone:zone,dateStyle:'medium',timeStyle:'short'});
   $('[data-date]').value = selected;
   $('.calendar-toolbar').hidden = false;
   $('[data-filters]').hidden = view==='day';
@@ -178,6 +205,24 @@
     if (text !== undefined) e.textContent = text;
     if (cls) e.className = cls;
     return e;
+  }
+  function emptyDay(date) {
+    const group={all:'meetings',aa:'AA meetings','al-anon':'Al-Anon meetings',other:'other recovery meetings'}[category];
+    const empty=element('div',undefined,'calendar-empty');
+    empty.append(element('p','No '+group+' are listed for '+label(date)+'.'));
+    const week=element('button','View this week','calendar-retry');
+    week.type='button';
+    week.addEventListener('click',()=>{
+      view='week';
+      load();
+      $('[data-view="week"]').focus();
+    });
+    empty.append(week);
+    return empty;
+  }
+  // The static day can also be empty while waiting for a live response.
+  if(builtList && validDate(builtDay) && builtList.querySelector('.calendar-empty')){
+    builtList.replaceChildren(emptyDay(builtDay));
   }
   function card(m, date) {
     const item = element('li', undefined, 'meeting-card');
@@ -296,19 +341,23 @@
     $('[data-filters]').hidden=view==='day';
     const dates = viewDates(selected,view);
     const start = dates[0];
+    const end = dates.at(-1);
+    const embedded = !apiOnly && view==='day' && builtDay===start && !!builtList;
+    // Reset the list and freshness notice before changing the heading.
+    if(embedded)listContainer.replaceChildren(builtList);
+    else listContainer.replaceChildren();
+    delete root.dataset.builtDay;
+    const notice=$('[data-updated]');
+    notice.hidden=!embedded;
+    notice.textContent=embedded ? builtNotice : '';
     $('[data-heading]').textContent = view==='month' ? new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'long',year:'numeric'}).format(new Date(start+'T12:00:00Z')) : view==='week' ? `${label(start,true)} – ${label(dates[6],true)}` : (selected===localDate()?'Today · ':'')+label(selected);
     for (const b of root.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed',String(b.dataset.view===view));
     $('[data-previous]').setAttribute('aria-label',`Previous ${view}`);
     $('[data-next]').setAttribute('aria-label',`Next ${view}`);
-    const external = new URL('https://ithaca-recovery.vercel.app/signage');
-    external.searchParams.set('view',view==='month'?'week':view);
-    if (categoryTypes[category]) external.searchParams.set('types',categoryTypes[category]);
-    $('[data-external]').href=external.href;
-    $('[data-status]').textContent='Checking current meetings…';
+    $('[data-status]').textContent=embedded?'Checking current meetings…':'Loading meetings…';
     $('[data-retry]').hidden=true;
     root.setAttribute('aria-busy','true');
-    try {
-      const snapshot=await getSchedule(start,dates.at(-1),{force});
+    function render(snapshot,checking=false) {
       if(mine!==sequence)return;
       const data=snapshot.meetings;
       const nameSelect=$('[data-name]'),previousName=nameSelect.value;
@@ -323,10 +372,11 @@
       // may cover dates that were not present when the site was built.
       $('[data-date]').removeAttribute('min');$('[data-date]').removeAttribute('max');
       $('[data-previous]').disabled=false;$('[data-next]').disabled=false;
-      const updated = new Intl.DateTimeFormat('en-US',{timeZone:zone,dateStyle:'medium',timeStyle:'short'}).format(new Date(snapshot.updatedAt));
-      $('[data-updated]').hidden=snapshot.source==='live' && !apiOnly;
-      $('[data-updated]').textContent=snapshot.source==='live'?'':'Live calendar unavailable. Showing the saved schedule from '+updated+' (Ithaca time).';
-      $('[data-retry]').hidden=snapshot.source==='live';
+      const updated = formatUpdated.format(new Date(snapshot.updatedAt));
+      notice.hidden=!checking && snapshot.source==='live' && !apiOnly;
+      notice.textContent=checking ? 'Showing the schedule from '+updated+' (Ithaca time) while checking for updates.'
+        : snapshot.source==='live' ? '' : 'Live calendar unavailable. The saved schedule from '+updated+' (Ithaca time) may be outdated.';
+      $('[data-retry]').hidden=checking || snapshot.source==='live';
       if(apiOnly){
         $('[data-updated]').textContent='API-only: '+data.length+' occurrences received directly from the Calendar API. Checked '+updated+' (Ithaca time). No saved data used.';
         if($('[data-api-requests]')){
@@ -336,11 +386,6 @@
             link.href=url;link.target='_blank';link.rel='noopener noreferrer';item.append(link);$('[data-api-requests]').append(item);
           }
         }
-      }
-      if(dates.every(date=>date<snapshot.startDate || date>snapshot.endDate)) {
-        $('[data-meetings]').replaceChildren();
-        $('[data-status]').textContent='This date is outside the saved schedule ('+label(snapshot.startDate,true)+' – '+label(snapshot.endDate,true)+'). Open the full schedule for current meetings.';
-        return;
       }
       let total=0;
       const fragment=document.createDocumentFragment();
@@ -411,9 +456,9 @@
         }
         const section=element('section',undefined,'meeting-day');
         section.setAttribute('aria-label',label(date));
-        if(!available)section.append(element('p','This day is outside the saved schedule. Open the full schedule for current meetings.','calendar-empty'));
+        if(!available)section.append(element('p','This day is outside the saved schedule.','calendar-empty'));
         else if(meetings.length){const list=element('ul',undefined,'meeting-list');for(const m of meetings)list.append(card(m,date));section.append(list);}
-        else section.append(element('p','No meetings match this date and the selected filters.','calendar-empty'));
+        else section.append(emptyDay(date));
         fragment.append(section);
       }
       if(monthGrid){
@@ -425,12 +470,23 @@
       }
       $('[data-meetings]').replaceChildren(fragment);
       $('[data-status]').textContent=`${total} meeting${total===1?'':'s'}${categoryTypes[category]?' · '+categoryTypes[category]:''} · All times Eastern.` + (dates.some(date=>date<snapshot.startDate || date>snapshot.endDate)?' Some days are outside the saved schedule and are marked unavailable.':'');
+    }
+    try {
+      const snapshot=await getSchedule(start,end,{force,hasEmbedded:embedded,onCached:data=>render(data,true)});
+      render(snapshot);
     } catch(error) {
       if(mine!==sequence)return;
+      if(embedded){
+        notice.hidden=false;
+        notice.textContent='Live calendar unavailable. The saved schedule from '+formatUpdated.format(new Date(root.dataset.updated))+' (Ithaca time) may be outdated.';
+        $('[data-status]').textContent='Showing saved meetings for '+label(start)+'. All times Eastern.';
+        $('[data-retry]').hidden=false;
+        return;
+      }
       $('[data-meetings]').replaceChildren();
       $('[data-updated]').hidden=false;
       $('[data-updated]').textContent=apiOnly?'API-only request failed. No saved schedule was requested or displayed.':'The live calendar and saved schedule could not be loaded.';
-      $('[data-status]').textContent='Meetings are unavailable right now. Try again or open the full schedule below.';
+      $('[data-status]').textContent='Meetings are unavailable right now. Try again.';
       $('[data-retry]').hidden=false;
     } finally {
       if(mine===sequence)root.removeAttribute('aria-busy');

@@ -17,4 +17,9 @@ for (const [slug, queries] of Object.entries({
 }
 assert.equal(context.searchPages([{title:'Current', text:'Currently', url:'/'}], 'rent').length, 0);
 assert.equal(context.searchPages(records, '...').length, 0);
+const sample = {title: 'Visit', text: 'Visit Directions and parking.'};
+assert.equal(context.searchPreview(sample, 'parking'), 'Directions and parking.');
+assert.equal(context.searchPreview(sample, 'location'), 'Directions and parking.');
+const longPage = {title: 'Visit', text: 'Visit ' + 'Example text. '.repeat(30) + 'Room rentals available.'};
+assert.match(context.searchPreview(longPage, 'rent'), /^….*Room rentals available\.$/);
 console.log('Search tests passed');

@@ -4,4 +4,4 @@ Description: Find Alcoholics Anonymous meetings at Ithaca Community Recovery. Ch
 Keywords: Alcoholics Anonymous, alcoholism, sobriety
 Calendar: aa
 
-Find Alcoholics Anonymous meetings at 518 in the schedule below. For meetings beyond 518, browse the [Ithaca-area AA meeting list](https://aaithaca.org/meetings/).
+Alcoholics Anonymous meetings at 518 West Seneca Street.

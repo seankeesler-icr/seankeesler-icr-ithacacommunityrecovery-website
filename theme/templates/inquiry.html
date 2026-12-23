@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} | {{ SITENAME }}{% endblock %}
+{% block content %}
+<article class="page-panel inquiry-page">
+  <div>
+    <h1>{{ page.title }}</h1>
+    {% if page.form == 'contact' %}
+    <address class="contact-address">
+      <strong>{{ ORGANIZATION.name|e }}</strong><br>
+      {{ ORGANIZATION.address.streetAddress|e }}<br>
+      {{ ORGANIZATION.address.addressLocality|e }}, {{ ORGANIZATION.address.addressRegion|e }} {{ ORGANIZATION.address.postalCode|e }}
+      <a href="tel:{{ ORGANIZATION.telephone|e }}">607-216-8754</a>
+    </address>
+    {% endif %}
+    <div class="prose">{{ page.content }}</div>
+  </div>
+  {% include 'inquiry-form.html' %}
+</article>
+{% endblock %}

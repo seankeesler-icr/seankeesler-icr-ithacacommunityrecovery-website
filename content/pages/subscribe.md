@@ -4,4 +4,4 @@ Description: Sign up for the Ithaca Community Recovery newsletter to receive new
 Keywords: newsletter, mailing list, updates
 Form: subscribe
 
-Receive 518 news, events, and announcements. Sign up for our newsletter through Zeffy.
+Sign up for the Ithaca Community Recovery newsletter to hear about upcoming events and news from 518 West Seneca Street. The button opens our signup form on Zeffy.

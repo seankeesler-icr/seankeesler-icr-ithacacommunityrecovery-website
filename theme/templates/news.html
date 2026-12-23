@@ -1,3 +1,21 @@
 {% extends "base.html" %}
 {% block title %}{{ page.title }} | {{ SITENAME }}{% endblock %}
-{% block content %}<article class="page-panel"><p class="eyebrow">FROM 518</p><h1>{{ page.title }}</h1><div class="prose">{{ page.content }}</div><div class="posts-list">{% for post in active_posts %}{% include 'post-card.html' %}{% else %}<p>No current announcements. Check back for news from 518.</p>{% endfor %}</div></article>{% endblock %}
+{% block content %}
+<article class="page-panel">
+  <h1>{{ page.title }}</h1>
+  <div class="posts-list">
+    {% for post in active_posts %}
+      {% include 'post-card.html' %}
+    {% else %}
+      <p>There are no current announcements.</p>
+    {% endfor %}
+  </div>
+  {% if NEWSLETTER_URL %}
+    <section class="news-signup">
+      <h2>Get the newsletter</h2>
+      <div class="prose">{{ page.content }}</div>
+      {% include 'newsletter-button.html' %}
+    </section>
+  {% endif %}
+</article>
+{% endblock %}

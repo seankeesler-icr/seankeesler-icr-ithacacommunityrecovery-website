@@ -1,0 +1,97 @@
+// Run the calendar against a small DOM with deliberately delayed network responses.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const script = fs.readFileSync(require.resolve('../theme/static/calendar.js'), 'utf8');
+const tick = () => new Promise(resolve => setImmediate(resolve));
+const response = value => ({ok:true, json:async () => value});
+const saved = {
+  schemaVersion:1, updatedAt:'2026-12-22T13:00:00Z', startDate:'2026-12-01', endDate:'2026-12-31',
+  meetings:[22,23].map(day => ({
+    mid:String(day), title:'Meeting '+day, calType:['AA'],
+    startDateTime:'2026-12-'+day+'T10:00:00-05:00', endDateTime:'2026-12-'+day+'T11:00:00-05:00'
+  }))
+};
+class Node {
+  children=[]; dataset={}; style={}; value=''; classList={add(){}};
+  focus(){this.focused=true;}
+  querySelector(){return null;}
+  get firstChild(){return this.children[0];}
+  get firstElementChild(){return this.firstChild;}
+  append(...items){this.children.push(...items);}
+  prepend(...items){this.children.unshift(...items);}
+  replaceChildren(...items){this.children=items;}
+  setAttribute(key,value){this[key]=value;}
+  removeAttribute(key){delete this[key];}
+  addEventListener(key,fn){this[key]=fn;}
+  text(){return [this.textContent,...this.children.map(child=>child.text())].join(' ');}
+}
+function visit({time='2026-12-23T05:00:01Z', query='', snapshot=saved}={}) {
+  const root=new Node(), nodes={}, requests=[];
+  root.dataset={updated:saved.updatedAt,builtDay:'2026-12-22',category:'all',snapshot:'/saved',api:'https://example.org'};
+  const get=key=>nodes[key] ||= new Node();
+  root.querySelector=selector=>get(selector.replace(/^\[data-|\]$/g,''));
+  root.querySelectorAll=()=>[];
+  get('meetings').append(Object.assign(new Node(),{textContent:'Embedded 22'}));
+  const document={querySelector:()=>root,createElement:()=>new Node(),createDocumentFragment:()=>new Node(),addEventListener(){}};
+  const fetch=url=>url==='/saved'?Promise.resolve(response(snapshot)):
+    new Promise(resolve=>requests.push(value=>resolve(value?response(value):{ok:false})));
+  class Clock extends Date { constructor(value=time){super(value);} }
+  vm.runInNewContext(script,{document,location:{href:'https://example.org/calendar/'+query},history:{replaceState(){}},
+    fetch,URL,Date:Clock,Intl,AbortController,setTimeout,clearTimeout,console:{warn(){}}});
+  return {get, requests, list:()=>get('meetings').text()};
+}
+(async()=>{
+  const before=visit({time:'2026-12-23T04:59:59Z'});
+  assert.match(before.list(),/Embedded 22/);
+  before.requests[0](null);await tick();
+  assert.match(before.list(),/Embedded 22/);
+  assert.match(before.get('updated').textContent,/outdated/);
+
+  const after=visit();
+  assert.match(after.get('heading').textContent,/December 23/);
+  assert.doesNotMatch(after.list(),/22/);
+  assert.match(after.get('status').textContent,/Loading/);
+  await tick();
+  assert.match(after.list(),/Meeting 23/);
+  assert.doesNotMatch(after.list(),/Meeting 22/);
+  after.requests[0](null);await tick();
+  assert.match(after.get('updated').textContent,/outdated/);
+  assert.equal(after.get('retry').hidden,false);
+  after.get('retry').click();await tick();
+  after.requests[1]([]);await tick();
+  assert.doesNotMatch(after.list(),/Meeting 23/);
+  assert.equal(after.get('retry').hidden,true);
+
+  const empty=after.get('meetings').firstChild.firstChild.firstChild;
+  assert.equal(empty.children[1].textContent,'View this week');
+  empty.children[1].click();
+  assert.equal(after.get('filters').hidden,false);
+  after.requests[2]([]);await tick();
+  assert.match(after.list(),/Ithaca time/);
+
+  for(const view of ['day','week','month']){
+    const partial=visit({query:'?view='+view,snapshot:{...saved,endDate:'2026-12-22'}});
+    await tick();
+    assert.equal(partial.get('meetings').children.length,0);
+    partial.requests.forEach(finish=>finish(null));await tick();
+    assert.match(partial.get('status').textContent,/unavailable/);
+    assert.equal(partial.get('retry').hidden,false);
+  }
+  for(const view of ['week','month']){
+    const full=visit({query:'?view='+view});
+    await tick();
+    assert.match(full.list(),/Meeting 23/);
+    full.requests.forEach(finish=>finish([]));await tick();
+    assert.equal(full.get('retry').hidden,true);
+  }
+  const race=visit();
+  race.get('previous').click();
+  assert.match(race.list(),/Embedded 22/);
+  race.requests[0](saved.meetings);await tick();
+  assert.match(race.list(),/Embedded 22/);
+  race.requests[1](saved.meetings);await tick();
+  assert.match(race.list(),/Meeting 22/);
+  assert.doesNotMatch(race.list(),/Meeting 23/);
+  console.log('Passed Eastern midnight, range matching, fallback, retry and navigation races.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -37,8 +37,63 @@ function searchPages(records, query) {
   return matches.sort((a, b) => b.score - a.score).map(match => match.record);
 }
 
-const form=document.querySelector('#search-form');
-if(form){const q=document.querySelector('#query'),status=document.querySelector('#search-status'),list=document.querySelector('#search-results');const search=async()=>{list.replaceChildren();const term=q.value.trim().toLowerCase();if(!term)return;status.textContent='Searching…';try{const response=await fetch((document.body.dataset.siteUrl || '') + '/search-index.json');if(!response.ok)throw Error();const records=await response.json();const results=searchPages(records, term);status.textContent=results.length+' result'+(results.length===1?'':'s')+' found.';for(const r of results){const li=document.createElement('li'),a=document.createElement('a'),p=document.createElement('p');a.href=r.url;a.textContent=r.title;p.textContent=r.text.slice(0,190)+'…';li.append(a,p);list.append(li)}}catch{status.textContent='Search is unavailable. Please use the navigation or try again.'}};form.addEventListener('submit',e=>{e.preventDefault();search()});q.value=new URLSearchParams(location.search).get('q')||'';if(q.value)search()}
+function searchPreview(record, query) {
+  const text = record.text.startsWith(record.title + ' ')
+    ? record.text.slice(record.title.length).trim() : record.text;
+  const terms = new Set(searchWords(query));
+  const match = Array.from(text.matchAll(/[\p{L}\p{N}]+/gu))
+    .find(word => terms.has(searchWords(word[0])[0]));
+  const start = match && match.index > 120 ? text.lastIndexOf(' ', match.index - 55) + 1 : 0;
+  if (text.length <= start + 190) return (start ? '…' : '') + text.slice(start);
+  const end = text.lastIndexOf(' ', start + 190);
+  return (start ? '…' : '') + text.slice(start, end > start ? end : start + 190) + '…';
+}
+
+const form = document.querySelector('#search-form');
+if (form) {
+  const q = document.querySelector('#query');
+  const status = document.querySelector('#search-status');
+  const list = document.querySelector('#search-results');
+  let request = 0;
+  async function search() {
+    const current = ++request;
+    list.replaceChildren();
+    const term = q.value.trim();
+    if (!term) {
+      status.textContent = 'Enter a word or phrase to search.';
+      return;
+    }
+    status.textContent = 'Searching…';
+    try {
+      const response = await fetch((document.body.dataset.siteUrl || '') + '/search-index.json');
+      if (!response.ok) throw Error();
+      const records = await response.json();
+      if (current !== request) return;
+      const results = searchPages(records, term);
+      status.textContent = results.length
+        ? results.length + (results.length === 1 ? ' result found.' : ' results found.')
+        : 'No results found. Check the spelling or try fewer words.';
+      for (const record of results) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        const p = document.createElement('p');
+        a.href = record.url;
+        a.textContent = record.title;
+        p.textContent = searchPreview(record, term);
+        li.append(a, p);
+        list.append(li);
+      }
+    } catch {
+      if (current === request) status.textContent = 'Search is unavailable. Please use the navigation or try again.';
+    }
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    search();
+  });
+  q.value = new URLSearchParams(location.search).get('q') || '';
+  if (q.value) search();
+}
 
 // Normal HTML form POST avoids relying on cross-origin fetch/CORS support.
 // Apps Script acknowledges the saved row via postMessage from its sandbox.
