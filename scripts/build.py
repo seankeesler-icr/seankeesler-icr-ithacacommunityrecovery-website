@@ -19,9 +19,13 @@ subprocess.run([sys.executable,'-m','pelican','content','-s','publishconf.py' if
 style_path = ROOT / 'output/theme/style.css'
 (style_path.parent / ('style-' + STYLE_VERSION + '.css')).write_bytes(style_path.read_bytes())
 class Text(HTMLParser):
+ indexable=True
  def __init__(self):super().__init__();self.parts=[];self.main=False;self.title=False;self.name='';self.visible=True;self.keywords=''
  def handle_starttag(self,t,a):
   if dict(a).get('data-post-visible')=='false':self.visible=False
+  if t=='meta' and dict(a).get('name')=='robots':
+   directives=dict(a).get('content','').lower().replace(',', ' ').split()
+   if 'noindex' in directives:self.indexable=False
   if t=='body':self.keywords=dict(a).get('data-keywords','')
   if t=='main':self.main=True
   if t=='h1':self.title=True
@@ -36,7 +40,7 @@ for path in sorted((ROOT/'output').rglob('index.html')):
  p=Text();p.feed(path.read_text());url='/'+str(path.parent.relative_to(ROOT/'output'))+'/'
  if not p.visible:continue
  if url=='/./':url='/'
- locations.append(PRODUCTION_URL+url)
+ if p.indexable:locations.append(PRODUCTION_URL+url)
  records.append(dict(title=p.name or 'Ithaca Community Recovery',url=prefix+url,keywords=p.keywords,text=' '.join(x for x in p.parts if x)))
 (ROOT/'output/search-index.json').write_text(json.dumps(records))
 (ROOT/'output/sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+escape(location)+'</loc></url>' for location in locations)+'</urlset>')
@@ -44,4 +48,4 @@ for path in sorted((ROOT/'output').rglob('index.html')):
 aliases = [('meetings','icr-new-meetings-page'),('aa-meetings','icr-aa-meetings'),('al-anon','icr-al-anon'),('other-meetings','icr-other-meetings')]
 (ROOT/'output/_redirects').write_text(''.join(f'{prefix}/{old}/ {prefix}/{new}/ 301\n' for old,new in aliases))
 
-print('Generated search index and sitemap for',len(records),'pages.')
+print('Generated search index for',len(records),'pages and sitemap for',len(locations),'pages.')

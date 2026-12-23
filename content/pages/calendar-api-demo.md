@@ -1,5 +1,6 @@
 Title: Live Calendar API Demonstration
 Slug: calendar-api-demo
+Robots: noindex
 Calendar: all
 Calendar_api_only: true
 
