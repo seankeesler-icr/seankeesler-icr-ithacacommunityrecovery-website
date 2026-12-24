@@ -205,7 +205,7 @@ class CalendarPluginTests(TestCase):
         environment=Environment(loader=FileSystemLoader(str(Path(__file__).resolve().parents[1]/'theme/templates')))
         snapshot=calendar.build_snapshot(self.settings,self.now,lambda *args:[])
         html=environment.get_template('calendar.html').render(
-            SITEURL='https://sean.keesler.org/icr',CALENDAR_FEED_URL='https://example.org/api',
+            SITEURL='https://example.org/subdirectory',CALENDAR_FEED_URL='https://example.org/api',
             page={'calendar':'all'},
             calendar_snapshot=snapshot,calendar_today={'all':[]})
         self.assertNotIn('data-external',html)
@@ -215,7 +215,7 @@ class CalendarPluginTests(TestCase):
         self.assertIn(f'data-built-day="{snapshot["today"]}"',html)
         for page_url,expected in [
             ('http://localhost:8000/icr-new-meetings-page/','http://localhost:8000/calendar/meetings.json'),
-            ('https://sean.keesler.org/icr/icr-new-meetings-page/','https://sean.keesler.org/icr/calendar/meetings.json')]:
+            ('https://example.org/subdirectory/icr-new-meetings-page/','https://example.org/subdirectory/calendar/meetings.json')]:
             self.assertEqual(urljoin(page_url,'../calendar/meetings.json'),expected)
 
     def test_api_demo_embeds_no_meetings_or_snapshot_reference(self):

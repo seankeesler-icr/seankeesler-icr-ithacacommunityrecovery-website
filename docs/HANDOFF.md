@@ -11,7 +11,7 @@
 
 Calendar administrators maintain https://ithaca-recovery.vercel.app/; ICR must identify the responsible owner. Calendar pages fetch live public data directly from that API, checking on page load and tab return (paused while meeting details are open). The live API must continue supporting browser CORS. Pelican builds still generate the saved snapshot and no-JavaScript HTML lists. API failures fall back to that snapshot with a clear build timestamp; dates outside the saved range are marked unavailable. Keep scheduled rebuilds and deployment running to maintain the fallback. No runtime proxy is needed.
 
-[Calendar integration instructions](../integrations/calendar/README.md) describe the hourly/manual GitHub Actions build workflow. It produces a static artifact; connect the actual host’s deployment step and push the workflow to the repository’s default branch to activate scheduled publication. Neither remote scheduling nor production deployment has been activated here. Failed calendar fetches abort the build, allowing deployment to preserve the previous successful site. Browser visual, keyboard, and mobile checks remain open.
+The [calendar workflow](../integrations/calendar/README.md) produces an hourly GitHub Actions artifact. A separate Cloudflare deployment updates the published fallback. Failed calendar fetches abort the build.
 
 Event details preserve Zoom room labels, recurrence summaries, filters, and direct event links. Both live and build-time data include attendee-facing Zoom links, IDs, passcodes, and invitations when provided. Descriptions remain empty in the source data. All 16 Python tests and both JavaScript suites pass; the November 17 production build succeeds. Browser visual checks remain unavailable. See the calendar integration notes for verification details.
 
@@ -25,7 +25,7 @@ Newsletter signup remains separate, pending confirmation of its mailing list, ex
 
 ## Verification and deployment
 
-Builds and internal link validation are completed locally. Browser/keyboard/mobile visual checks and published form/calendar checks remain open. No production deployment or domain change was made. Configure redirects on the actual host: `_redirects` works on hosts supporting Netlify-style files; other hosts need equivalent rules. WordPress query aliases `?page_id=1913` and `?page_id=4777` need server-level query matching, not path-only redirect rules.
+Cloudflare serves the new site through a [cookie-based preview](../README.md#verify-preview-routing). WordPress remains the default on the public domain. Before cutover, check published forms, calendar views, keyboard navigation, mobile layouts and redirects. Verify the WordPress query aliases `?page_id=1913` and `?page_id=4777` separately because path-only redirects cannot match those queries.
 
 Configure forms, obtain final artwork, verify page inventory against the current CMS, and review content with ICR before switching production.
 

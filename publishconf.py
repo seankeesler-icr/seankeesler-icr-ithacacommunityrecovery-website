@@ -6,7 +6,7 @@ from pelicanconf import *
 if 'SIGNAGE_SNOW' not in os.environ:
     SIGNAGE_SNOW = True
 
-# Preserve explicit subdirectory builds, such as the personal AWS preview.
+# Allow an optional base URL for other hosts or subdirectory builds.
 _default_url = PRODUCTION_URL
 PRODUCTION_URL = os.environ.get('SITE_BASE_URL', PRODUCTION_URL).rstrip('/')
 parsed = urlparse(PRODUCTION_URL)

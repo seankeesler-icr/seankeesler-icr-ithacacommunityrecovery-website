@@ -1,47 +1,60 @@
-# Ithaca Community Recovery — Pelican
+# Ithaca Community Recovery website
 
-A responsive custom theme based on the supplied homepage reference. Page content is editable Markdown in `content/pages/`; shared templates and CSS live in `theme/`.
+Pelican builds the site from Markdown in `content/pages/` and the templates and styles in `theme/`. Cloudflare hosts the new site on the `icr-website` Worker. During the preview period, visitors to [ithacacommunityrecovery.org](https://ithacacommunityrecovery.org/) see WordPress unless they opt into the preview.
 
-## Temporary Cloudflare preview
+## Review the new site
 
-Keep the proxied WordPress DNS records. Deploy the full Worker with Wrangler using
-`wrangler.jsonc` after building the site. Uploading just `output/` bypasses the
-preview switch. Leave the apex route disconnected until the new deployment
-is verified. The Worker and preview URLs are public. This cookie selects a
-version for one browser and does not authenticate a reviewer.
+- [Enable preview](https://ithacacommunityrecovery.org/enable-preview/) to see the new site on the public domain for seven days in this browser.
+- [Disable preview](https://ithacacommunityrecovery.org/disable-preview/) or use the banner to return to WordPress. Full-screen signage omits the banner.
+- [Open the Cloudflare preview](https://icr-website.matt-kaskela.workers.dev/) to see Pelican without setting a cookie on the public domain.
 
-1. Run `node scripts/test-preview.mjs` and `make publish`. Leave `SITE_BASE_URL`
-   unset for Cloudflare. A workers.dev root URL also uses host-relative links.
-2. Deploy the Worker, then check the deployed version includes `worker/index.mjs`
-   and runs the Worker before static assets. Confirm the workers.dev site works,
-   its Rentals link uses `/rentals/`, and its HTML response has the
-   `X-Robots-Tag: noindex, nofollow` header.
-3. In Cloudflare, add the **Route** `ithacacommunityrecovery.org/*` to
-   `icr-website` over the existing proxied WordPress origin. Leave www alone.
-   Keep the Worker on the default same-zone origin fetch behavior.
-4. Verify WordPress in a fresh private window. In a separate browser window,
-   visit `https://ithacacommunityrecovery.org/enable-preview/` to see Pelican
-   for seven days. Confirm internal links stay on that host. Forms can send
-   real inquiries. Use the banner or `https://ithacacommunityrecovery.org/disable-preview/`
-   to clear the cookie. TV pages omit the banner.
-5. If ordinary visitors see Pelican or errors, remove the apex route immediately.
-   Before permanent launch replace this temporary routing logic, including the
-   preview-only noindex headers and banner.
+Anyone with the preview link can use it. The cookie selects a version of the site for one browser. **Forms send real inquiries**, including during preview.
 
-## Preview and build
+## Run locally
+
+From the repository root, create a Python environment and install the dependencies.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python scripts/build.py
-.venv/bin/python scripts/serve.py
+make devserver
 ```
 
-Open http://localhost:8000. For production use `.venv/bin/python scripts/build.py --production` and deploy the contents of `output/`. The build wrapper also creates keyword search, XML sitemap, robots.txt, and `_redirects`. Always use the wrapper rather than Pelican directly for deployment. `make html`, `make serve`, and `make publish` are equivalent shortcuts.
+Open http://localhost:8000 and refresh after edits. Stop with Ctrl+C. Use `make devserver PORT=8002` if port 8000 is busy. Every build needs internet access to refresh the calendar.
 
-## Configuration
+| Command | Result |
+| --- | --- |
+| `make html` | Build the local site in `output/` |
+| `make serve` | Build and serve once without watching for edits |
+| `make devserver` | Build, serve and rebuild when source files change |
+| `make publish` | Create a clean production build locally without deploying |
 
-`pelicanconf.py` supplies shared settings and local development defaults. `make publish` uses `publishconf.py` to rebuild `output/` with host-relative navigation and absolute canonical URLs at `https://ithacacommunityrecovery.org`. Leave `SITE_BASE_URL` unset for production. Deploy the contents of `output/` at the domain root and include `https://ithacacommunityrecovery.org` in Apps Script’s `ALLOWED_ORIGINS`.
+## Cloudflare configuration
+
+**Leave `SITE_BASE_URL` unset for Cloudflare.** The default production URL in `pelicanconf.py` is `https://ithacacommunityrecovery.org`. The production settings in `publishconf.py` keep navigation and assets on the host the visitor opened. Canonical URLs and sitemap entries use the public domain.
+
+`SITE_BASE_URL` is optional for deployments on another host or under a subdirectory. Use an absolute HTTP or HTTPS URL without a query or fragment. A root-level `workers.dev` override uses the same settings as the public domain for compatibility.
+
+### Build and deploy
+
+1. Run `node scripts/test-preview.mjs` to check the preview switch.
+2. Run `make publish` or `.venv/bin/python scripts/build.py --production`. The build wrapper also generates the search index, sitemap, robots.txt, redirects and fingerprinted stylesheet.
+3. Run `node scripts/test-search.cjs` against the generated site.
+4. For a manual deployment from an authenticated Wrangler environment, run `wrangler deploy` from the repository root. Deploy the Worker and all of `output/` together. The [Wrangler configuration](wrangler.jsonc) binds those files as `ASSETS` and runs [the routing script](worker/index.mjs) first.
+
+### Verify preview routing
+
+During preview, keep the Cloudflare **Route** `ithacacommunityrecovery.org/*` attached to `icr-website` over the proxied WordPress origin. Keep the existing www redirect. Routine deployments use this same route.
+
+- Check that a fresh private window opens WordPress.
+- Enable preview in a separate window. Confirm the banner appears, Rentals stays on the public domain, and disabling preview restores WordPress.
+- Check the Cloudflare preview separately. Its Rentals link should use `/rentals/` and its HTML responses should include `X-Robots-Tag: noindex, nofollow`.
+
+If the Worker unexpectedly takes over public traffic or blocks WordPress, remove the apex **Route** while retaining the proxied WordPress DNS records. Before permanent launch, replace the cookie-based routing and remove the preview banner and blanket indexing restriction. Preserve page-specific indexing exclusions such as the signage pages.
+
+## Forms and newsletter
+
+Include `https://ithacacommunityrecovery.org` in Apps Script’s `ALLOWED_ORIGINS`.
 
 Contact, Rentals, and Volunteer use native styled forms configured by `INQUIRY_FORMS`. Set `INQUIRY_ENDPOINT` to an ICR-owned Apps Script web-app URL to activate submission. Until connected, the forms display a phone fallback and a disabled submit button. [Deployment instructions](integrations/apps-script/README.md) cover the existing outreach log, routing, and live verification.
 
@@ -63,26 +76,8 @@ Calendar pages fetch current meetings directly from Hack4Impact’s public API, 
 
 Each Pelican build also creates `calendar/meetings.json` and rendered meeting lists. If the live API fails or times out, the browser uses that saved schedule and clearly labels its build timestamp. Without JavaScript, visitors see the rendered build-date list. Keep occasional rebuilds/deployments running so the fallback stays useful; live updates do not need a rebuild.
 
-[Calendar settings and scheduled rebuilds](integrations/calendar/README.md) describe the hourly/manual GitHub Actions workflow. It currently produces a build artifact; production deployment must be connected to your host before scheduled builds update the saved fallback on the live website.
-
-## Development server
-
-Run `make devserver` to build, serve at http://localhost:8000, and automatically rebuild when content, theme, plugin, build scripts, or configuration changes. Refresh the browser after a rebuild. Use `make devserver PORT=8002` if the default port is occupied. Stop with Ctrl+C. Every rebuild uses the complete build wrapper, including a fresh calendar snapshot and updated search/sitemap files; internet access is required. `make serve` builds and serves without watching.
-
-## Optional staging build under a subdirectory
-
-For https://sean.keesler.org/icr/:
-
-```sh
-SITE_BASE_URL=https://sean.keesler.org/icr make publish
-```
-
-Upload the **contents** of `output/` into the existing website’s `icr/` directory. Do not replace the main website’s document root. This sets navigation, assets, canonical URLs, sitemap, calendar snapshot and search links to the subdirectory. For a different folder, change `SITE_BASE_URL` and the upload destination together. The server must serve directory `index.html` files. Redirect rules in `_redirects` need host-specific installation if the host does not support that format. A subdirectory's robots.txt does not control crawlers; optionally add this site's sitemap URL to the main domain's root robots.txt without replacing its existing rules.
-
-In Apps Script, add `https://sean.keesler.org` to `ALLOWED_ORIGINS` (origin only, no `/icr` path). Form submissions can then confirm on this host. Rebuild/redeploy after calendar updates; configure the scheduled build with the same `SITE_BASE_URL` and a deployment step targeting only that directory.
+The [hourly GitHub Actions workflow](integrations/calendar/README.md) tests the site and uploads a build artifact. It has no Cloudflare deploy step. The published fallback changes when a new build is deployed to the Worker.
 
 ## Latest posts
 
 The homepage shows up to three announcements inside their publish/hide window; `/news/` lists all currently visible posts. See [post authoring and visibility dates](docs/POSTS.md). The Block Party sample is explicitly marked as a past-event example and is promoted November 18–30, 2026. Hidden posts retain direct links but leave listings, search, and sitemap on the next successful rebuild/deployment.
-
-The build emits a fingerprinted stylesheet (`output/theme/style-<hash>.css`) referenced by the generated HTML. Upload the complete `output/` contents, including this file, together. Uploading only HTML or retaining an older `theme/style.css` can produce a mismatched layout.
