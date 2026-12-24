@@ -1,7 +1,7 @@
 /* Cache only display fields, separately for daily and weekly schedules. */
 (() => {
   'use strict';
-  const {localDate, addDays, weekStart, createScheduleLoader} = ICRCalendar;
+  const {localDate, addDays, createScheduleLoader} = ICRCalendar;
   const ttl = 15 * 60 * 1000;
   const zone = 'America/New_York';
   const time = new Intl.DateTimeFormat('en-US', {timeZone: zone, hour: 'numeric', minute: '2-digit'});
@@ -45,8 +45,7 @@
   function create({api, period, update, now = Date.now, fetcher = fetch}) {
     const load = createScheduleLoader({api, fetcher, now, allowFallback: false, prepareRecord});
     const weekly = period === 'weekly';
-    const key = (weekly ? 'icr:signage:week:v1:' : 'icr:signage:v1:') + api;
-    const dateKey = stamp => weekly ? weekStart(localDate(stamp)) : localDate(stamp);
+    const key = (weekly ? 'icr:signage:rolling:v1:' : 'icr:signage:v1:') + api;
     let day, pending, nextCheck = 0, latest;
     function show(rows, saved) {
       if (weekly) return update(day, rows?.filter(row => row.modeType !== 'Remote'), saved);
@@ -56,7 +55,12 @@
 
     async function check() {
       const stamp = now();
-      const today = dateKey(stamp);
+      const today = localDate(stamp);
+      const end = weekly ? addDays(today, 6) : today;
+      function inRange(value) {
+        const date = localDate(value);
+        return date >= today && date <= end;
+      }
       if (day !== today) {
         day = today;
         latest = undefined;
@@ -67,7 +71,7 @@
         const cached = JSON.parse(localStorage.getItem(key));
         if (cached?.day === today && Number.isFinite(cached.at) && cached.at <= stamp &&
             stamp - cached.at < ttl && Array.isArray(cached.rows) &&
-            cached.rows.every(r => r && dateKey(r.startMs) === today && Array.isArray(r.calType) &&
+            cached.rows.every(r => r && inRange(r.startMs) && Array.isArray(r.calType) &&
               typeof r.title === 'string' && r.endMs > r.startMs)) {
           latest = cached.rows;
           nextCheck = cached.at + ttl;
@@ -77,17 +81,17 @@
       } catch { /* Private or restricted signage browsers may disable storage. */ }
       pending = today;
       try {
-        const result = await load(today, weekly ? addDays(today, 6) : today, {force: true});
-        if (dateKey(now()) !== today || day !== today) return;
+        const result = await load(today, end, {force: true});
+        if (localDate(now()) !== today || day !== today) return;
         // The shared loader also requests the preceding day for overnight meetings.
-        latest = result.meetings.filter(m => dateKey(m.startDateTime) === today).map(displayRow);
+        latest = result.meetings.filter(m => inRange(m.startDateTime)).map(displayRow);
         nextCheck = result.fetchedAt + ttl;
         try {
           localStorage.setItem(key, JSON.stringify({day, at: result.fetchedAt, rows: latest}));
         } catch { /* Continue with the in-memory copy. */ }
         show(latest, false);
       } catch {
-        if (dateKey(now()) !== today || day !== today) return;
+        if (localDate(now()) !== today || day !== today) return;
         nextCheck = now() + 60000;
         show(latest, true);
       } finally {

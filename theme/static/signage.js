@@ -4,7 +4,7 @@
   const board = document.querySelector('main');
   const zone = 'America/New_York';
   const weekly = board.dataset.period === 'weekly';
-  const {localDate, weekStart, addDays} = ICRCalendar;
+  const {localDate, addDays} = ICRCalendar;
   const weekLabel = new Intl.DateTimeFormat('en-US', {timeZone: zone, month:'short', day:'numeric'});
   const weekday = new Intl.DateTimeFormat('en-US', {timeZone: zone, weekday:'short'});
   const dateLabel = new Intl.DateTimeFormat('en-US', {
@@ -80,9 +80,11 @@
       item.active ||= now >= m.startMs && now < m.endMs;
     }
     for (const m of groups.values()) {
-      const days = m.days.join(', ');
+      // A rolling week can start on any weekday. Keep recurring labels consistent.
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+        .filter(day => m.days.includes(day)).join(', ');
       m.oneTime = m.recurrence === 'One-time event';
-      m.recurrence = m.days.length === 7 ? 'Daily' :
+      m.recurrence = days === 'Mon, Tue, Wed, Thu, Fri, Sat, Sun' ? 'Daily' :
         days === 'Mon, Tue, Wed, Thu, Fri, Sat' ? 'Mon–Sat' :
         days === 'Mon, Tue, Wed, Thu, Fri' ? 'Weekdays' : days;
     }
@@ -107,10 +109,10 @@
   });
 
   function render(now) {
-    const day = weekly ? weekStart(localDate(now)) : localDate(now);
+    const day = localDate(now);
     const end = weekly ? addDays(day, 6) : day;
     document.querySelector('time').textContent = weekly
-      ? 'Week of ' + weekLabel.format(new Date(day + 'T12:00Z')) + ' – ' + weekLabel.format(new Date(end + 'T12:00Z'))
+      ? weekLabel.format(new Date(day + 'T12:00Z')) + ' – ' + weekLabel.format(new Date(end + 'T12:00Z'))
       : dateLabel.format(now);
     const live = day === liveDay && liveRows !== undefined;
     const covered = live || (day >= board.dataset.start && end <= board.dataset.end);
@@ -162,7 +164,7 @@
     board.replaceChildren();
     if (!meetings.length) {
       board.style.removeProperty('--rows');
-      board.append(element('p', covered ? (weekly ? 'No meetings at 518 this week.' : progress ? 'No meetings scheduled today.' : 'No meetings scheduled for this part of the day.')
+      board.append(element('p', covered ? (weekly ? 'No meetings at 518 in the next seven days.' : progress ? 'No meetings scheduled today.' : 'No meetings scheduled for this part of the day.')
         : 'Schedule unavailable. Please check the website.'));
       return;
     }
