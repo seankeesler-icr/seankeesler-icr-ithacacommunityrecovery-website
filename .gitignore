@@ -19,6 +19,9 @@ htmlcov/
 !.env.example
 !.env.*.example
 /.aws/
+/.wrangler/
+/.dev.vars
+/.dev.vars.*
 
 # Editor, OS, and temporary files
 .DS_Store

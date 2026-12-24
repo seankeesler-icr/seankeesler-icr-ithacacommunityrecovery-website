@@ -1,0 +1,40 @@
+// Run with node scripts/test-preview.mjs. No requests leave this process.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import worker from '../worker/index.mjs';
+
+const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url)));
+assert.equal(config.assets.run_worker_first, true);
+assert.equal(config.assets.binding, 'ASSETS');
+const apex = 'https://ithacacommunityrecovery.org';
+const cookie = '__Host-icr-preview=1';
+const env = {ASSETS: {fetch(request) {
+  assert.equal(request.headers.has('Cookie'), false);
+  assert.equal(request.headers.has('Authorization'), false);
+  return new Response('Pelican');
+}}};
+globalThis.fetch = async request => new Response('WordPress ' + request.method + ' ' + request.url);
+const visit = (path, value = '', method = 'GET', host = apex) =>
+  worker.fetch(new Request(host + path, {method, headers: {Cookie: value}}), env);
+
+for (const value of ['', 'other=' + cookie, cookie + '0', 'wordpress_logged_in=1']) {
+  assert.equal(await (await visit('/rentals/?q=1', value)).text(), 'WordPress GET ' + apex + '/rentals/?q=1');
+}
+for (const path of ['/wp-login.php', '/wp-admin/', '/wp-json/wp/v2']) {
+  assert.match(await (await visit(path, cookie)).text(), /^WordPress/);
+}
+assert.match(await (await visit('/contact/', cookie, 'POST')).text(), /^WordPress POST/);
+const enabled = await visit('/enable-preview/');
+assert.equal(enabled.status, 303);
+assert.equal(enabled.headers.get('Location'), apex + '/');
+assert.equal(enabled.headers.get('Set-Cookie'), cookie + '; Path=/; Max-Age=604800; Secure; HttpOnly; SameSite=Lax');
+const disabled = await visit('/disable-preview/', cookie);
+assert.match(disabled.headers.get('Set-Cookie'), /^__Host-icr-preview=; Path=\/; Max-Age=0;/);
+const preview = await visit('/theme/site.js', 'foo=1; ' + cookie + '; bar=2');
+for (const res of [enabled, disabled, preview]) {
+  assert.equal(res.headers.get('Cache-Control'), 'private, no-store');
+  assert.match(res.headers.get('X-Robots-Tag'), /noindex/);
+}
+assert.equal(await preview.text(), 'Pelican');
+assert.equal(await (await visit('/', '', 'GET', 'https://icr-website.matt-kaskela.workers.dev')).text(), 'Pelican');
+console.log('Preview routing tests passed');

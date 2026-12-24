@@ -1,7 +1,10 @@
 {
   "name": "icr-website",
+  "main": "worker/index.mjs",
   "compatibility_date": "2026-12-22",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": true,
     "directory": "./output",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"

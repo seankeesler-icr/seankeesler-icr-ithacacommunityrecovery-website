@@ -33,6 +33,7 @@ jobs:
           node scripts/test-signage-live.cjs
           node scripts/test-calendar-display.cjs
           node scripts/test-inquiries.cjs
+          node scripts/test-preview.mjs
       - name: Build with fresh calendar data
         run: python scripts/build.py --production
       - name: Check search results and signage exclusions

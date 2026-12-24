@@ -2,6 +2,32 @@
 
 A responsive custom theme based on the supplied homepage reference. Page content is editable Markdown in `content/pages/`; shared templates and CSS live in `theme/`.
 
+## Temporary Cloudflare preview
+
+Keep the proxied WordPress DNS records. Deploy the full Worker with Wrangler using
+`wrangler.jsonc` after building the site. Uploading just `output/` bypasses the
+preview switch. Leave the apex route disconnected until the new deployment
+is verified. The Worker and preview URLs are public. This cookie selects a
+version for one browser and does not authenticate a reviewer.
+
+1. Run `node scripts/test-preview.mjs` and `make publish`. Leave `SITE_BASE_URL`
+   unset for Cloudflare. A workers.dev root URL also uses host-relative links.
+2. Deploy the Worker, then check the deployed version includes `worker/index.mjs`
+   and runs the Worker before static assets. Confirm the workers.dev site works,
+   its Rentals link uses `/rentals/`, and its HTML response has the
+   `X-Robots-Tag: noindex, nofollow` header.
+3. In Cloudflare, add the **Route** `ithacacommunityrecovery.org/*` to
+   `icr-website` over the existing proxied WordPress origin. Leave www alone.
+   Keep the Worker on the default same-zone origin fetch behavior.
+4. Verify WordPress in a fresh private window. In a separate browser window,
+   visit `https://ithacacommunityrecovery.org/enable-preview/` to see Pelican
+   for seven days. Confirm internal links stay on that host. Forms can send
+   real inquiries. Use the banner or `https://ithacacommunityrecovery.org/disable-preview/`
+   to clear the cookie. TV pages omit the banner.
+5. If ordinary visitors see Pelican or errors, remove the apex route immediately.
+   Before permanent launch replace this temporary routing logic, including the
+   preview-only noindex headers and banner.
+
 ## Preview and build
 
 ```sh
@@ -15,7 +41,7 @@ Open http://localhost:8000. For production use `.venv/bin/python scripts/build.p
 
 ## Configuration
 
-`pelicanconf.py` supplies shared settings and local development defaults. `make publish` uses `publishconf.py` to rebuild `output/` with absolute URLs at `https://ithacacommunityrecovery.org`. Leave `SITE_BASE_URL` unset for production. Deploy the contents of `output/` at the domain root and include `https://ithacacommunityrecovery.org` in Apps Script’s `ALLOWED_ORIGINS`.
+`pelicanconf.py` supplies shared settings and local development defaults. `make publish` uses `publishconf.py` to rebuild `output/` with host-relative navigation and absolute canonical URLs at `https://ithacacommunityrecovery.org`. Leave `SITE_BASE_URL` unset for production. Deploy the contents of `output/` at the domain root and include `https://ithacacommunityrecovery.org` in Apps Script’s `ALLOWED_ORIGINS`.
 
 Contact, Rentals, and Volunteer use native styled forms configured by `INQUIRY_FORMS`. Set `INQUIRY_ENDPOINT` to an ICR-owned Apps Script web-app URL to activate submission. Until connected, the forms display a phone fallback and a disabled submit button. [Deployment instructions](integrations/apps-script/README.md) cover the existing outreach log, routing, and live verification.
 
