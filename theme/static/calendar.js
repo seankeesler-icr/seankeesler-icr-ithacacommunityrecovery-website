@@ -277,9 +277,21 @@
   function weekCalendar(dates,days,snapshot){
     const layouts=days.map((meetings,i)=>weekLayout(meetings,dates[i]));
     const segments=layouts.flat();
-    const firstHour=Math.min(7,...segments.map(s=>Math.floor(s.start/60)));
-    const lastHour=Math.max(22,...segments.map(s=>Math.ceil(s.end/60)));
-    const height=(lastHour-firstHour)*80;
+    // All days share one time axis. A meeting spanning an hour keeps it visible.
+    const pixelsPerHour=80, gapHeight=24;
+    const hours=new Map(), gaps=[];
+    let height=0, previous;
+    for(let hour=0;hour<24;hour++){
+      if(!segments.some(s=>s.start<(hour+1)*60 && s.end>hour*60))continue;
+      if(previous!==undefined && hour>previous+1){
+        gaps.push({top:height,count:hour-previous-1});
+        height+=gapHeight;
+      }
+      hours.set(hour,height);
+      height+=pixelsPerHour;
+      previous=hour;
+    }
+    if(!height)height=pixelsPerHour; // Leave room for empty-day notes.
     const scroll=element('div',undefined,'calendar-week-scroll');
     scroll.tabIndex=0;scroll.setAttribute('role','region');
     scroll.setAttribute('aria-label','Weekly meeting calendar. Hours in Ithaca time. Scroll to see all days and times.');
@@ -290,9 +302,15 @@
       if(date===localDate())heading.classList.add('is-today');grid.append(heading);
     }
     const axis=element('div',undefined,'calendar-week-axis');axis.style.height=height+'px';
-    for(let hour=firstHour;hour<lastHour;hour++){
+    for(const [hour,top] of hours){
       const tick=element('div',(hour%12||12)+(hour<12?' AM':' PM'),'calendar-week-hour');
-      tick.style.top=((hour-firstHour)*80)+'px';axis.append(tick);
+      tick.style.top=top+'px';axis.append(tick);
+    }
+    for(const gap of gaps){
+      const note=element('div',gap.count+' hr gap','calendar-week-gap');
+      note.style.top=gap.top+'px';
+      note.style.height=gapHeight+'px';
+      axis.append(note);
     }
     grid.append(axis);
     for(let i=0;i<dates.length;i++){
@@ -302,11 +320,24 @@
       if(date<snapshot.startDate || date>snapshot.endDate){
         column.append(element('p','Schedule unavailable','calendar-week-note'));column.classList.add('is-unavailable');
       }else if(!layouts[i].length)column.append(element('p','No meetings','calendar-week-note'));
+      for(const top of hours.values()){
+        const slot=element('div',undefined,'calendar-week-slot');
+        slot.style.top=top+'px';
+        slot.style.height=pixelsPerHour+'px';
+        column.append(slot);
+      }
+      for(const gap of gaps){
+        const band=element('div',undefined,'calendar-week-gap');
+        band.style.top=gap.top+'px';
+        band.style.height=gapHeight+'px';
+        column.append(band);
+      }
       for(const segment of layouts[i]){
         const m=segment.meeting,event=element('button',undefined,'calendar-week-event');event.type='button';
         event.dataset.type=m.calType[0] || 'Other';
-        event.style.top=((segment.start-firstHour*60)/60*80)+'px';
-        event.style.height=((segment.end-segment.start)/60*80)+'px';
+        const top=hours.get(Math.floor(segment.start/60));
+        event.style.top=(top+(segment.start%60)/60*pixelsPerHour)+'px';
+        event.style.height=((segment.end-segment.start)/60*pixelsPerHour)+'px';
         event.style.left=(segment.lane/segment.lanes*100)+'%';
         event.style.width=(100/segment.lanes)+'%';
         const time=timeFormat.format(new Date(m.startDateTime))+'–'+timeFormat.format(new Date(m.endDateTime));

@@ -26,9 +26,9 @@ class Node {
   addEventListener(key,fn){this[key]=fn;}
   text(){return [this.textContent,...this.children.map(child=>child.text())].join(' ');}
 }
-function visit({time='2026-12-23T05:00:01Z', query='', snapshot=saved}={}) {
+function visit({time='2026-12-23T05:00:01Z', query='', snapshot=saved, category='all'}={}) {
   const root=new Node(), nodes={}, requests=[];
-  root.dataset={updated:saved.updatedAt,builtDay:'2026-12-22',category:'all',snapshot:'/saved',api:'https://example.org'};
+  root.dataset={updated:saved.updatedAt,builtDay:'2026-12-22',category,snapshot:'/saved',api:'https://example.org'};
   const get=key=>nodes[key] ||= new Node();
   root.querySelector=selector=>get(selector.replace(/^\[data-|\]$/g,''));
   root.querySelectorAll=()=>[];
@@ -85,6 +85,32 @@ function visit({time='2026-12-23T05:00:01Z', query='', snapshot=saved}={}) {
     full.requests.forEach(finish=>finish([]));await tick();
     assert.equal(full.get('retry').hidden,true);
   }
+  const evening = {...saved.meetings[0], mid:'late', title:'Evening group', calType:['Other'],
+    startDateTime:'2026-12-24T17:30:00-05:00', endDateTime:'2026-12-24T19:00:00-05:00'};
+  const other = visit({query:'?view=week&date=2026-12-24', category:'other',
+    snapshot:{...saved,meetings:[...saved.meetings,evening]}});
+  await tick();
+  assert.match(other.list(),/5 PM/);
+  assert.doesNotMatch(other.list(),/7 AM|4 PM|7 PM/);
+  other.requests[0]([{...evening,startDateTime:'2026-12-24T16:00:00-05:00'}]);
+  await tick();
+  assert.match(other.list(),/4 PM/);
+  assert.doesNotMatch(other.list(),/7 AM/);
+  const noon = {...evening,mid:'noon',startDateTime:'2026-12-23T12:00:00-05:00',
+    endDateTime:'2026-12-23T13:00:00-05:00'};
+  const compact=visit({query:'?view=week', snapshot:{...saved,meetings:[noon,evening]}});
+  await tick();
+  assert.match(compact.list(),/4 hr gap/);
+  assert.doesNotMatch(compact.list(),/\b[1-4] PM/);
+  const grid=compact.get('meetings').firstChild.firstChild.firstChild;
+  assert.equal(grid.children[8].style.height,'264px');
+  const event=grid.children[13].children.find(child=>child.className==='calendar-week-event');
+  assert.equal(event.style.top,'144px'); // noon hour, gap and 30 minutes
+  assert.equal(event.style.height,'120px');
+  compact.requests[0]([noon,evening,{...noon,mid:'long',endDateTime:'2026-12-23T17:15:00-05:00'}]);
+  await tick();
+  assert.doesNotMatch(compact.list(),/hr gap/);
+  assert.match(compact.list(),/3 PM/);
   const race=visit();
   race.get('previous').click();
   assert.match(race.list(),/Embedded 22/);

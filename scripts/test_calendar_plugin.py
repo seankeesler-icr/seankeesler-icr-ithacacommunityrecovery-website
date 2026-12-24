@@ -211,7 +211,7 @@ class CalendarPluginTests(TestCase):
         self.assertNotIn('data-external',html)
         self.assertNotIn('full schedule',html.lower())
         self.assertIn('data-snapshot="../calendar/meetings.json"',html)
-        self.assertIn('src="../theme/calendar.js?v=20261223-meeting-pages"',html)
+        self.assertIn('src="../theme/calendar.js?v=20261224-week-gaps"',html)
         self.assertIn(f'data-built-day="{snapshot["today"]}"',html)
         for page_url,expected in [
             ('http://localhost:8000/icr-new-meetings-page/','http://localhost:8000/calendar/meetings.json'),

@@ -1363,7 +1363,16 @@ label {
 .calendar-week-hour { position: absolute; left: 0; right: 0; padding: 3px 6px; border-top: 1px solid var(--border); font: 11px 'DM Sans',sans-serif; }
 .calendar-week-column {
     position: relative; min-width: 0; border-left: 1px solid var(--border);
-    background: repeating-linear-gradient(to bottom, #d6d9d0 0, #d6d9d0 1px, transparent 1px, transparent 40px, #edefe7 40px, #edefe7 41px, transparent 41px, transparent 80px);
+}
+.calendar-week-slot, .calendar-week-gap {
+    position: absolute; left: 0; right: 0; pointer-events: none;
+}
+.calendar-week-slot {
+    background: linear-gradient(to bottom, #d6d9d0 1px, transparent 1px, transparent 50%, #edefe7 50%, #edefe7 calc(50% + 1px), transparent calc(50% + 1px));
+}
+.calendar-week-gap {
+    background: var(--sage); color: var(--green);
+    display: grid; place-items: center; font: 600 11px 'DM Sans', sans-serif;
 }
 .calendar-week-column.is-today { background-color: #fff7ed; }
 .calendar-week-column.is-unavailable { background-color: #eeeee9; }
