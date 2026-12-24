@@ -12,19 +12,19 @@
   <script defer src="../theme/signage.js"></script>
 </head>
 <body data-post-visible="false">
-  {% set daily = page.period == 'daily' %}
+  {% set rotating = page.period in ('daily', 'weekly') %}
   {% set morning = page.period == 'morning' %}
   <header>
     <div>
-      <div class="brand">{{ SITENAME }}<span id="saved" hidden> · Saved schedule</span></div>
-      {% if daily %}
+      <div class="brand">{{ SITENAME }}{% if page.period == "weekly" %} · At 518{% endif %}<span id="saved" hidden> · Saved schedule</span></div>
+      {% if rotating %}
       <h1><time></time></h1>
       {% else %}
       <h1>{{ 'Morning & midday' if morning else 'Afternoon & evening' }} meetings</h1>
       {% endif %}
     </div>
     {% if SIGNAGE_SNOW %}<div class="snow" aria-hidden="true"></div>{% endif %}
-    {% if daily %}
+    {% if rotating %}
     <div class="date daily-status">
       <strong hidden></strong>
       <div id="countdown" hidden></div>
@@ -37,7 +37,7 @@
     </div>
     {% endif %}
   </header>
-  <div class="columns labels"><span>Time</span><span>Meeting &amp; group</span><span>Location</span></div>
+  <div class="columns labels"><span>Time</span><span>{{ 'Meeting &amp; days' if page.period == 'weekly' else 'Meeting &amp; group' }}</span><span>Location</span></div>
   <main data-api="{{ CALENDAR_FEED_URL|e }}" data-period="{{ page.period }}" data-start="{{ calendar_snapshot.startDate }}" data-end="{{ calendar_snapshot.endDate }}">
     <p>Loading meetings…</p>
   </main>

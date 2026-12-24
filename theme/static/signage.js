@@ -3,9 +3,10 @@
   const schedule = JSON.parse(document.querySelector('#schedule').textContent);
   const board = document.querySelector('main');
   const zone = 'America/New_York';
-  const dayKey = new Intl.DateTimeFormat('en-US', {
-    timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit'
-  });
+  const weekly = board.dataset.period === 'weekly';
+  const {localDate, weekStart, addDays} = ICRCalendar;
+  const weekLabel = new Intl.DateTimeFormat('en-US', {timeZone: zone, month:'short', day:'numeric'});
+  const weekday = new Intl.DateTimeFormat('en-US', {timeZone: zone, weekday:'short'});
   const dateLabel = new Intl.DateTimeFormat('en-US', {
     timeZone: zone, weekday: 'long', month: 'long', day: 'numeric'
   });
@@ -68,6 +69,31 @@
     return pages;
   }
 
+  function weeklyRows(rows, now) {
+    const groups = new Map();
+    for (const m of rows) {
+      if (m.modeType === 'Remote') continue;
+      const key = JSON.stringify([m.title, m.calType, m.room, m.modeType, m.start, m.end, m.recurrence === 'One-time event']);
+      if (!groups.has(key)) groups.set(key, {...m, days: [], active: false});
+      const item = groups.get(key);
+      item.days.push(weekday.format(m.startMs));
+      item.active ||= now >= m.startMs && now < m.endMs;
+    }
+    for (const m of groups.values()) {
+      const days = m.days.join(', ');
+      m.oneTime = m.recurrence === 'One-time event';
+      m.recurrence = m.days.length === 7 ? 'Daily' :
+        days === 'Mon, Tue, Wed, Thu, Fri, Sat' ? 'Mon–Sat' :
+        days === 'Mon, Tue, Wed, Thu, Fri' ? 'Weekdays' : days;
+    }
+    const minutes = ms => {
+      const t = new Date(ms);
+      return Number(t.toLocaleTimeString('en-GB', {timeZone: zone, hour:'2-digit', minute:'2-digit'}).replace(':', ''));
+    };
+    return Array.from(groups.values()).sort((a,b) => minutes(a.startMs) - minutes(b.startMs) ||
+      a.title.localeCompare(b.title));
+  }
+
   let liveDay, liveRows, failedDay;
   const check = globalThis.ICRSignageLive?.create({
     api: board.dataset.api,
@@ -81,26 +107,45 @@
   });
 
   function render(now) {
-    const parts = Object.fromEntries(dayKey.formatToParts(now).map(p => [p.type, p.value]));
-    const day = [parts.year, parts.month, parts.day].join('-');
-    document.querySelector('time').textContent = dateLabel.format(now);
+    const day = weekly ? weekStart(localDate(now)) : localDate(now);
+    const end = weekly ? addDays(day, 6) : day;
+    document.querySelector('time').textContent = weekly
+      ? 'Week of ' + weekLabel.format(new Date(day + 'T12:00Z')) + ' – ' + weekLabel.format(new Date(end + 'T12:00Z'))
+      : dateLabel.format(now);
     const live = day === liveDay && liveRows !== undefined;
-    const covered = live || (day >= board.dataset.start && day <= board.dataset.end);
+    const covered = live || (day >= board.dataset.start && end <= board.dataset.end);
     document.querySelector('#saved').hidden = !covered || failedDay !== day;
     let meetings = live ? liveRows : schedule[day] || [];
+    if (weekly && covered) {
+      if (!live) meetings = Array.from({length: 7}, (_, i) => schedule[addDays(day, i)] || []).flat();
+      meetings = weeklyRows(meetings, now);
+    } else if (!covered) meetings = [];
     if (progress) {
       const pages = paginate(meetings);
       if (day !== currentDay || page >= pages.length || progress.hidden !== (pages.length === 1)) {
         clearTimeout(timer);
         timer = null;
         progress.firstElementChild.getAnimations?.().forEach(animation => animation.cancel());
-        currentDay = day;
         page = 0;
+        if (weekly && currentDay !== day) {
+          try {
+            const saved = JSON.parse(localStorage.getItem('icr:weekly:next'));
+            if (saved?.day === day && Number.isInteger(saved.page) && saved.page >= 0)
+              page = saved.page % pages.length;
+          } catch { /* Storage may be disabled on the player. */ }
+        }
+        currentDay = day;
       }
       meetings = pages[page];
       counter.hidden = countdown.hidden = progress.hidden = pages.length === 1;
       counter.textContent = (page + 1) + ' of ' + pages.length;
       pageCount = pages.length;
+      if (weekly && meetings.length) {
+        // A short playlist slot may reload the URL before a rotation finishes.
+        try {
+          localStorage.setItem('icr:weekly:next', JSON.stringify({day, page: (page + 1) % pageCount}));
+        } catch { /* Continuous rotation still works without storage. */ }
+      }
       if (!timer) {
         if (!progress.hidden) {
           deadline = performance.now() + duration;
@@ -117,7 +162,7 @@
     board.replaceChildren();
     if (!meetings.length) {
       board.style.removeProperty('--rows');
-      board.append(element('p', covered ? (progress ? 'No meetings scheduled today.' : 'No meetings scheduled for this part of the day.')
+      board.append(element('p', covered ? (weekly ? 'No meetings at 518 this week.' : progress ? 'No meetings scheduled today.' : 'No meetings scheduled for this part of the day.')
         : 'Schedule unavailable. Please check the website.'));
       return;
     }
@@ -126,7 +171,7 @@
     for (const m of meetings) {
       const row = document.createElement('section');
       row.className = 'columns meeting';
-      const active = now >= m.startMs && now < m.endMs;
+      const active = weekly ? m.active : now >= m.startMs && now < m.endMs;
       const remote = m.modeType === 'Remote';
       const type = m.calType.map(t => t === 'Other' ? groups.get(m.title) || t : t);
       const mode = element('b', attendance.get(m.modeType) || 'Check website');
@@ -144,6 +189,7 @@
       } else if (m.recurrence) {
         group.append(element('small', ' · ' + m.recurrence));
       }
+      if (m.oneTime) group.append(element('b', 'One-time event'));
       row.append(cell(m.start, 'to ' + m.end), meeting, location);
       if (active) {
         row.classList.add('active');

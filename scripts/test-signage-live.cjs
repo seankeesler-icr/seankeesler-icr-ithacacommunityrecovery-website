@@ -62,6 +62,20 @@ const create = period => context.ICRSignageLive.create({
   assert.equal(last.day,'2026-12-25');
   assert.equal(last.saved,true);
   assert.equal(last.rows,undefined);
+  const weekly = create('weekly');
+  feed = [
+    {...morning, title:"Sunday Women's Group", startDateTime:'2026-12-20T11:00:00-05:00', endDateTime:'2026-12-20T12:00:00-05:00'},
+    {...morning, title:'Progress Not Perfection', startDateTime:'2026-12-26T10:30:00-05:00', endDateTime:'2026-12-26T11:30:00-05:00'},
+    {...afternoon,modeType:'Remote'},
+    {...morning, startDateTime:'2026-12-19T09:00:00-05:00', endDateTime:'2026-12-19T10:00:00-05:00'}
+  ];
+  await weekly();
+  assert.equal(last.day,'2026-12-20');
+  assert.deepEqual(Array.from(last.rows, m=>m.title), ["Sunday Women's Group", 'Progress Not Perfection']);
+  clock = Date.parse('2026-12-27T00:00:01-05:00');
+  await weekly();
+  assert.equal(last.day,'2026-12-27');
+  assert.equal(last.rows.length,0);
   context.localStorage = undefined;
   feed = [];
   await create('daily')();

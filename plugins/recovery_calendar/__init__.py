@@ -187,7 +187,9 @@ def signage_days(snapshot, period):
     for meeting in snapshot['meetings']:
         start, end = [instant(meeting[key + 'DateTime']).astimezone(ZONE)
                       for key in ('start', 'end')]
-        if period != 'daily' and (start.hour < 13) != (period == 'morning'):
+        if period == 'weekly' and meeting['modeType'] == 'Remote':
+            continue
+        if period in ('morning', 'evening') and (start.hour < 13) != (period == 'morning'):
             continue
         row = {key: meeting[key] for key in ('title', 'calType', 'room', 'modeType')}
         row['recurrence'] = signage_recurrence(meeting.get('recurrenceLabel', ''))
