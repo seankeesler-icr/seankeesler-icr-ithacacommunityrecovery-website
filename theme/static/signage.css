@@ -71,3 +71,36 @@ header { position: relative; }
   margin-top: .6vh;
   text-align: right;
 }
+
+/* Keep snow in the space between the heading and the page indicator. */
+.snow {
+  flex: 1;
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, transparent, black 18% 82%, transparent);
+}
+.snow::before, .snow::after {
+  content: "";
+  position: absolute;
+  inset: -100% -3vw 0;
+  background: url(images/signage-snow.svg) repeat 0 0 / auto 50%;
+  opacity: .78;
+  animation: snowfall 8s linear infinite;
+}
+.snow::after {
+  opacity: .46;
+  background-size: auto 25%;
+  background-position: 4vw 2vh;
+  animation-duration: 15s;
+  animation-delay: -6s;
+}
+@keyframes snowfall {
+  from { transform: translateY(0); }
+  50% { transform: translate(1.5vw, 25%); }
+  to { transform: translateY(50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow::before, .snow::after { animation: none; }
+}

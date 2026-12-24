@@ -1,3 +1,4 @@
+from os import getenv as _getenv
 from hashlib import sha256 as _sha256
 from pathlib import Path as _Path
 
@@ -42,6 +43,9 @@ CALENDAR_TIMEOUT = 20
 
 # Match the signed-out app's event details; fetch once per unique meeting ID.
 CALENDAR_FETCH_DETAILS = True
+
+# Enable snowfall for a specific build with SIGNAGE_SNOW=true make html.
+SIGNAGE_SNOW = _getenv('SIGNAGE_SNOW', 'false').strip().lower() == 'true'
 
 # Shared identity and social previews. Asset paths are relative to the site root.
 ORGANIZATION = {

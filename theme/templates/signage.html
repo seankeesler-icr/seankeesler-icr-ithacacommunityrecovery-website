@@ -23,6 +23,7 @@
       <h1>{{ 'Morning & midday' if morning else 'Afternoon & evening' }} meetings</h1>
       {% endif %}
     </div>
+    {% if SIGNAGE_SNOW %}<div class="snow" aria-hidden="true"></div>{% endif %}
     {% if daily %}
     <div class="date daily-status">
       <strong hidden></strong>
