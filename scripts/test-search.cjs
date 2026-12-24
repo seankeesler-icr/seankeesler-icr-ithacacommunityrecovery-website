@@ -3,6 +3,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const records = require('../output/search-index.json');
+assert.ok(!records.some(record => record.url.includes('/signage-')), 'Signage in site search');
+assert.doesNotMatch(fs.readFileSync(require.resolve('../output/sitemap.xml'), 'utf8'), /\/signage-/);
+for (const period of ['morning', 'evening', 'daily']) {
+  const html = fs.readFileSync(require.resolve(`../output/signage-${period}/index.html`), 'utf8');
+  assert.match(html, /<meta name="robots" content="noindex, nofollow">/i, period);
+}
+
 const context = {document: {querySelector: () => null, querySelectorAll: () => []}};
 vm.runInNewContext(fs.readFileSync(require.resolve('../theme/static/site.js'), 'utf8'), context);
 for (const [slug, queries] of Object.entries({

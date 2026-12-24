@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ page.title }} | {{ SITENAME }}</title>
+  <link rel="stylesheet" href="../theme/signage.css">
+  <script defer src="../theme/calendar.js"></script>
+  <script defer src="../theme/signage-live.js"></script>
+  <script defer src="../theme/signage.js"></script>
+</head>
+<body data-post-visible="false">
+  {% set daily = page.period == 'daily' %}
+  {% set morning = page.period == 'morning' %}
+  <header>
+    <div>
+      <div class="brand">{{ SITENAME }}<span id="saved" hidden> · Saved schedule</span></div>
+      {% if daily %}
+      <h1><time></time></h1>
+      {% else %}
+      <h1>{{ 'Morning & midday' if morning else 'Afternoon & evening' }} meetings</h1>
+      {% endif %}
+    </div>
+    {% if daily %}
+    <div class="date daily-status">
+      <strong hidden></strong>
+      <div id="countdown" hidden></div>
+    </div>
+    <div id="progress" aria-hidden="true" hidden><div></div></div>
+    {% else %}
+    <div class="date">
+      <time></time>
+      <strong>{{ '1' if morning else '2' }} of 2</strong>
+    </div>
+    {% endif %}
+  </header>
+  <div class="columns labels"><span>Time</span><span>Meeting &amp; group</span><span>Location</span></div>
+  <main data-api="{{ CALENDAR_FEED_URL|e }}" data-period="{{ page.period }}" data-start="{{ calendar_snapshot.startDate }}" data-end="{{ calendar_snapshot.endDate }}">
+    <p>Loading meetings…</p>
+  </main>
+  <footer>
+    <div>
+      <h2>Looking for a Zoom link?</h2>
+      <p>Visit <b>ithacacommunityrecovery.org</b> and select <b>Meetings</b>.</p>
+    </div>
+    <span>Scan for<br>meetings →</span>
+    <img src="../theme/images/meetings-qr.png" alt="QR code for the ICR meeting schedule">
+  </footer>
+  <script type="application/json" id="schedule">{{ signage_days(calendar_snapshot, page.period)|tojson }}</script>
+</body>
+</html>

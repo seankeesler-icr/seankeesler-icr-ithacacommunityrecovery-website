@@ -14,6 +14,35 @@ class CalendarPluginTests(TestCase):
         self.meeting = {'mid':'one', 'title':'Shared AA / Al-Anon', 'startDateTime':'2026-11-12T17:00:00Z', 'endDateTime':'2026-11-12T18:00:00Z', 'calType':['AA','Al-Anon'], 'room':'Unity Room', 'modeType':'In Person', 'zoomRoom':''}
         self.settings = {'CALENDAR_FEED_URL':'https://example.org/api', 'CALENDAR_WEEKS':5}
         self.now = datetime(2026,11,12,16,tzinfo=timezone.utc)
+    def test_signage_recurrence(self):
+        weekly = 'Repeats every week on '
+        for label, expected in [
+            (weekly + 'Wednesday, Monday, Tuesday, Thursday, Friday', 'Weekdays'),
+            (weekly + 'Monday, Tuesday, Wednesday, Thursday, Friday, Saturday', 'Mon–Sat'),
+            (weekly + 'Wednesday, Sunday, Monday, Tuesday, Thursday, Friday, Saturday', 'Daily'),
+            (weekly + 'Wednesday', 'Wednesdays'),
+            (weekly + 'Wednesday, Monday, Tuesday, Friday', 'Mon, Tue, Wed, Fri'),
+            ('Repeats every month; ends 2027-01-01', 'Monthly'),
+            ('Repeats every 2 weeks on Wednesday', 'Every 2 weeks'),
+            ('One-time meeting', 'One-time event'),
+            ('', ''),
+        ]:
+            self.assertEqual(calendar.signage_recurrence(label), expected)
+
+    def test_signage_split_uses_local_start_and_omits_credentials(self):
+        noon = dict(self.meeting, zoomPasscode='private', zoomLink='https://example.org')
+        afternoon = dict(noon, startDateTime='2026-11-12T18:00:00Z',
+                         endDateTime='2026-11-12T19:00:00Z')
+        late = dict(noon, startDateTime='2026-11-13T01:00:00Z',
+                    endDateTime='2026-11-13T02:00:00Z')
+        snapshot = {'meetings': [noon, afternoon, late]}
+        for period, starts in [('morning', ['12:00 PM']), ('evening', ['1:00 PM', '8:00 PM']),
+                               ('daily', ['12:00 PM', '1:00 PM', '8:00 PM'])]:
+            days = calendar.signage_days(snapshot, period)
+            self.assertEqual(list(days), ['2026-11-12'])
+            self.assertEqual([row['start'] for row in days['2026-11-12']], starts)
+            self.assertNotIn('zoom', json.dumps(days).lower())
+
     def test_rolling_weeks_and_deduplication(self):
         calls=[]
         def fetch(base,start,timeout):

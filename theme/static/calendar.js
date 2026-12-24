@@ -101,7 +101,7 @@
   function coversRange(snapshot,start,end) {
     return snapshot.startDate<=start && snapshot.endDate>=end;
   }
-  function createScheduleLoader({api, snapshotURL, fetcher=fetch, now=()=>Date.now(), timeout=12000, allowFallback=true}) {
+  function createScheduleLoader({api, snapshotURL, fetcher=fetch, now=()=>Date.now(), timeout=12000, allowFallback=true, prepareRecord=null}) {
     const cache=new Map(), pending=new Map();
     let saved;
     async function read(url){
@@ -130,7 +130,10 @@
           const url=new URL(api.replace(/\/$/,'')+'/range');
           url.searchParams.set('startDate',first);url.searchParams.set('endDate',last);
           requestURLs.push(url.href);
-          requests.push(read(url.href).then(normalize));
+          requests.push(read(url.href).then(data => {
+            if (prepareRecord && Array.isArray(data)) data = data.map(prepareRecord);
+            return normalize(data);
+          }));
           first=addDays(last,1);
         }
         const meetings=normalize((await Promise.all(requests)).flat());

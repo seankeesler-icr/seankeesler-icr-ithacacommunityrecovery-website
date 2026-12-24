@@ -155,6 +155,49 @@ def prepare(pelican):
         raise RuntimeError('Calendar update failed; do not deploy this build.') from error
     pelican.settings['_CALENDAR_SNAPSHOT'] = snapshot
 
+def signage_recurrence(label):
+    """Shorten the calendar's public recurrence label for television."""
+    rule = label.split(';')[0]
+    frequency, _, days = rule.partition(' on ')
+    if frequency != 'Repeats every week' or not days:
+        return {'One-time meeting': 'One-time event', 'Recurring meeting': 'Recurring',
+                'Repeats every day': 'Daily', 'Repeats every week': 'Weekly',
+                'Repeats every month': 'Monthly', 'Repeats every year': 'Yearly'
+                }.get(frequency, frequency.removeprefix('Repeats ').capitalize())
+
+    order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    selected = {day.strip().title() for day in days.split(',')}
+    if not selected.issubset(order):
+        return 'Weekly'
+    indices = [i for i, day in enumerate(order) if day in selected]
+    if len(indices) == 7:
+        return 'Daily'
+    if indices == list(range(5)):
+        return 'Weekdays'
+    if len(indices) == 1:
+        return order[indices[0]] + 's'
+    if len(indices) >= 3 and indices[-1] - indices[0] == len(indices) - 1:
+        return order[indices[0]][:3] + '–' + order[indices[-1]][:3]
+    return ', '.join(order[i][:3] for i in indices)
+
+
+def signage_days(snapshot, period):
+    """Only put public display fields on the TV. Each start belongs to one slide."""
+    days = {}
+    for meeting in snapshot['meetings']:
+        start, end = [instant(meeting[key + 'DateTime']).astimezone(ZONE)
+                      for key in ('start', 'end')]
+        if period != 'daily' and (start.hour < 13) != (period == 'morning'):
+            continue
+        row = {key: meeting[key] for key in ('title', 'calType', 'room', 'modeType')}
+        row['recurrence'] = signage_recurrence(meeting.get('recurrenceLabel', ''))
+        for key, value in [('start', start), ('end', end)]:
+            row[key] = value.strftime('%I:%M %p').lstrip('0')
+            row[key + 'Ms'] = int(value.timestamp() * 1000)
+        days.setdefault(start.date().isoformat(), []).append(row)
+    return days
+
+
 def add_context(generator):
     snapshot = generator.settings['_CALENDAR_SNAPSHOT']
     today = date.fromisoformat(snapshot['today'])
@@ -167,6 +210,7 @@ def add_context(generator):
                 time = instant(item[key + 'DateTime']).astimezone(ZONE)
                 item[key + 'Label'] = time.strftime('%I:%M %p').lstrip('0')
             groups[category].append(item)
+    generator.context['signage_days'] = signage_days
     generator.context['calendar_snapshot'] = snapshot
     generator.context['calendar_today'] = groups
     generator.context['calendar_updated_label'] = instant(snapshot['updatedAt']).astimezone(ZONE).strftime('%B %d, %Y at %I:%M %p %Z')
