@@ -1,6 +1,11 @@
 import os
 from urllib.parse import urlparse
 from pelicanconf import *
+
+# Seasonal signage override. Remove to return to the default in pelicanconf.py.
+if 'SIGNAGE_SNOW' not in os.environ:
+    SIGNAGE_SNOW = True
+
 # Set SITE_BASE_URL only for a separate preview deployment.
 PRODUCTION_URL = os.environ.get('SITE_BASE_URL', PRODUCTION_URL).rstrip('/')
 parsed = urlparse(PRODUCTION_URL)
