@@ -2,6 +2,9 @@ Title: New Year’s Eve Alcathon
 Slug: alcathon-2026
 Template: post
 Post: true
+Featured: true
+Banner_image: images/alcathon-fireworks.jpg
+Banner_text: December 31 · 8 PM–12:30 AM · Families welcome
 Publish_on: 2026-12-24
 Hide_on: 2027-01-02
 Social_image: images/alcathon-2026.jpg

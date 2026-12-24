@@ -1,4 +1,15 @@
-{% extends "base.html" %}{% block content %}<section class="hero hero-photo">
+{% extends "base.html" %}{% block content %}
+{% for post in featured_posts %}
+<a class="featured-post" href="{{ SITEURL }}/{{ post.url }}">
+    <span class="featured-copy">
+        <strong>{{ post.title }}</strong>
+        <span>{{ post.banner_text|default(post.summary|striptags) }}</span>
+    </span>
+    <span class="featured-link">View details <span aria-hidden="true">→</span></span>
+    {% if post.banner_image %}<img src="{{ SITEURL }}/{{ post.banner_image }}" alt="">{% endif %}
+</a>
+{% endfor %}
+<section class="hero hero-photo">
     <img class="home-hero-photo" src="{{ SITEURL }}/theme/images/518-HOPE-Sign-CROPPED.png"
         alt="Ithaca Community Recovery at 518 West Seneca Street, with a sign reading Hope, Healing, Recovery — Next Right"
         fetchpriority="high">
@@ -12,7 +23,7 @@
     </div>
 
 </section>
-{% if latest_posts %}<section class="latest-posts" aria-labelledby="latest-posts-title"><div class="latest-posts-heading"><h2 id="latest-posts-title">Latest posts</h2><a href="{{ SITEURL }}/news/">All news & events ›</a></div><div class="posts-list">{% for post in latest_posts %}{% include 'post-card.html' %}{% endfor %}</div></section>{% endif %}
+{% if latest_posts %}<section class="latest-posts" aria-labelledby="latest-posts-title"><div class="latest-posts-heading"><h2 id="latest-posts-title">News &amp; Events</h2><a href="{{ SITEURL }}/news/">All news & events ›</a></div><div class="posts-list">{% for post in latest_posts %}{% include 'post-card.html' %}{% endfor %}</div></section>{% endif %}
 
 <section class="pathways" aria-label="How can we help?">{% for title,desc,url,icon in [('Volunteer with us','Give your
     time and help keep 518 welcoming for everyone.','volunteer/','people'),('Plan your visit','Get directions, parking

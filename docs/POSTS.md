@@ -15,7 +15,7 @@ Post_example: true
 Summary: A short plain-language introduction for the homepage card.
 ```
 
-Publish_on is inclusive, starting at midnight. Hide_on is exclusive: the post is hidden from that date onward. Both must be YYYY-MM-DD and Hide_on must be later. The latest three active posts appear on the homepage; `/news/` shows all active posts, newest publish date first. When none are active, the homepage section disappears and the news page shows an empty state.
+Publish_on is inclusive, starting at midnight. Hide_on is exclusive: the post is hidden from that date onward. Both must be YYYY-MM-DD and Hide_on must be later. Set `Featured: true` to show an active post above the homepage hero. Optional `Banner_text` replaces the summary there, and `Banner_image` takes a decorative image path relative to content (e.g. `images/alcathon-fireworks.jpg`). The latest three other active posts appear below the hero; `/news/` shows all active posts, newest publish date first. When none are active, the homepage section disappears and the news page shows an empty state.
 
 Upcoming and expired posts are omitted from the site's generated search index and sitemap. They remain accessible by direct URL and display a window-status notice. This is visibility management, not access control: unpublished information must not be stored in a public post.
 

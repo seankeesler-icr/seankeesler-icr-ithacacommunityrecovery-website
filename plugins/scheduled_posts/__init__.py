@@ -28,9 +28,12 @@ def prepare(generators):
             page.post_published = start
             posts.append(page)
     active = sorted((p for p in posts if p.post_visible), key=lambda p: p.post_published, reverse=True)
+    featured = [p for p in active if str(getattr(p, 'featured', '')).lower() == 'true']
+    regular = [p for p in active if p not in featured]
     for generator in generators:
+        generator.context['featured_posts'] = featured
         generator.context['active_posts'] = active
-        generator.context['latest_posts'] = active[:3]
+        generator.context['latest_posts'] = regular[:3]
 
 
 def register():
