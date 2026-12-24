@@ -22,8 +22,9 @@ export default {
     const production = url.hostname === host;
     if (production) {
       if (request.method === 'GET' && url.protocol === 'https:') {
-        if (url.pathname === '/enable-preview/') return toggle(true);
-        if (url.pathname === '/disable-preview/') return toggle(false);
+        const path = url.pathname.replace(/\/$/, '');
+        if (path === '/enable-preview') return toggle(true);
+        if (path === '/disable-preview') return toggle(false);
       }
       const preview = (request.headers.get('Cookie') || '').split(';')
         .some(value => value.trim() === cookie + '=1');

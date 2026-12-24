@@ -28,7 +28,9 @@ const enabled = await visit('/enable-preview/');
 assert.equal(enabled.status, 303);
 assert.equal(enabled.headers.get('Location'), apex + '/');
 assert.equal(enabled.headers.get('Set-Cookie'), cookie + '; Path=/; Max-Age=604800; Secure; HttpOnly; SameSite=Lax');
+assert.equal((await visit('/enable-preview')).headers.get('Set-Cookie'), enabled.headers.get('Set-Cookie'));
 const disabled = await visit('/disable-preview/', cookie);
+assert.equal((await visit('/disable-preview', cookie)).headers.get('Set-Cookie'), disabled.headers.get('Set-Cookie'));
 assert.match(disabled.headers.get('Set-Cookie'), /^__Host-icr-preview=; Path=\/; Max-Age=0;/);
 const preview = await visit('/theme/site.js', 'foo=1; ' + cookie + '; bar=2');
 for (const res of [enabled, disabled, preview]) {
