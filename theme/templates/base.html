@@ -11,7 +11,18 @@
 {% include "seo.html" %}
 {% include "structured-data.html" %}
 <link rel="icon" type="image/jpeg" href="{% if page %}../{% endif %}theme/images/logo.jpg"><link rel="stylesheet" href="{{ SITEURL }}/theme/style-{{ STYLE_VERSION|default('dev') }}.css"><script src="{{ SITEURL }}/theme/site.js" defer></script></head>
-<body {% if page and page.keywords %}data-keywords="{{ page.keywords|e }}" {% endif %}data-site-url="{{ SITEURL|e }}"><a class="skip" href="#main">Skip to content</a><div class="site-wrap"><header class="site-header"><a class="brand" href="{{ SITEURL }}/" aria-label="Ithaca Community Recovery home"><img src="{{ SITEURL }}/theme/images/logo.jpg" alt="" width="90" height="90"><span><strong>Ithaca</strong><span>Community Recovery</span></span></a><nav aria-label="Main navigation">{% for label,url in NAV %}<a href="{{ SITEURL }}/{{ url }}" {% if page and page.url == url %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}<div class="header-actions">
+<body {% if page and page.keywords %}data-keywords="{{ page.keywords|e }}" {% endif %}data-site-url="{{ SITEURL|e }}"><a class="skip" href="#main">Skip to content</a><div class="site-wrap"><header class="site-header"><a class="brand" href="{{ SITEURL }}/" aria-label="Ithaca Community Recovery home"><img src="{{ SITEURL }}/theme/images/logo.jpg" alt="" width="90" height="90"><span><strong>Ithaca</strong><span>Community Recovery</span></span></a>
+<a class="mobile-meetings" href="{{ SITEURL }}/icr-new-meetings-page/">Find a meeting <span aria-hidden="true">›</span></a>
+<details class="mobile-menu">
+  <summary aria-controls="main-navigation">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path class="menu-open" d="M3 5h18M3 12h18M3 19h18"/>
+      <path class="menu-close" d="M5 5l14 14M19 5L5 19"/>
+    </svg>
+    <span class="menu-open">Menu</span><span class="menu-close">Close</span>
+  </summary>
+</details>
+<nav id="main-navigation" aria-label="Main navigation">{% for label,url in NAV %}<a{% if url == 'icr-new-meetings-page/' %} class="nav-meetings"{% endif %} href="{{ SITEURL }}/{{ url }}" {% if page and page.url == url %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}<div class="header-actions">
 <a class="header-search" href="{{ SITEURL }}/search/"{% if page and page.url == 'search/' %} aria-current="page"{% endif %}>
   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
   Search
