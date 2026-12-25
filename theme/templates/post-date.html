@@ -1,0 +1,6 @@
+{% set event = post.post_event_date|default(none) %}
+{% set day = event or post.post_published %}
+<p class="{{ 'event-date' if event_header else 'eyebrow' }}">
+  {% if post.post_example|default('') == 'true' %}EXAMPLE POST · {% endif %}
+  {% if not event %}Published {% endif %}<time datetime="{{ day.isoformat() }}">{{ day.strftime('%A, %B' if event else '%B') }} {{ day.day }}, {{ day.year }}</time>
+</p>

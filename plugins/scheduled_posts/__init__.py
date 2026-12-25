@@ -26,6 +26,11 @@ def prepare(generators):
             page.post_visible = state == 'active'
             page.post_window_state = state
             page.post_published = start
+            if hasattr(page, 'event_date'):
+                try:
+                    page.post_event_date = date.fromisoformat(page.event_date)
+                except (ValueError, TypeError) as error:
+                    raise ValueError(f'{page.slug}: Event_date must be YYYY-MM-DD') from error
             posts.append(page)
     active = sorted((p for p in posts if p.post_visible), key=lambda p: p.post_published, reverse=True)
     featured = [p for p in active if str(getattr(p, 'featured', '')).lower() == 'true']

@@ -1538,6 +1538,26 @@ label {
 .post-preview-copy > p:not(.eyebrow) { font: 15px/1.6 'DM Sans',sans-serif; margin: 8px 0 16px; }
 .post-preview-copy .eyebrow { margin: 0; }
 .post-read { font: 500 14px 'DM Sans',sans-serif; color: var(--rust); }
+.event-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: clamp(28px, 4vw, 60px);
+}
+.event-details {
+    margin-bottom: 24px;
+    padding-left: 16px;
+    border-left: 4px solid var(--rust);
+    overflow-wrap: anywhere;
+}
+.event-date { margin: 0; font-size: clamp(21px, 2vw, 26px); font-weight: bold; }
+.event-details a, .event-flyer { color: var(--rust); }
+.event-flyer { display: block; font: 500 16px/1.5 'DM Sans', sans-serif; text-align: center; }
+.event-flyer img { width: 100%; border-radius: 12px; margin-bottom: 10px; }
+.event-layout .prose h3 { margin: 0.8em 0 0.15em; }
+@media (max-width: 900px) {
+    .event-layout { grid-template-columns: minmax(0, 1fr); }
+}
 .post-back { display: inline-block; font: 14px 'DM Sans',sans-serif; color: var(--rust); margin-bottom: 24px; }
 .post-example-note, .post-window-notice { background: #e8ebdf; padding: 16px 20px; border-radius: 8px; font: 14px/1.6 'DM Sans',sans-serif; max-width: 850px; margin: 20px 0 28px; }
 .post-example-note p { margin: 6px 0 0; }

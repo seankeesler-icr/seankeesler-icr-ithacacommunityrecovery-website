@@ -1,4 +1,4 @@
 <a class="post-preview" href="{{ SITEURL }}/{{ post.url }}">
   <div class="post-preview-art" aria-hidden="true"><span>518</span><span>COMMUNITY<br>CONNECTION</span></div>
-  <div class="post-preview-copy"><p class="eyebrow">{% if post.post_example|default('') == 'true' %}EXAMPLE POST · {% endif %}<time datetime="{{ post.post_published.isoformat() }}">{{ post.post_published.strftime('%b %d, %Y') }}</time></p><h3>{{ post.title }}</h3><p>{{ post.summary|striptags }}</p><span class="post-read">Read post <span aria-hidden="true">›</span></span></div>
+  <div class="post-preview-copy">{% include 'post-date.html' %}<h3>{{ post.title }}</h3><p>{{ post.summary|striptags }}</p><span class="post-read">Read post <span aria-hidden="true">›</span></span></div>
 </a>

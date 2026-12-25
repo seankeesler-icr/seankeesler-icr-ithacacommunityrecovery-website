@@ -3,10 +3,35 @@
 {% block content %}
 <article class="page-panel post-page" data-post-visible="{{ 'true' if page.post_visible else 'false' }}">
   <a class="post-back" href="{{ SITEURL }}/news/">← News & events</a>
-  <p class="eyebrow">{% if page.post_example|default('') == 'true' %}EXAMPLE POST · {% endif %}<time datetime="{{ page.post_published.isoformat() }}">{{ page.post_published.strftime('%B %d, %Y') }}</time></p>
-  <h1>{{ page.title }}</h1>
+  {% set flyer = page.post_event_date and page.event_image %}
+  {% if flyer %}<div class="event-layout"><div>{% endif %}
+  {% if page.post_event_date %}
+    <h1>{{ page.title }}</h1>
+    <div class="event-details">
+      {% with post=page, event_header=true %}{% include 'post-date.html' %}{% endwith %}
+      {% if page.event_time %}<div>{{ page.event_time|e }}</div>{% endif %}
+      {% if page.event_location %}
+        {% if page.event_location_url %}
+          <a href="{{ SITEURL }}/{{ page.event_location_url|e }}">{{ page.event_location|e }}</a>
+        {% else %}
+          <div>{{ page.event_location|e }}</div>
+        {% endif %}
+      {% endif %}
+    </div>
+  {% else %}
+    {% with post=page %}{% include 'post-date.html' %}{% endwith %}
+    <h1>{{ page.title }}</h1>
+  {% endif %}
   {% if not page.post_visible %}<p class="post-window-notice">{% if page.post_window_state == 'expired' %}This announcement is no longer being promoted.{% else %}This announcement is not yet in its publishing window.{% endif %}</p>{% endif %}
   {% if page.post_example|default('') == 'true' %}<aside class="post-example-note"><strong>Example announcement</strong><p>This is a past event, used to demonstrate scheduled posts. It appears in listings from November 18 through November 30, 2026, and is hidden starting December 1. The direct link remains available.</p></aside>{% endif %}
   <div class="prose">{{ page.content|replace('href="../subscribe/"', 'href="' ~ NEWSLETTER_URL|e ~ '"') }}</div>
+  {% if flyer %}
+    </div>
+    <a class="event-flyer" href="{{ SITEURL }}/{{ flyer|e }}">
+      <img src="{{ SITEURL }}/{{ flyer|e }}" alt="{{ page.title|striptags|e }} flyer">
+      View full-size flyer <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+  {% endif %}
 </article>
 {% endblock %}
