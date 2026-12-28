@@ -8,7 +8,7 @@ assert.equal(config.assets.run_worker_first, true);
 assert.equal(config.assets.binding, 'ASSETS');
 const apex = 'https://ithacacommunityrecovery.org';
 const cookie = '__Host-icr-preview=1';
-const env = {ASSETS: {fetch(request) {
+const env = {PRIMARY_SITE: 'wordpress', ASSETS: {fetch(request) {
   assert.equal(request.headers.has('Cookie'), false);
   assert.equal(request.headers.has('Authorization'), false);
   return new Response('Pelican');
@@ -39,4 +39,23 @@ for (const res of [enabled, disabled, preview]) {
 }
 assert.equal(await preview.text(), 'Pelican');
 assert.equal(await (await visit('/', '', 'GET', 'https://icr-website.matt-kaskela.workers.dev')).text(), 'Pelican');
-console.log('Preview routing tests passed');
+
+env.PRIMARY_SITE = 'pelican';
+const legacy = '__Host-icr-legacy=1';
+for (const value of ['', cookie, legacy + '0', 'foo=' + legacy]) {
+  const page = await visit('/', value);
+  assert.equal(page.headers.has('X-Robots-Tag'), false);
+  assert.equal(await page.text(), 'Pelican');
+}
+assert.match((await visit('/enable-legacy/')).headers.get('Set-Cookie'), /^__Host-icr-legacy=1; Path=\/; Max-Age=604800;/);
+assert.match((await visit('/disable-legacy/')).headers.get('Set-Cookie'), /^__Host-icr-legacy=; Path=\/; Max-Age=0;/);
+const old = await visit('/rentals/', cookie + '; ' + legacy);
+assert.match(await old.text(), /^WordPress/);
+assert.equal(old.headers.get('Cache-Control'), 'private, no-store');
+assert.match(old.headers.get('X-Robots-Tag'), /noindex/);
+for (const path of ['/wp-login.php', '/wp-admin/', '/wp-json/wp/v2', '/wp-content/plugins/test.js']) {
+  assert.match(await (await visit(path)).text(), /^WordPress/);
+}
+assert.equal((await visit('/a/?x=1', '', 'GET', 'https://www.ithacacommunityrecovery.org')).headers.get('Location'), apex + '/a/?x=1');
+assert.match((await visit('/', '', 'GET', 'https://icr-website.matt-kaskela.workers.dev')).headers.get('X-Robots-Tag'), /noindex/);
+console.log('Public and preview routing tests passed');

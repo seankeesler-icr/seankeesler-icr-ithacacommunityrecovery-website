@@ -1,14 +1,10 @@
 # Ithaca Community Recovery website
 
-Pelican builds the site from Markdown in `content/pages/` and the templates and styles in `theme/`. Cloudflare hosts the new site on the `icr-website` Worker. During the preview period, visitors to [ithacacommunityrecovery.org](https://ithacacommunityrecovery.org/) see WordPress unless they opt into the preview.
+Pelican builds the site from Markdown in `content/pages/` and the templates and styles in `theme/`. Cloudflare hosts the new site on the `icr-website` Worker.
 
-## Review the new site
+## Public and legacy websites
 
-- [Enable preview](https://ithacacommunityrecovery.org/enable-preview/) to see the new site on the public domain for seven days in this browser.
-- [Disable preview](https://ithacacommunityrecovery.org/disable-preview/) or use the banner to return to WordPress. Full-screen signage omits the banner.
-- [Open the Cloudflare preview](https://icr-website.matt-kaskela.workers.dev/) to see Pelican without setting a cookie on the public domain.
-
-Anyone with the preview link can use it. The cookie selects a version of the site for one browser. **Forms send real inquiries**, including during preview.
+Pelican is public. [Enable legacy preview](https://ithacacommunityrecovery.org/enable-legacy/) to view WordPress for seven days in this browser. [Return to Pelican](https://ithacacommunityrecovery.org/disable-legacy/) to clear the cookie. Anyone can use these links. **Forms send real inquiries.**
 
 ## Run locally
 
@@ -42,15 +38,11 @@ Open http://localhost:8000 and refresh after edits. Stop with Ctrl+C. Use `make 
 3. Run `node scripts/test-search.cjs` against the generated site.
 4. For a manual deployment from an authenticated Wrangler environment, run `wrangler deploy` from the repository root. Deploy the Worker and all of `output/` together. The [Wrangler configuration](wrangler.jsonc) binds those files as `ASSETS` and runs [the routing script](worker/index.mjs) first.
 
-### Verify preview routing
+### Verify routing and roll back
 
-During preview, keep the Cloudflare **Route** `ithacacommunityrecovery.org/*` attached to `icr-website` over the proxied WordPress origin. Keep the existing www redirect. Routine deployments use this same route.
+Keep the Worker Route `ithacacommunityrecovery.org/*` over the proxied WordPress origin and retain the www redirect. Verify a fresh browser gets Pelican without a blanket noindex header. Legacy preview should show the banner and noindex. The workers.dev site always serves Pelican with noindex.
 
-- Check that a fresh private window opens WordPress.
-- Enable preview in a separate window. Confirm the banner appears, Rentals stays on the public domain, and disabling preview restores WordPress.
-- Check the Cloudflare preview separately. Its Rentals link should use `/rentals/` and its HTML responses should include `X-Robots-Tag: noindex, nofollow`.
-
-If the Worker unexpectedly takes over public traffic or blocks WordPress, remove the apex **Route** while retaining the proxied WordPress DNS records. Before permanent launch, replace the cookie-based routing and remove the preview banner and blanket indexing restriction. Preserve page-specific indexing exclusions such as the signage pages.
+For rollback set `vars.PRIMARY_SITE` in `wrangler.jsonc` to `wordpress` and redeploy. In this mode /enable-preview/ selects Pelican and /disable-preview/ restores WordPress. To bypass the Worker in an emergency, remove the apex route while retaining proxied WordPress DNS.
 
 ## Forms and newsletter
 

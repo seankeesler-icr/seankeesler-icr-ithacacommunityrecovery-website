@@ -1,12 +1,9 @@
-// Temporary public preview switch, not an access control mechanism.
 // Use a Worker Route over the existing WordPress DNS record, never a Custom Domain.
 const host = 'ithacacommunityrecovery.org';
-const cookie = '__Host-icr-preview';
-const banner = '<aside style="background:#ffda83;color:#102e26;text-align:center;padding:.6em">' +
-  '<strong>Preview mode</strong> · Forms send real inquiries. ' +
-  '<a href="/disable-preview/" style="color:inherit">Return to the existing website</a></aside>';
+const previewCookie = '__Host-icr-preview';
+const legacyCookie = '__Host-icr-legacy';
 
-function toggle(enabled) {
+function toggle(cookie, enabled) {
   return new Response(null, {status: 303, headers: {
     'Location': 'https://' + host + '/',
     'Set-Cookie': cookie + '=' + (enabled ? '1' : '') +
@@ -16,43 +13,67 @@ function toggle(enabled) {
   }});
 }
 
+function alternate(response, request, legacy) {
+  const result = new Response(response.body, response);
+  result.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  result.headers.set('Cache-Control', 'private, no-store');
+  result.headers.append('Vary', 'Cookie');
+  if (request.method !== 'GET' || !result.headers.get('Content-Type')?.includes('text/html')) return result;
+  const label = legacy ? 'Legacy website preview' : 'Preview mode';
+  const exit = legacy ? '/disable-legacy/' : '/disable-preview/';
+  const banner = '<aside style="background:#ffda83;color:#102e26;text-align:center;padding:.6em">' +
+    '<strong>' + label + '</strong> · Forms send real inquiries. ' +
+    '<a href="' + exit + '" style="color:inherit">Return to the public website</a></aside>';
+  return new HTMLRewriter().on(legacy ? 'body' : '.site-wrap', {
+    element(el) { legacy ? el.prepend(banner, {html: true}) : el.before(banner, {html: true}); }
+  }).transform(result);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const production = url.hostname === host;
+    const live = env.PRIMARY_SITE === 'pelican';
+    if (url.hostname === 'www.' + host) {
+      url.hostname = host;
+      url.protocol = 'https:';
+      return Response.redirect(url.href, 308);
+    }
     if (production) {
+      const path = url.pathname.replace(/\/$/, '');
       if (request.method === 'GET' && url.protocol === 'https:') {
-        const path = url.pathname.replace(/\/$/, '');
-        if (path === '/enable-preview') return toggle(true);
-        if (path === '/disable-preview') return toggle(false);
+        if (path === '/disable-legacy') return toggle(legacyCookie, false);
+        if (path === '/disable-preview') return toggle(previewCookie, false);
+        if (path === '/enable-legacy' && live) return toggle(legacyCookie, true);
+        if (path === '/enable-preview') return live ? toggle(legacyCookie, false) : toggle(previewCookie, true);
       }
-      const preview = (request.headers.get('Cookie') || '').split(';')
-        .some(value => value.trim() === cookie + '=1');
-      // Leave WordPress requests, including admin sessions and form posts, intact.
-      if (!preview || !['GET', 'HEAD'].includes(request.method) ||
-          /^\/(wp-admin|wp-login\.php|wp-json|wp-includes|wp-cron\.php)(\/|$)/.test(url.pathname)) {
+      // Keep administrative endpoints and origin form submissions intact.
+      if (!['GET', 'HEAD'].includes(request.method) ||
+          /^\/(wp-admin|wp-login\.php|wp-json|wp-includes|wp-cron\.php|wp-content\/(?!uploads(?:\/|$))[^/]+)(\/|$)/.test(url.pathname)) {
         return fetch(request);
       }
-    } else if (url.hostname === 'www.' + host) {
-      return fetch(request);
+      const cookie = live ? legacyCookie : previewCookie;
+      const switched = (request.headers.get('Cookie') || '').split(';')
+        .some(value => value.trim() === cookie + '=1');
+      if (live && switched) return alternate(await fetch(request), request, true);
+      if (!live && !switched) return fetch(request);
     }
 
-    // The workers.dev deployment always previews the static site.
     const assetRequest = new Request(request);
     assetRequest.headers.delete('Cookie');
     assetRequest.headers.delete('Authorization');
     const response = await env.ASSETS.fetch(assetRequest);
+    if (!production) {
+      const result = new Response(response.body, response);
+      result.headers.set('X-Robots-Tag', 'noindex, nofollow');
+      return result;
+    }
+    if (!live) return alternate(response, request, false);
+    if (response.status === 404 && url.pathname.startsWith('/wp-content/uploads/')) return fetch(request);
     const result = new Response(response.body, response);
-    result.headers.set('X-Robots-Tag', 'noindex, nofollow');
-    if (!production) return result;
-
-    result.headers.set('Cache-Control', 'private, no-store');
     result.headers.append('Vary', 'Cookie');
-    if (request.method === 'GET' && result.headers.get('Content-Type')?.includes('text/html')) {
-      // Signage has no site wrapper, so its full-screen layout stays unchanged.
-      return new HTMLRewriter().on('.site-wrap', {
-        element(el) { el.before(banner, {html: true}); }
-      }).transform(result);
+    if (result.headers.get('Content-Type')?.includes('text/html')) {
+      result.headers.set('Cache-Control', 'private, no-store');
     }
     return result;
   }
