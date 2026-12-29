@@ -1,13 +1,23 @@
 PYTHON ?= .venv/bin/python
 PORT ?= 8000
+PELICAN = $(PYTHON) -m pelican
+SERVE = $(PYTHON) -m http.server $(PORT) --bind 127.0.0.1 --directory output
+
 .PHONY: html publish serve devserver clean
 html:
-	$(PYTHON) scripts/build.py
+	$(PELICAN) content -s pelicanconf.py
+
 publish:
-	$(PYTHON) scripts/build.py --production
+	$(PELICAN) content -s publishconf.py
+
 serve: html
-	$(PYTHON) scripts/serve.py --port $(PORT)
+	$(SERVE)
+
+# Start a fresh build process so edits to imported plugins take effect.
 devserver:
-	$(PYTHON) scripts/devserver.py --port $(PORT)
+	$(SERVE) & server=$$!; \
+	trap 'kill $$server 2>/dev/null || true' EXIT; \
+	$(PYTHON) -m watchfiles '$(PELICAN) content -s pelicanconf.py' content theme plugins pelicanconf.py publishconf.py requirements.txt
+
 clean:
 	$(PYTHON) -c "import shutil; shutil.rmtree('output', ignore_errors=True)"

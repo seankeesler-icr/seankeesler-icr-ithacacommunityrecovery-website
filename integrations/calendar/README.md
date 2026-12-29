@@ -20,11 +20,10 @@ For an independent check, open the browser Network panel before reloading and fi
 ## Build and preview
 
 ```sh
-.venv/bin/python scripts/build.py
-.venv/bin/python scripts/serve.py --port 8001
+make serve PORT=8001
 ```
 
-The build needs internet access. Open http://localhost:8001/icr-new-meetings-page/. `make html`, `make publish`, and Pelican itself all run the plugin. Use `scripts/build.py --production` for the sitemap/search/redirect files as well. Any static server can serve the finished output.
+The build needs internet access. Open http://localhost:8001/icr-new-meetings-page/. `make html`, `make publish`, and Pelican itself all run the plugin. Every build also generates the sitemap, search index and redirects. Any static server can serve the finished output.
 
 ## Settings
 

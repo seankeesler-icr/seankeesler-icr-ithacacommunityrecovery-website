@@ -35,7 +35,7 @@ jobs:
           node scripts/test-inquiries.cjs
           node scripts/test-preview.mjs
       - name: Build with fresh calendar data
-        run: python scripts/build.py --production
+        run: make publish PYTHON=python
       - name: Check search results and signage exclusions
         run: node scripts/test-search.cjs
       - name: Upload complete static site

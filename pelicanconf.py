@@ -36,7 +36,7 @@ INQUIRY_FORMS = {
 
 # Fetch a fresh calendar snapshot during every build.
 PLUGIN_PATHS = ['plugins']
-PLUGINS = ['recovery_calendar', 'scheduled_posts', 'social_dates']
+PLUGINS = ['recovery_calendar', 'scheduled_posts', 'social_dates', 'site_output']
 CALENDAR_FEED_URL = 'https://ithaca-recovery.vercel.app/api/retrieve/meeting'
 CALENDAR_WEEKS = 5
 CALENDAR_TIMEOUT = 20

@@ -22,7 +22,7 @@ Open http://localhost:8000 and refresh after edits. Stop with Ctrl+C. Use `make 
 | --- | --- |
 | `make html` | Build the local site in `output/` |
 | `make serve` | Build and serve once without watching for edits |
-| `make devserver` | Build, serve and rebuild when source files change |
+| `make devserver` | Build, serve and rebuild with watchfiles when content, theme, plugins or settings change |
 | `make publish` | Create a clean production build locally without deploying |
 
 ## Cloudflare configuration
@@ -34,7 +34,7 @@ Open http://localhost:8000 and refresh after edits. Stop with Ctrl+C. Use `make 
 ### Build and deploy
 
 1. Run `node scripts/test-preview.mjs` to check the preview switch.
-2. Run `make publish` or `.venv/bin/python scripts/build.py --production`. The build wrapper also generates the search index, sitemap, robots.txt, redirects and fingerprinted stylesheet.
+2. Run `make publish` or `.venv/bin/python -m pelican content -s publishconf.py`. The site_output plugin also generates the search index, sitemap, robots.txt, redirects and fingerprinted stylesheet.
 3. Run `node scripts/test-search.cjs` against the generated site.
 4. For a manual deployment from an authenticated Wrangler environment, run `wrangler deploy` from the repository root. Deploy the Worker and all of `output/` together. The [Wrangler configuration](wrangler.jsonc) binds those files as `ASSETS` and runs [the routing script](worker/index.mjs) first.
 
