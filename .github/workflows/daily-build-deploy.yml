@@ -1,0 +1,16 @@
+name: Daily website deployment
+
+on:
+  schedule:
+    - cron: '15 0 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare deployment
+        env:
+          DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error -X POST "$DEPLOY_HOOK"
