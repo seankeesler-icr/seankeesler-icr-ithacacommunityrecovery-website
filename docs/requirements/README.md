@@ -1,0 +1,22 @@
+# ICR website business requirements
+
+These drafts describe what people should be able to do on the Ithaca Community Recovery website and how ICR can check the results. They draw on existing site behavior and proposed changes. **All requirements are proposed.** The drafts do not establish policy or certify that the site meets every requirement.
+
+| Area | What reviewers should consider |
+| --- | --- |
+| [Meeting calendar](calendar.md) | Can someone find a meeting and tell whether the schedule is current? |
+| [Privacy](privacy.md) | What information should ICR collect, share and retain? |
+| [Inquiries](inquiries.md) | Can visitors reach the right team and tell whether ICR received their request? |
+| [Announcements](announcements.md) | When should an announcement appear, and who can still see it afterward? |
+| [Signage](signage.md) | Can people at 518 find their room without exposing online meeting details? |
+| [Accessibility](accessibility.md) | Can visitors complete essential tasks across devices and with assistive technology? |
+
+## How to review a requirement
+
+1. Read the outcome and try the acceptance check in the same row. Use fictional records and isolated test systems for inquiries and private data.
+2. Reference the requirement ID in feedback, issues and tests. Record unresolved decisions in the relevant document.
+3. When ICR makes a decision, update the row's status and link to a shareable decision record with the date and approving role. Keep private correspondence and personal details out of Git.
+
+**Proposed** means awaiting a decision. **Approved** means ICR has accepted the requirement. **Retired** means it no longer applies. Preserve retired IDs and link to replacements. A code change or a passing test alone does not establish approval.
+
+Implementation instructions belong in the [project README](../../README.md) and the linked technical guides. Keep these requirements focused on outcomes that should survive a change of hosting provider or software.

@@ -2,6 +2,8 @@
 
 Pelican builds the site from Markdown in `content/pages/` and the templates and styles in `theme/`. Cloudflare hosts the new site on the `icr-website` Worker.
 
+See the [proposed website business requirements](docs/requirements/README.md) for visitor needs, acceptance checks and open decisions.
+
 ## Public and legacy websites
 
 Pelican is public. [Enable legacy preview](https://ithacacommunityrecovery.org/enable-legacy/) to view WordPress for seven days in this browser. [Return to Pelican](https://ithacacommunityrecovery.org/disable-legacy/) to clear the cookie. Anyone can use these links. **Forms send real inquiries.**
