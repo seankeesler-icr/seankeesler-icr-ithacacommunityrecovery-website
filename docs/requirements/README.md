@@ -11,6 +11,16 @@ These drafts describe what people should be able to do on the Ithaca Community R
 | [Signage](signage.md) | Can people at 518 find their room without exposing online meeting details? |
 | [Accessibility](accessibility.md) | Can visitors complete essential tasks across devices and with assistive technology? |
 
+## Automated coverage
+
+The [CI workflow](../../.github/workflows/calendar-build.yml) runs the linked tests on pushes to `main` and on manual runs. Coverage describes what the tests check, independently of approval status.
+
+- **Automated** means tests cover the entire acceptance check.
+- **Partial** links to tests for part of the check and identifies what remains to verify.
+- **None** means no automated test was found for this check. Use the acceptance check for manual review.
+
+When a test changes, update the corresponding rows. A scheduled deployment alone does not verify the published result.
+
 ## How to review a requirement
 
 1. Read the outcome and try the acceptance check in the same row. Use fictional records and isolated test systems for inquiries and private data.
