@@ -2018,6 +2018,20 @@ label {
     .site-header nav { flex-basis: 100%; justify-content: center; }
 }
 
+/* Keep the active section visible even when the mobile menu is closed. */
+.site-header nav a[aria-current],
+.site-header .mobile-meetings[aria-current] {
+    text-decoration: underline;
+    text-decoration-color: var(--rust);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+}
+
+.site-header .donate[aria-current],
+.site-header .mobile-meetings[aria-current] {
+    text-decoration-color: currentColor;
+}
+
 .mobile-menu, .mobile-meetings { display: none; }
 @media (max-width: 800px) {
     .site-header {
