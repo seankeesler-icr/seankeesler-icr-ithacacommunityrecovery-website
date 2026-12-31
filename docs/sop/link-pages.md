@@ -11,6 +11,8 @@ Open the destination file in `content/pages/` and find its [slug](README.md#slug
 1. Open the Markdown file for the page where you want the link to appear. Insert the link at the desired spot in the page’s text.
 2. Put the link text in brackets and the destination in parentheses. Use words that describe the destination.
 
+For example:
+
 ```markdown
 [Directions and parking](../visit/)
 [Find a meeting](../icr-new-meetings-page/)
