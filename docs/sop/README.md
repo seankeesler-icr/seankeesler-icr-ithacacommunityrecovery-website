@@ -16,7 +16,7 @@ Drafts for ICR editors and volunteers. Choose the task by what visitors should s
 
 For a **meeting**, start with the [calendar procedure](add-meeting.md). Calendar records live outside this repository. If a meeting also needs promotion, create an announcement separately.
 
-For a **website edit**, open a terminal in the project folder. Run `git status --short --branch`. If someone has work in progress, coordinate before switching branches. From a clean checkout, start a branch for the change. Replace the example branch name with your own.
+For a **website edit**, open a terminal in the project folder. Run `git status --short --branch`. If someone has work in progress, coordinate before switching branches. From a clean checkout, start a branch for the change. Choose a branch name that describes the edit. The example below uses `content/visitor-guide`.
 
 ```sh
 git switch main

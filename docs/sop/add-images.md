@@ -15,7 +15,7 @@ Confirm permission to publish and any required credit. Check faces, name tags, s
 ![Tables and chairs arranged for a group meeting in the Serenity Room](../images/serenity-room.jpg)
 ```
 
-3. For a flyer on an event post with `Event_date`, add `Event_image: images/alcathon-2026.jpg` in the metadata, replacing the example filename. The template links to the full image. Include essential event details in the body.
+3. For a flyer on an event post with `Event_date`, set `Event_image` to your flyer’s path relative to `content/`. For example, use `Event_image: images/alcathon-2026.jpg` for a file named `alcathon-2026.jpg` in `content/images/`. The template links to the full image. Include essential event details in the body.
 4. Add any required credit and include both the image and the edited Markdown file in the change.
 
 ## Verify and troubleshoot

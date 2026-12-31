@@ -4,7 +4,7 @@ Use this procedure for repository edits. [Meeting records](add-meeting.md) follo
 
 ## Before you start
 
-You need a reviewed local preview, GitHub access and a maintainer who can confirm the Cloudflare deployment. Confirm the production Worker builds from `main` before relying on automatic publication. The steps below use an example page and branch. Substitute your own filenames and branch name.
+You need a reviewed local preview, GitHub access and a maintainer who can confirm the Cloudflare deployment. Confirm the production Worker builds from `main` before relying on automatic publication.
 
 ## Procedure
 
@@ -17,7 +17,7 @@ node scripts/test-search.cjs
 ```
 
 2. Stop if a check fails. **`make publish` builds locally.** It does not change the live site.
-3. Review your changes. Stage only the intended files, including any new images or menu changes. Check for private details and temporary dates.
+3. Review your changes. Stage only the intended files, including any new images or menu changes. Check for private details and temporary dates. Replace `content/pages/visitor-guide.md` in the example with the paths you changed.
 
 ```sh
 git status --short --branch
@@ -27,7 +27,7 @@ git diff --cached
 git diff --cached --check
 ```
 
-4. Commit and check the remote used by `main`. If the remote name is blank or unfamiliar, confirm it with a maintainer before pushing.
+4. Write a commit message describing your change, then check the remote used by `main`. The example below adds a visitor guide. If the remote name is blank or unfamiliar, confirm it with a maintainer before pushing.
 
 ```sh
 git commit -m "Add a visitor guide for 518"
