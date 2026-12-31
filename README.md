@@ -1,6 +1,6 @@
 # Ithaca Community Recovery website
 
-Pelican builds the site from Markdown in `content/pages/` and the templates and styles in `theme/`. Cloudflare hosts the new site on the `icr-website` Worker.
+Pelican builds the site from Markdown in `content/pages/` and the templates and styles in `theme/`. Cloudflare serves the site through the `icr-website` Worker.
 
 Start with the [website maintenance procedures](docs/sop/README.md) to edit content, add meetings or publish changes.
 
@@ -52,11 +52,11 @@ For rollback set `vars.PRIMARY_SITE` in `wrangler.jsonc` to `wordpress` and rede
 
 Include `https://ithacacommunityrecovery.org` in Apps Script’s `ALLOWED_ORIGINS`.
 
-Contact, Rentals, and Volunteer use native styled forms configured by `INQUIRY_FORMS`. Set `INQUIRY_ENDPOINT` to an ICR-owned Apps Script web-app URL to activate submission. Until connected, the forms display a phone fallback and a disabled submit button. [Deployment instructions](integrations/apps-script/README.md) cover the existing outreach log, routing, and live verification.
+Contact, Rentals and Volunteer use `INQUIRY_FORMS` and submit to the Apps Script URL in `INQUIRY_ENDPOINT`. If the endpoint is unset, the forms disable submission and show a phone number. See [inquiry setup and verification](integrations/apps-script/README.md) for routing and delivery checks.
 
 `NEWSLETTER_URL` points to the Zeffy signup form with `utm_source=website` for referral tracking. Recipient emails and private Sheets configuration belong in Apps Script properties, never in static files.
 
-See [handoff and launch gaps](docs/HANDOFF.md) and [URL inventory](docs/URLS.md).
+See the [operations handoff](docs/HANDOFF.md) and [URL inventory](docs/URLS.md).
 
 ## Search and sharing metadata
 
