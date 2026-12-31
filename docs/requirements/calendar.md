@@ -16,14 +16,14 @@ People need to find a meeting that fits their schedule and attendance needs with
 
 ## CAL-BR-02 — Calendar service availability
 
-Visitors need a usable schedule during outages and a way to judge how current it is.
+Visitors need access to meeting information when the calendar service is unavailable.
 
 **Status** — Proposed
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
-| CAL-FR-04 | If live updates fail, show the saved schedule and timestamp. Distinguish empty days from missing data. | Block updates. Check a day with meetings, an empty day and a date outside the saved range. Only the empty day should report no meetings. | **Partial** — [Saved timestamps](../../scripts/test-calendar-live.cjs) and [empty and unavailable states](../../scripts/test-calendar-display.cjs). Check the displayed timestamp. |
-| CAL-FR-05 | Preserve the last usable schedule if a refresh fails. | After a successful refresh, simulate failure. Verify the listings and timestamp remain unchanged. | **Partial** — [Fallback and recovery](../../scripts/test-calendar-live.cjs) and [build failure](../../scripts/test_calendar_plugin.py). Verify the last published snapshot survives a failed deployment. |
+| CAL-FR-04 | If live updates fail, show the saved schedule. Distinguish empty days from missing data. | Block updates. Check a day with meetings, an empty day and a date outside the saved range. Only the empty day should report no meetings. | **Partial** — [Saved schedule fallback](../../scripts/test-calendar-live.cjs) and [empty and unavailable states](../../scripts/test-calendar-display.cjs). Check all three dates in a browser. |
+| CAL-FR-05 | Preserve the last usable schedule if a refresh fails. | After a successful refresh, simulate failure. Verify the listings remain unchanged. | **Partial** — [Fallback and recovery](../../scripts/test-calendar-live.cjs) and [build failure](../../scripts/test_calendar_plugin.py). Verify the last published snapshot survives a failed deployment. |
 
 ## CAL-BR-03 — Publication continuity
 
@@ -37,7 +37,7 @@ The [build plugin](../../plugins/recovery_calendar/__init__.py) requests fresh d
 | --- | --- | --- | --- |
 | CAL-FR-06 | Request fresh data from the ICR calendar service first on every build. | Supply different live and saved schedules. Verify the build uses live data without requesting the published snapshot. | **Partial** — [Calendar tests](../../scripts/test_calendar_plugin.py) check feed requests. Verify source priority with both sources available. |
 | CAL-FR-07 **Unmet** | If the calendar refresh fails, fetch `/calendar/meetings.json` from the live website. Use a valid snapshot for the calendar and signage. | Block the calendar service during a test build. Verify an unrelated edit appears, the calendar and signage retain the published meetings and the build reports fallback use. | **None** |
-| CAL-FR-08 **Unmet** | Preserve the snapshot’s original update time across fallback builds. | Run two fallback builds. Compare both generated snapshots and displayed update times with the original. | **None** |
+| CAL-FR-08 **Unmet** | Preserve the original retrieval timestamp in the snapshot metadata across fallback builds. | Run two fallback builds. Verify both snapshots retain the original `updatedAt` value. | **None** |
 | CAL-FR-11 **Unmet** | Reject missing, invalid or expired snapshots and those without the required date range. Stop publication and retain the last deployment if neither source is usable. | With the service down, test each rejection case. Verify the deployed site stays unchanged. Test a valid snapshot at the age limit and one just beyond it. | **None** |
 
 ## CAL-BR-04 — Calendar service monitoring
@@ -59,6 +59,5 @@ The [daily workflow](../../.github/workflows/daily-build-deploy.yml) requests a 
 - How often should the service be checked? Who receives alerts and through which channel?
 
 - Who resolves discrepancies between listings and organizer information?
-- When should a saved schedule prompt visitors to confirm with ICR?
 
 See [calendar integration notes](../../integrations/calendar/README.md) and [signage requirements](signage.md).
