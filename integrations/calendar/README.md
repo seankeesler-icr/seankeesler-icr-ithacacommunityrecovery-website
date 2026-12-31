@@ -40,9 +40,9 @@ Today is selected using Ithaca time, with Day, Week, and Month controls. Categor
 
 ## Scheduled rebuilds
 
-`.github/workflows/calendar-build.yml` runs tests and builds a new snapshot on pushes to `main`, hourly at minute 17 UTC, and via **Run workflow**. It uploads the complete static site as an artifact.
+[Build website and calendar](../../.github/workflows/calendar-build.yml) tests and uploads an artifact on pushes to `main` and manual runs.
 
-The workflow has no deployment step. To publish the refreshed fallback, [deploy the Cloudflare Worker and its assets together](../../README.md#build-and-deploy). Scheduled runs require GitHub Actions to be enabled and may be delayed.
+The separate [daily workflow](../../docs/sop/publish-changes.md#daily-updates) requests a Cloudflare deployment at 12:15 a.m. Ithaca time. Scheduled runs may be delayed.
 
 Weekly and detail GET requests retry transient network/read failures and HTTP 408/429/500/502/503/504 responses up to three total attempts, waiting 1 then 2 seconds. Each attempt retains the configured timeout. Invalid JSON/schema and permanent HTTP failures stop immediately. An API/network/schema failure remaining after retries stops the build; no stale snapshot is silently used. Deployment must run only after success, so an unsuccessful refresh leaves the previously published site untouched. The timestamp continues to show that older publication time. Monitor failed workflow notifications and use a manual rebuild for urgent changes.
 

@@ -11,7 +11,7 @@
 
 Calendar administrators maintain https://ithaca-recovery.vercel.app/; ICR must identify the responsible owner. Calendar pages fetch live public data directly from that API, checking on page load and tab return (paused while meeting details are open). The live API must continue supporting browser CORS. Pelican builds still generate the saved snapshot and no-JavaScript HTML lists. API failures fall back to that snapshot with a clear build timestamp; dates outside the saved range are marked unavailable. Keep scheduled rebuilds and deployment running to maintain the fallback. No runtime proxy is needed.
 
-The [calendar workflow](../integrations/calendar/README.md) produces an hourly GitHub Actions artifact. A separate Cloudflare deployment updates the published fallback. Failed calendar fetches abort the build.
+The [GitHub build](../.github/workflows/calendar-build.yml) produces an artifact on pushes to `main` and manual runs. The [daily deployment](sop/publish-changes.md#daily-updates) requests a Cloudflare build. Calendar refresh failures stop publication.
 
 Event details preserve Zoom room labels, recurrence summaries, filters, and direct event links. Both live and build-time data include attendee-facing Zoom links, IDs, passcodes, and invitations when provided. Descriptions remain empty in the source data. All 16 Python tests and both JavaScript suites pass; the November 17 production build succeeds. Browser visual checks remain unavailable. See the calendar integration notes for verification details.
 

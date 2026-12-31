@@ -2,6 +2,8 @@
 
 Pelican builds the site from Markdown in `content/pages/` and the templates and styles in `theme/`. Cloudflare hosts the new site on the `icr-website` Worker.
 
+Start with the [website maintenance procedures](docs/sop/README.md) to edit content, add meetings or publish changes.
+
 See the [proposed website business requirements](docs/requirements/README.md) for visitor needs, acceptance checks and open decisions.
 
 ## Public and legacy websites
@@ -70,7 +72,7 @@ Calendar pages fetch current meetings directly from Hack4Impact’s public API, 
 
 Each Pelican build also creates `calendar/meetings.json` and rendered meeting lists. If the live API fails or times out, the browser uses that saved schedule and clearly labels its build timestamp. Without JavaScript, visitors see the rendered build-date list. Keep occasional rebuilds/deployments running so the fallback stays useful; live updates do not need a rebuild.
 
-The [hourly GitHub Actions workflow](integrations/calendar/README.md) tests the site and uploads a build artifact. It has no Cloudflare deploy step. The published fallback changes when a new build is deployed to the Worker.
+The [GitHub build](.github/workflows/calendar-build.yml) tests pushes to `main` and manual runs. A [daily workflow](.github/workflows/daily-build-deploy.yml) requests a Cloudflare deployment to refresh the published schedule.
 
 ## Latest posts
 

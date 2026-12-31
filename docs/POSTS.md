@@ -39,4 +39,4 @@ Upcoming and expired posts are omitted from the site's generated search index an
 
 The Block Party sample uses the user's screenshot as its source. Its content explicitly identifies it as a past-event example; the screenshot's conflicting date/time text is not used as a current event announcement. `Post_example: true` adds example labels to the listing and page. Remove this flag and the example-specific copy when authoring a real promotion.
 
-Visibility changes only on a successful rebuild and deployment. A scheduled job must publish the output for dates to take effect on the hosted site. The existing hourly workflow produces an artifact; its hosting deployment still needs connecting. Refreshing the browser alone does not recompute the post's date window.
+Visibility changes take effect after a successful build and deployment. The [daily workflow](sop/publish-changes.md#daily-updates) requests a Cloudflare build at 12:15 a.m. Ithaca time.

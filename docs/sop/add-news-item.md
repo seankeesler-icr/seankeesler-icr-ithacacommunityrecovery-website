@@ -1,0 +1,45 @@
+# Add a news item or event
+
+Use this procedure for a temporary announcement. Use [Add a meeting](add-meeting.md) to put an occurrence on the calendar.
+
+## Before you start
+
+Confirm the text, dates and any image permissions with the organizer. **Anyone with the direct link can read a deployed post before or after its promotion dates.**
+
+## Procedure
+
+1. [Start an editing branch](README.md#before-you-edit). Create `content/pages/spring-update-2027.md`. Replace the example filename, slug, dates and copy.
+2. Put the metadata at the top. Leave one blank line before the body.
+
+```markdown
+Title: Spring volunteer update
+Slug: spring-update-2027
+Template: post
+Post: true
+Publish_on: 2027-03-01
+Hide_on: 2027-04-01
+Description: How to volunteer at 518 this spring.
+Summary: Find a volunteer role and contact the team.
+
+Read about [ways to volunteer](../volunteer/) at 518.
+```
+
+3. Pick dates in Ithaca time. This example appears March 1 through March 31. The first hidden day is April 1. Both dates are required.
+4. For an event, insert the following fields **above the blank line**. Replace the examples and omit unused fields. Include the cost, access details and registration instructions in the body. Add an [event flyer](add-images.md) if available.
+
+```text
+Event_date: 2027-03-20
+Event_time: 2:00 PM – 4:00 PM
+Event_location: 518 West Seneca Street, Ithaca
+Event_location_url: visit/
+```
+
+5. For a homepage feature, add `Featured: true`. Otherwise, the three newest active nonfeatured items appear below the homepage introduction. Event dates do not control promotion.
+
+## Verify and troubleshoot
+
+[Preview](preview-changes.md) the direct URL, such as `/spring-update-2027/`, and check the title, dates and links. Check `/news/` and the homepage during the promotion window. For a future post, expect a notice on its direct page. To test an active listing locally, temporarily include today in the window and restore the intended dates before committing.
+
+If the build fails, check the date format and that `Hide_on` follows `Publish_on`. If a live listing is late, check the [scheduled deployment](publish-changes.md#daily-updates). Visibility changes take effect after a successful build and deployment.
+
+See [post options](../POSTS.md) and [announcement requirements](../requirements/announcements.md).
