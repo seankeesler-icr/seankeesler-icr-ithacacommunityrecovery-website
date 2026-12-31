@@ -9,7 +9,9 @@ Confirm permission to publish and any required credit. Check faces, name tags, s
 ## Procedure
 
 1. Save a web-sized copy in `content/images/`. Use a descriptive filename such as `serenity-room.jpg`.
-2. For an image in a Markdown page or post, add a line like this below the [page metadata](README.md#metadata). Replace the filename and describe what the image conveys.
+2. For an image in a Markdown page or post, insert the image below the [page metadata](README.md#metadata). Use your image’s filename and describe what the image conveys.
+
+For example:
 
 ```markdown
 ![Tables and chairs arranged for a group meeting in the Serenity Room](../images/serenity-room.jpg)

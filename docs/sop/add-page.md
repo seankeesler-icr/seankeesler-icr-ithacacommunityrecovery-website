@@ -8,7 +8,9 @@ Use a page for information that remains available. For temporary promotions, [ad
 
 ## Procedure
 
-1. Create a Markdown file in `content/pages/`. Use a short, descriptive filename with lowercase letters, numbers and hyphens, such as `visitor-guide.md`. Adapt the example below to your page. Keep the blank line after the metadata.
+1. Create a Markdown file in `content/pages/`. Use a short, descriptive filename with lowercase letters, numbers and hyphens, such as `visitor-guide.md`. Keep the blank line after the metadata.
+
+For example:
 
 ```markdown
 Title: Visitor guide
@@ -28,7 +30,9 @@ Keywords: arrival, parking, directions
 
 1. Choose the header or footer menu.
 2. Open [pelicanconf.py](../../pelicanconf.py). Find `NAV` for the header or `FOOTER_NAV` for the footer.
-3. Insert your menu label and page slug as a pair where you want the link to appear in the list. Separate entries with commas. Use a trailing slash and no leading slash, as in this example.
+3. Insert your menu label and page slug as a pair where you want the link to appear in the list. Separate entries with commas. Use a trailing slash and no leading slash.
+
+For example:
 
 ```python
 ('Visitor guide', 'visitor-guide/'),

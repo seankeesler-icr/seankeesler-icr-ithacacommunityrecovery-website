@@ -17,7 +17,9 @@ node scripts/test-search.cjs
 ```
 
 2. Stop if a check fails. **`make publish` builds locally.** It does not change the live site.
-3. Review your changes. Stage only the intended files, including any new images or menu changes. Check for private details and temporary dates. Replace `content/pages/visitor-guide.md` in the example with the paths you changed.
+3. Review your changes. Stage only the intended files, including any new images or menu changes. Check for private details and temporary dates. Use your own file paths with `git add`.
+
+For example:
 
 ```sh
 git status --short --branch
@@ -27,7 +29,9 @@ git diff --cached
 git diff --cached --check
 ```
 
-4. Write a commit message describing your change, then check the remote used by `main`. The example below adds a visitor guide. If the remote name is blank or unfamiliar, confirm it with a maintainer before pushing.
+4. Write a commit message describing your change, then check the remote used by `main`. If the remote name is blank or unfamiliar, confirm it with a maintainer before pushing.
+
+For example:
 
 ```sh
 git commit -m "Add a visitor guide for 518"
