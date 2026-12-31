@@ -16,7 +16,7 @@ python3 -m venv .venv
 ```
 
 2. Run `make devserver`. Wait for the first successful build before opening [localhost:8000](http://localhost:8000/).
-3. Open the edited page by its slug. For example, `Slug: visit` becomes `http://localhost:8000/visit/`.
+3. Open the edited page by its [slug](README.md#slug). For example, `Slug: visit` becomes `http://localhost:8000/visit/`.
 4. Save each edit, wait for the rebuild and refresh the browser. The page does not reload itself.
 5. Stop the server with Ctrl+C before running another build in this checkout.
 

@@ -1,6 +1,6 @@
 # Website maintenance procedures
 
-Drafts for ICR editors and volunteers. Choose the task by what visitors should see.
+Drafts for ICR editors and volunteers. Choose the task by what visitors should see. See the [glossary](#glossary) for unfamiliar terms.
 
 | Task | Where to start |
 | --- | --- |
@@ -27,3 +27,34 @@ git switch -c content/visitor-guide
 Edit Markdown files in `content/pages/`. Pelican builds the website in `output/` and replaces those files on rebuild. Keep private drafts, personal information and credentials out of Git.
 
 [Preview](preview-changes.md) before you [publish](publish-changes.md). The [requirements](../requirements/README.md) describe proposed outcomes and acceptance checks.
+
+## Glossary
+
+### Slug
+
+The part of a web address that identifies a page. In `https://ithacacommunityrecovery.org/visitor-guide/`, the slug is `visitor-guide`.
+
+Set it with `Slug: visitor-guide` at the top of the page. Use lowercase letters, numbers and hyphens. Each page needs a unique slug. Changing a published slug can break existing links.
+
+### Metadata
+
+Information about a page, such as its title, slug and publication date. Put each field on its own line at the top of the Markdown file. A blank line separates the fields from the body.
+
+### Editing and publishing terms
+
+| Term | Meaning |
+| --- | --- |
+| **Branch** | A separate line of work in Git. Editors can make changes on a branch without changing `main`, the branch used for publication. |
+| **Build** | The process of turning page files, images and templates into a website. Running `make publish` builds the site on your computer. |
+| **Commit** | A set of changes recorded in Git with a message describing the work. |
+| **Deployment** | Publishing a build to a hosting service. Cloudflare hosts the live ICR website. |
+| **Git** | The tool that tracks changes to project files. |
+| **GitHub** | The service where contributors share the repository and review changes. |
+| **Markdown** | A way to format plain text in `.md` files. For example, `## Parking` creates a section heading. |
+| **Merge** | Combine changes from one branch with another, such as bringing an editor’s work into `main`. |
+| **Pelican** | The software that builds the ICR website from Markdown files and templates. |
+| **Preview** | A way to check changes before publishing. A local preview runs on your computer at an address such as `http://localhost:8000/`. |
+| **Pull request** | A proposal on GitHub to review and merge changes from one branch into another. |
+| **Push** | Send local commits to a remote repository, such as the project on GitHub. |
+| **Repository** | The project files and their Git history. Often shortened to *repo*. |
+| **Template** | A layout shared by pages. For example, `Template: post` selects the layout for news and events. |

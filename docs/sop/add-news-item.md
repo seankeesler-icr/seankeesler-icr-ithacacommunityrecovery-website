@@ -9,7 +9,7 @@ Confirm the text, dates and any image permissions with the organizer. **Anyone w
 ## Procedure
 
 1. [Start an editing branch](README.md#before-you-edit). Create a Markdown file in `content/pages/`. Choose a short, descriptive filename using lowercase letters, numbers and hyphens, such as `spring-update-2027.md`.
-2. Use the example below as a template. Keep `Template: post` and `Post: true`. Choose a unique slug and supply your own title, dates, description, summary and text. Leave one blank line before the body.
+2. Use the example below as a template. Keep `Template: post` and `Post: true`. Choose a unique [slug](README.md#slug) and supply your own title, dates, description, summary and text. Leave one blank line between the [metadata](README.md#metadata) and the body.
 
 ```markdown
 Title: Spring volunteer update

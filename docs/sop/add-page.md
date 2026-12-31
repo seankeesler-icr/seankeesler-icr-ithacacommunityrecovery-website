@@ -4,7 +4,7 @@ Use a page for information that remains available. For temporary promotions, [ad
 
 ## Before you start
 
-[Start an editing branch](README.md#before-you-edit). Choose a short lowercase slug with hyphens. The slug sets the public address. Check existing slugs in `content/pages/` and [URL inventory](../URLS.md) before choosing one.
+[Start an editing branch](README.md#before-you-edit). Choose a short [slug](README.md#slug) using lowercase letters, numbers and hyphens. Check existing slugs in `content/pages/` and [URL inventory](../URLS.md) before choosing one.
 
 ## Procedure
 

@@ -4,11 +4,11 @@ Use this procedure for links in the body of a page or announcement. See [Add a p
 
 ## Before you start
 
-Open the destination file in `content/pages/` and find its `Slug`. For example, [visit.md](../../content/pages/visit.md) has the slug `visit`.
+Open the destination file in `content/pages/` and find its [slug](README.md#slug). For example, [visit.md](../../content/pages/visit.md) has the slug `visit`.
 
 ## Procedure
 
-1. Open the source Markdown file. Place the link below its metadata.
+1. Open the source Markdown file. Place the link below its [metadata](README.md#metadata).
 2. Put the link text in brackets and the destination in parentheses. Use words that describe the destination.
 
 ```markdown
