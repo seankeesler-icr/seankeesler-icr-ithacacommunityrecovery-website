@@ -21,7 +21,7 @@ People seeking support need to know which meetings and services they can use and
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
 | CON-FR-02 | Explain who may attend a first meeting, how to attend and where to ask about group practices. | Choose two groups with different attendance rules. Use each listing to find guidance or a contact. | **None** |
-| CON-FR-09 | Give each recovery resource’s purpose, service area and working link or contact. | Compare entries with provider information. Check destinations and correct outdated listings. | **None** |
+| CON-FR-09 **Unmet** | Give each recovery resource’s purpose, service area and working link or contact. | Compare entries with provider information. Check destinations and correct outdated listings. | **None** |
 
 ## CON-BR-03 — Visiting 518
 
@@ -42,7 +42,7 @@ Organizers and attendees need to know how to reserve space or take part in an ev
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
-| CON-FR-06 | Make rental information searchable. Describe spaces, rules, availability checks and booking confirmation. | Search for “room reservation”. Find what to submit for a one-time gathering and how to confirm the booking. | **Partial** — [Search tests](../../scripts/test-search.cjs) check rental queries. Review space details and booking instructions. |
+| CON-FR-06 **Unmet** | Make rental information searchable. Describe spaces, rules, availability checks and booking confirmation. | Search for “room reservation”. Find what to submit for a one-time gathering and how to confirm the booking. | **Partial** — [Search tests](../../scripts/test-search.cjs) check rental queries. Review space details and booking instructions. |
 | CON-FR-10 | Publish event dates, start times, end times when known, locations, costs and participation instructions in text. Explain required registration. | Hide images. Compare arrival time, location, cost and registration instructions with the organizer’s information. | **None** |
 
 ## CON-BR-05 — Supporting ICR
