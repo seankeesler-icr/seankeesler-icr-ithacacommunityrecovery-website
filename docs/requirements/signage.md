@@ -23,20 +23,19 @@ Meeting organizers need to keep online access details off public screens.
 | --- | --- | --- | --- |
 | SIGN-FR-04 | Exclude joining links, passcodes, invitations and descriptions from screens and saved display data. | Add fictional credentials to a test meeting. Check the screen and saved records for those values. | **Partial** — [Generated rows](../../scripts/test_calendar_plugin.py) and [cached records](../../scripts/test-signage-live.cjs) exclude sample sensitive fields. Check invitations and the rendered screen. |
 
-## SIGN-BR-03 — Unattended operation
+## SIGN-BR-03 — Calendar service availability
 
-Visitors need the correct schedule after an outage, even when staff are unavailable.
-
-At 518, a PC running Zoom Rooms plays a media playlist that includes the website’s `/signage-weekly/` URL.
-
-- If the [ICR calendar service](https://ithaca-recovery.vercel.app/) fails or the PC goes offline while the page is open, the page can use saved listings for the current seven days. It falls back to the embedded schedule if it covers all seven days. Otherwise, it shows “Schedule unavailable.”
-- If Zoom Rooms tries to load the URL while the PC is offline, the page may never open. The website can only display saved listings once the page loads.
+Visitors need access to meeting information when the [ICR calendar service](https://ithaca-recovery.vercel.app/) is unavailable.
 
 **Status** — Proposed
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
-| SIGN-FR-05 | Resume live updates without staff intervention after the calendar service or the Zoom Rooms PC’s internet connection returns. Never show yesterday’s schedule as today’s. | Block the calendar API across midnight in Ithaca. Verify the date range advances. Restore access and confirm new listings appear without reloading. Disconnect and reconnect the PC. Check the next playlist cycle. | **Partial** — [Outage recovery and date changes](../../scripts/test-signage-live.cjs) are tested separately. Test recovery on the Zoom Rooms PC. |
+| SIGN-FR-05 | Display saved meeting information during a calendar service outage. Resume live updates when service returns. | Block only the calendar API. Verify the display shows the saved schedule for the current seven days. Restore the API and confirm updated listings appear without a manual reload. | **Partial** — [Signage tests](../../scripts/test-signage-live.cjs) cover fallback and recovery. Verify the display on the Zoom Rooms PC. |
+
+## Operational dependency
+
+At 518, a PC running Zoom Rooms plays a media playlist that includes `/signage-weekly/`. The PC needs internet access to fetch the page from Cloudflare.
 
 ## Questions for ICR
 
