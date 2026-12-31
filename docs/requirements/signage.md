@@ -27,17 +27,20 @@ Meeting organizers need to keep online access details off public screens.
 
 Visitors need the correct schedule after an outage, even when staff are unavailable.
 
-The display gets live updates from the [ICR calendar service](https://ithaca-recovery.vercel.app/). If the service fails or the device loses internet access, an open display can use listings saved for the current seven-day window. If those are unavailable, it can use the schedule embedded in the page when it covers all seven days. Otherwise, it shows “Schedule unavailable.”
+At 518, a PC running Zoom Rooms plays a media playlist that includes the website’s `/signage-weekly/` URL.
+
+- If the [ICR calendar service](https://ithaca-recovery.vercel.app/) fails or the PC goes offline while the page is open, the page can use saved listings for the current seven days. It falls back to the embedded schedule if it covers all seven days. Otherwise, it shows “Schedule unavailable.”
+- If Zoom Rooms tries to load the URL while the PC is offline, the page may never open. The website can only display saved listings once the page loads.
 
 **Status** — Proposed
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
-| SIGN-FR-05 | Resume live updates without staff intervention after a calendar service or device connection outage. Never show yesterday’s schedule as today’s. | Block the calendar API across midnight in Ithaca. Verify the date range advances. Restore access and confirm new listings appear without reloading. Repeat with the device offline. | **Partial** — [Outage recovery and date changes](../../scripts/test-signage-live.cjs) are tested separately. Check both outages across midnight on an unattended screen. |
+| SIGN-FR-05 | Resume live updates without staff intervention after the calendar service or the Zoom Rooms PC’s internet connection returns. Never show yesterday’s schedule as today’s. | Block the calendar API across midnight in Ithaca. Verify the date range advances. Restore access and confirm new listings appear without reloading. Disconnect and reconnect the PC. Check the next playlist cycle. | **Partial** — [Outage recovery and date changes](../../scripts/test-signage-live.cjs) are tested separately. Test recovery on the Zoom Rooms PC. |
 
 ## Questions for ICR
 
-Who checks the physical screens, and what should visitors see if no reliable schedule is available?
+Who checks the screens? Does Zoom Rooms keep the page open or reload it on each playlist cycle?
 
 See [calendar requirements](calendar.md) and [display tests](../../scripts/test-signage-live.cjs).
 
