@@ -13,7 +13,7 @@
       <div class="full-width"><label for="message">{{ 'About your gathering' if page.form == 'rentals' else 'Your message' }} {% if inquiry.message_required %}<span aria-hidden="true">*</span>{% else %}<span class="optional">(optional)</span>{% endif %}</label>{% if page.form == 'rentals' %}<p id="message-hint" class="field-hint">Dates, group size, and whether you need a regular meeting space or a one-time rental.</p>{% endif %}<textarea id="message" name="message" rows="6" maxlength="5000" {% if inquiry.message_required %}required{% endif %} {% if page.form == 'rentals' %}aria-describedby="message-hint"{% endif %}></textarea></div>
     </div>
     <div class="form-trap" aria-hidden="true"><label for="website">Leave this blank</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-    <p class="form-privacy">Your details will be shared with ICR volunteers to respond to this inquiry. Please avoid including sensitive personal information.</p>
+    <p class="form-privacy">ICR volunteers will use your information to respond to your inquiry. Please share only what is necessary for us to assist you.</p>
     {% if not INQUIRY_ENDPOINT %}<p class="form-setup">Online inquiries are not available yet. Please call <a href="tel:6072168754">607-216-8754</a> to reach ICR.</p>{% endif %}
     <button class="button" type="submit" disabled>{{ inquiry.button }} <span aria-hidden="true">→</span></button>
     <p class="form-status" role="status" aria-live="polite" tabindex="-1"></p>
