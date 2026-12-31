@@ -34,6 +34,8 @@ Event_location: 518 West Seneca Street, Ithaca
 Event_location_url: visit/
 ```
 
+`Event_location_url` is optional. In this example, `visit/` makes the address in `Event_location` a link to [Visit 518](https://ithacacommunityrecovery.org/visit/) for directions, parking and room locations. Use a site path without a leading slash. Omit `Event_location_url` to show the address as plain text.
+
 5. For a homepage feature, add `Featured: true`. Otherwise, the three newest active nonfeatured items appear below the homepage introduction. Event dates do not control promotion.
 
 ## Verify and troubleshoot
