@@ -234,7 +234,7 @@
     start.dateTime = m.startDateTime;
     const end = element('time', timeFormat.format(new Date(m.endDateTime)));
     end.dateTime = m.endDateTime;
-    clock.append(start, element('span','–'), end);
+    clock.append(start, ' ', element('span','–'), ' ', end);
     if (localDate(m.startDateTime) < date) clock.append(element('small','Continues from previous day'));
     if (localDate(m.endDateTime) > date) clock.append(element('small','Ends ' + label(localDate(m.endDateTime), true)));
     const body = element('div', undefined, 'meeting-body');
@@ -243,7 +243,7 @@
     if(m.room)body.append(element('p',roomLocation(m.room),'meeting-location'));
     const tags = element('div', undefined, 'meeting-tags');
     for (const type of m.calType) {
-      const badge=element('span',type);badge.dataset.type=type;tags.append(badge);
+      const badge=element('span',type);badge.dataset.type=type;tags.append(badge, ' ');
     }
     if(m.modeType){
       const badge=element('span',m.modeType==='Remote'?'Online':m.modeType);
@@ -342,10 +342,10 @@
         event.style.width=(100/segment.lanes)+'%';
         const time=timeFormat.format(new Date(m.startDateTime))+'–'+timeFormat.format(new Date(m.endDateTime));
         const compactTime=timeFormat.formatRange(new Date(m.startDateTime),new Date(m.endDateTime));
-        event.append(element('span',compactTime,'calendar-week-event-time'),element('strong',m.title));
+        event.append(element('span',compactTime,'calendar-week-event-time'), ' ', element('strong',m.title));
         const badges=element('span',undefined,'meeting-tags');
         if(m.modeType){const badge=element('span',m.modeType==='Remote'?'Online':m.modeType);badge.dataset.mode=m.modeType;badges.append(badge);}
-        event.append(badges);
+        event.append(' ', badges);
         if(segment.end-segment.start<45)event.classList.add('is-short');
         event.title=[m.title,time,m.calType.join(', '),m.modeType,roomLocation(m.room)].filter(Boolean).join(' · ');
         event.setAttribute('aria-label',m.title+', '+label(date)+', '+time+'. '+m.calType.join(', ')+'. '+(m.modeType||'')+'. Open meeting details.');
@@ -474,11 +474,11 @@
               event.dataset.type=meeting.calType[0] || 'Other';
               const time=element('time',timeFormat.format(new Date(meeting.startDateTime)));
               time.dateTime=meeting.startDateTime;
-              event.append(time,element('span',meeting.title));
+              event.append(time, ' ', element('span',meeting.title));
               const badges=element('span',undefined,'meeting-tags');
-              for(const type of meeting.calType){const badge=element('span',type);badge.dataset.type=type;badges.append(badge);}
+              for(const type of meeting.calType){const badge=element('span',type);badge.dataset.type=type;badges.append(badge, ' ');}
               if(meeting.modeType){const badge=element('span',meeting.modeType==='Remote'?'Online':meeting.modeType);badge.dataset.mode=meeting.modeType;badges.append(badge);}
-              event.append(badges);
+              event.append(' ', badges);
               event.setAttribute('aria-label',meeting.title+', '+time.textContent+', '+label(date)+'. Open meeting details.');
               event.addEventListener('click',()=>openMeeting(meeting,date));
               item.append(event);list.append(item);

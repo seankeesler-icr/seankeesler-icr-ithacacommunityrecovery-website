@@ -21,7 +21,7 @@ Visitors need to know who receives their information and what traces a visit may
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
-| PRIV-FR-03 **Unmet** | Link to a plain-language privacy notice in the footer and before submission on each form. Explain who receives data, why and how to ask questions. | Follow each link. Compare the notice with actual recipients and follow-up practices. | **None** |
+| PRIV-FR-03 **Unmet** | Link to a plain-language privacy notice in the footer and before submission on each form. Explain what each form collects, why, who receives it and how to ask questions. | Follow each link. Compare the notice with actual recipients and follow-up practices. | **None** |
 | PRIV-FR-04 **Unmet** | Explain what hosting, calendar, newsletter and donation services receive and what remains on shared devices. | Trace a meeting lookup, search and newsletter or donation handoff. Check that the notice covers service providers and search terms in browser history. | **None** |
 
 ## PRIV-BR-03 — Confidential inquiries

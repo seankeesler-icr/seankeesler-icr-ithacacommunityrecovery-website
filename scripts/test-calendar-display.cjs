@@ -8,7 +8,7 @@ const response = value => ({ok:true, json:async () => value});
 const saved = {
   schemaVersion:1, updatedAt:'2026-12-22T13:00:00Z', startDate:'2026-12-01', endDate:'2026-12-31',
   meetings:[22,23].map(day => ({
-    mid:String(day), title:'Meeting '+day, calType:['AA'],
+    mid:String(day), title:'Meeting '+day, calType:['AA'], modeType:'Remote',
     startDateTime:'2026-12-'+day+'T10:00:00-05:00', endDateTime:'2026-12-'+day+'T11:00:00-05:00'
   }))
 };
@@ -24,7 +24,7 @@ class Node {
   setAttribute(key,value){this[key]=value;}
   removeAttribute(key){delete this[key];}
   addEventListener(key,fn){this[key]=fn;}
-  text(){return [this.textContent,...this.children.map(child=>child.text())].join(' ');}
+  text(separator=' '){return [this.textContent,...this.children.map(child=>typeof child==='string'?child:child.text(separator))].join(separator);}
 }
 function visit({time='2026-12-23T05:00:01Z', query='', snapshot=saved, category='all'}={}) {
   const root=new Node(), nodes={}, requests=[];
@@ -54,6 +54,7 @@ function visit({time='2026-12-23T05:00:01Z', query='', snapshot=saved, category=
   assert.match(after.get('status').textContent,/Loading/);
   await tick();
   assert.match(after.list(),/Meeting 23/);
+  assert.match(after.get('meetings').text(''), /AA Online/);
   assert.doesNotMatch(after.list(),/Meeting 22/);
   after.requests[0](null);await tick();
   assert.match(after.get('updated').textContent,/outdated/);

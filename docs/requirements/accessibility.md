@@ -23,6 +23,7 @@ Visitors need to read schedules and notices on small screens and with their pref
 | --- | --- | --- | --- |
 | ACC-FR-03 | Support narrow screens and zoom. Offer a list view for dense schedules. | At 320 CSS pixels wide, then at 200% zoom, check the meeting list, address and form for clipping or overlap. | **None** |
 | ACC-FR-04 | Convey meaning without relying on color, images or motion alone. | Hide images, disable motion and use grayscale. Find an event time, distinguish errors from success and identify the selected filter. | **None** |
+| ACC-FR-07 | Keep text readable when site styles are removed. | Disable CSS or open Reader View. Check that category links, meeting names, times, formats and joining links remain distinct. | **Partial** — [Saved calendar](../../scripts/test_calendar_plugin.py) and [calendar display](../../scripts/test-calendar-display.cjs) tests check text spacing. Review the layout in a browser. |
 
 ## ACC-BR-03 — Planning a visit
 

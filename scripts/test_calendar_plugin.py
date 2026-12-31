@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
-import sys, json
+import sys, json, re
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'plugins'))
 import recovery_calendar as calendar
 
@@ -111,6 +111,7 @@ class CalendarPluginTests(TestCase):
         meeting=calendar.normalize([{**self.meeting,'title':'<script>bad()</script>','description':'<img src=x onerror=bad()>','zoomRoom':'Unity Room - Zoom','zoomLink':'https://example.org/join','zid':'123','zoomPasscode':'code','zoomInvitation':'Public invitation'}])[0]
         meeting.update(startLabel='12:00 PM',endLabel='1:00 PM')
         output=environment.get_template('meeting-card.html').render(meeting=meeting)
+        self.assertIn('AA Al-Anon In Person',re.sub(r'<[^>]+>', '', output))
         self.assertNotIn('<script>',output)
         self.assertNotIn('<img src=x',output)
         self.assertIn('&lt;script&gt;',output)
@@ -219,6 +220,7 @@ class CalendarPluginTests(TestCase):
         html=environment.get_template('calendar.html').render(
             SITEURL='',CALENDAR_FEED_URL='https://example.org/api',
             page={'calendar':'all','calendar_api_only':'true'})
+        self.assertIn('All meetings AA Al-Anon Other meetings',re.sub(r'<[^>]+>', '', html))
         self.assertIn('data-api-only="true"',html)
         self.assertIn('<div data-meetings></div>',html)
         self.assertNotIn('meetings.json',html)

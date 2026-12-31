@@ -372,6 +372,15 @@ footer small {
     font-family: 'DM Sans', sans-serif
 }
 
+#main {
+    scroll-margin-top: 12px;
+}
+
+#main:focus-visible {
+    outline: 3px solid var(--rust);
+    outline-offset: 4px;
+}
+
 .skip {
     position: fixed;
     left: 12px;

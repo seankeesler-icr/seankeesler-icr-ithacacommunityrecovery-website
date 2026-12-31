@@ -15,19 +15,21 @@
 
 ## Reading the requirements
 
-Each business requirement (BR) states a need. The functional requirements (FRs) beneath it describe what the site or its contributors must do. Each row has acceptance criteria and test coverage. The section status applies to its rows unless a row states otherwise.
+Each business requirement (BR) states a need. Functional requirements (FRs) describe what the site or its contributors must do. Content requirements (CRs) specify what information to publish. Each row has acceptance criteria and test coverage. The section status applies to its rows unless a row states otherwise.
 
 Existing requirements keep their area and number. For example, `SIGN-06` is now `SIGN-FR-06`. The heading determines the parent BR. Retired IDs such as `SIGN-02` stay retired.
 
 ## Implementation gaps
 
-Flags beside functional IDs describe this branch. **Unmet** marks a confirmed gap. **Unverified** marks a dependency that needs confirmation outside the repository. An unmarked row carries no claim of compliance. Approval and automated coverage are separate.
+Flags beside requirement IDs describe this branch. **Unmet** marks a confirmed gap. **Unverified** marks a dependency that needs confirmation outside the repository. An unmarked row carries no claim of compliance. Approval and automated coverage are separate.
 
 | Area | Requirements | Finding |
 | --- | --- | --- |
 | [Calendar builds](calendar.md#cal-br-03--publication-continuity) | CAL-FR-07, 08, 11 | **Unmet** — Builds stop on feed failure without retrieving, validating or preserving a published snapshot. |
 | [Monitoring](calendar.md#cal-br-04--calendar-service-monitoring) | CAL-FR-09, 10 | **Unverified** — No independent checks or outage and recovery alerts appear in the repository. Confirm external monitoring with ICR. |
-| [Content](content.md) | CON-FR-06, 09 | **Unmet** — Rental confirmation instructions and individual resource descriptions and service areas are missing. |
+| [Rental spaces](content.md#con-br-04--rentals-and-events) | CON-CR-12 | **Unmet** — Rentals shows only the Serenity Room photo and lacks details for each space. |
+| [Rental procedures](content.md#con-br-04--rentals-and-events) | CON-CR-13 | **Unmet** — Rentals omits how ICR confirms a booking. |
+| [Resources](content.md) | CON-FR-09 | **Unmet** — Resource listings lack individual descriptions and service areas. |
 | [Privacy](privacy.md) | PRIV-FR-03, 04 | **Unmet** — This branch lacks a privacy notice covering service providers and shared devices, plus links from the footer and inquiry forms. |
 
 Remove a flag and update this list once the acceptance criteria are verified.

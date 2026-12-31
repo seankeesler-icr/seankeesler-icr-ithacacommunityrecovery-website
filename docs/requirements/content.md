@@ -36,14 +36,19 @@ Visitors need to plan their arrival and understand the rules that apply at 518.
 
 ## CON-BR-04 — Rentals and events
 
-Organizers and attendees need to know how to reserve space or take part in an event.
+Organizers need to compare rental spaces and know how to reserve one. Attendees need to know how to participate.
 
 **Status** — Proposed
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
-| CON-FR-06 **Unmet** | Make rental information searchable. Describe spaces, rules, availability checks and booking confirmation. | Search for “room reservation”. Find what to submit for a one-time gathering and how to confirm the booking. | **Partial** — [Search tests](../../scripts/test-search.cjs) check rental queries. Review space details and booking instructions. |
+| CON-FR-06 | Rank the Rentals page first for room rental searches. | Search for “rent”, “rental”, “rentals”, “renting”, “venue”, “room hire” and “room reservation”. Verify Rentals ranks first for each. | **Automated** — [Search tests](../../scripts/test-search.cjs). |
 | CON-FR-10 | Publish event dates, start times, end times when known, locations, costs and participation instructions in text. Explain required registration. | Hide images. Compare arrival time, location, cost and registration instructions with the organizer’s information. | **None** |
+
+| ID | Content requirement | Acceptance criteria | Automated coverage |
+| --- | --- | --- | --- |
+| CON-CR-12 **Unmet** | Provide a photo and description of each rental space. Include its location, capacity, accessibility and amenities. | Compare the Rentals page with ICR’s room inventory. Verify each photo shows the named room and confirm the details with the rental agent. | **None** |
+| CON-CR-13 **Unmet** | Explain rental policies, how to check availability and how ICR confirms a booking. | For a one-time gathering, identify the rules, what to submit, whom to ask and how to tell the room is reserved. | **None** |
 
 ## CON-BR-05 — Supporting ICR
 
