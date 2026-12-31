@@ -1,21 +1,10 @@
-# Set up a local development environment
+# Preview changes locally
 
-Run these commands from the project folder on macOS or Linux. If you’ve already set up this checkout, skip to [Preview changes](#preview-changes).
+If this is your first time working in this checkout, [set up your local environment](local-setup.md) first.
 
-## Before you start
+## Run the preview
 
-Install Git, Python 3 with virtual environment support and Make. The project tests use Python 3.12 and Node.js 22. Builds need internet access to retrieve the meeting schedule.
-
-## One-time setup
-
-Create the Python environment and install dependencies. Repeat the second command when `requirements.txt` changes.
-
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-```
-
-## Preview changes
+Open a terminal in the project folder. Each build needs internet access to refresh the meeting schedule.
 
 1. Run `make devserver`. Wait for the first successful build before opening [localhost:8000](http://localhost:8000/).
 2. Open the edited page by its [slug](README.md#slug). For example, `Slug: visit` becomes `http://localhost:8000/visit/`.
