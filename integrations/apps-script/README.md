@@ -1,6 +1,8 @@
 # Native inquiry submission setup
 
-Contact, Rentals and Volunteer submit to the Apps Script endpoint in `pelicanconf.py`. Newsletter signup goes to Zeffy.
+[pelicanconf.py](../../pelicanconf.py) defines the Contact, Rentals and Volunteer forms in `INQUIRY_FORMS`. They submit to `INQUIRY_ENDPOINT`. If the endpoint is unset, the forms disable submission and show a phone number.
+
+Newsletter signup uses `NEWSLETTER_URL` to open Zeffy with `utm_source=website` for referral tracking. It bypasses Apps Script.
 
 ## Verified source mapping
 

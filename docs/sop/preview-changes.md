@@ -13,6 +13,15 @@ Open a terminal in the project folder. Each build needs internet access to refre
 
 **Forms can send real inquiries.** Check labels and keyboard navigation without submitting. Use an isolated test endpoint for submission tests.
 
+## Build commands
+
+| Command | Result |
+| --- | --- |
+| `make html` | Build the local site in `output/` |
+| `make serve` | Build and serve once without watching for edits |
+| `make devserver` | Build, serve and rebuild with watchfiles when content, theme, plugins or settings change |
+| `make publish` | Create a clean production build locally without deploying |
+
 ## Verify and troubleshoot
 
 - Check the title, links, images, dates, menu and search results. Narrow the window and navigate by keyboard.

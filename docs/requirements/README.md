@@ -52,4 +52,4 @@ Update coverage when tests change. Deployment alone does not verify the publishe
 
 **Proposed** items await review. **Approved** items have ICR’s approval. **Retired** items no longer apply. Keep retired IDs and link to replacements. Passing tests do not imply approval.
 
-See the [project README](../../README.md) for implementation details.
+See the [technical guides](../../README.md#technical-guides) for implementation details.

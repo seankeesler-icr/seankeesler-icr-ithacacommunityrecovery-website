@@ -7,7 +7,7 @@ Cloudflare serves the Pelican site at [ithacacommunityrecovery.org](https://itha
 - The [Worker configuration](../wrangler.jsonc) sets `PRIMARY_SITE` to `pelican`. The [routing script](../worker/index.mjs) supports a seven-day WordPress preview in the visitor’s browser. Keep the WordPress origin available for preview, administration, missing uploads and rollback.
 - The [GitHub build](../.github/workflows/calendar-build.yml) tests pushes to `main` and manual runs. It saves an artifact. The [daily workflow](../.github/workflows/daily-build-deploy.yml) requests a Cloudflare build at 12:15 a.m. Ithaca time. Check Cloudflare’s deployment history and the public site to confirm publication.
 - If a scheduled post or calendar update is missing, follow [Publish website changes](sop/publish-changes.md). A failed calendar refresh stops the build. Check the last successful deployment before retrying.
-- After routing changes, check the public site in a private window, test the [WordPress preview](../README.md#public-and-legacy-websites) and exit it. See [routing checks and rollback](../README.md#verify-routing-and-roll-back) for recovery steps.
+- After routing changes, check the public site in a private window, test the [WordPress preview](CLOUDFLARE.md#public-and-legacy-websites) and exit it. See [routing checks and rollback](CLOUDFLARE.md#verify-routing-and-roll-back) for recovery steps.
 - Review the [URL inventory](URLS.md) for redirects and unresolved WordPress links.
 
 ## Meetings and signage
@@ -32,7 +32,7 @@ Newsletter signup opens Zeffy. Check the destination and consent wording with th
 
 - Confirm the board roster, planned giving copy, resource links, parking rules, entrances and room access with ICR. The original migration drew on the WordPress site. Verify current facts with the responsible team.
 - Check keyboard navigation, mobile layouts, meeting filters, form labels and the phone alternative. See [accessibility checks](requirements/accessibility.md).
-- The homepage uses `theme/static/images/518-HOPE-Sign-CROPPED.png`. Check text contrast when replacing it. Keep [previously shared image paths](../README.md#search-and-sharing-metadata) available.
+- The homepage uses `theme/static/images/518-HOPE-Sign-CROPPED.png`. Check text contrast when replacing it. Keep [previously shared image paths](METADATA.md) available.
 
 ## Search and social sharing checks
 
@@ -40,5 +40,5 @@ Run `make publish` with `SITE_BASE_URL` unset. Compare the generated pages with 
 
 - Check page titles, distinct descriptions and one canonical URL per page on `https://ithacacommunityrecovery.org`. Check the sitemap for preview hosts, obsolete `/icr/` paths and excluded pages such as `/calendar-api-demo/` and `/signage-weekly/`.
 - Validate the linked Organization, WebSite and WebPage data in [structured-data.html](../theme/templates/structured-data.html). Confirm the name, address, phone, nonprofit status, logo and social profiles with ICR.
-- Test homepage and rental link previews. Check Open Graph and Twitter card metadata, image dimensions and public image URLs against [the metadata settings](../README.md#search-and-sharing-metadata).
+- Test homepage and rental link previews. Check Open Graph and Twitter card metadata, image dimensions and public image URLs against [the metadata settings](METADATA.md).
 - After DNS or hosting changes, confirm ICR retains Google Search Console access. Preserve the Bing verification tag and confirm whether ICR still uses Yandex before changing verification values in [pelicanconf.py](../pelicanconf.py).

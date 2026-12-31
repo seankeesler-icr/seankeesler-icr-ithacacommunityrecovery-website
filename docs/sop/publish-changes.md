@@ -57,4 +57,4 @@ Open [the public site](https://ithacacommunityrecovery.org/) in a private window
 
 If a scheduled announcement has not changed, check its dates and both build histories. An authorized maintainer can use **Actions → Daily website deployment → Run workflow** on `main` to request another deployment. Running **Build website and calendar** only creates a test build and artifact.
 
-See [deployment and rollback](../../README.md#build-and-deploy) and [announcement requirements](../requirements/announcements.md).
+See [deployment and rollback](../CLOUDFLARE.md#manual-deployment) and [announcement requirements](../requirements/announcements.md).
