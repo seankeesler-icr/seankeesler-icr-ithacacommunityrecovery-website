@@ -1,5 +1,7 @@
 # Meeting calendar
 
+The website and the display at 518 get meeting listings from the [ICR calendar service](https://ithaca-recovery.vercel.app/). This service runs separately from the website. If its API stops responding, the website can still serve the schedule saved at the last successful build and deployment.
+
 ## CAL-BR-01 — Finding a meeting
 
 People need to find a meeting that fits their schedule and attendance needs without identifying themselves.

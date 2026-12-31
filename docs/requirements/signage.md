@@ -27,11 +27,13 @@ Meeting organizers need to keep online access details off public screens.
 
 Visitors need the correct schedule after an outage, even when staff are unavailable.
 
+The display gets live updates from the [ICR calendar service](https://ithaca-recovery.vercel.app/). If the service fails or the device loses internet access, an open display can use listings saved for the current seven-day window. If those are unavailable, it can use the schedule embedded in the page when it covers all seven days. Otherwise, it shows “Schedule unavailable.”
+
 **Status** — Proposed
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
-| SIGN-FR-05 | Recover from outages without staff intervention. Never show yesterday’s schedule as today’s. | Interrupt updates across local midnight. Restore service. Verify the date stays accurate and current listings return. | **Partial** — [Outage recovery and date changes](../../scripts/test-signage-live.cjs) are tested separately. Check an outage spanning midnight on an unattended screen. |
+| SIGN-FR-05 | Resume live updates without staff intervention after a calendar service or device connection outage. Never show yesterday’s schedule as today’s. | Block the calendar API across midnight in Ithaca. Verify the date range advances. Restore access and confirm new listings appear without reloading. Repeat with the device offline. | **Partial** — [Outage recovery and date changes](../../scripts/test-signage-live.cjs) are tested separately. Check both outages across midnight on an unattended screen. |
 
 ## Questions for ICR
 
