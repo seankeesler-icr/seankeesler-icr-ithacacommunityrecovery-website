@@ -14,7 +14,7 @@ People need to find a meeting that fits their schedule and attendance needs with
 | CAL-FR-02 | Filter by date, fellowship and format. List shared meetings once. | Find a joint AA and Al-Anon meeting under each fellowship and once in the combined list. Change dates and check that filters persist. | **Partial** — [Filters and deduplication](../../scripts/test-calendar.cjs). Check that filters persist across dates. |
 | CAL-FR-03 | Show Ithaca times and identify in-person, remote and hybrid meetings. | Set the device to Pacific time. Compare winter and summer listings with the organizer’s schedule. Check the hybrid room and any approved joining instructions. | **Partial** — [Local dates and formats](../../scripts/test-calendar.cjs) and [meeting details](../../scripts/test_calendar_plugin.py). Check room and instructions across time zones. |
 
-## CAL-BR-02 — Schedule outages
+## CAL-BR-02 — Calendar service availability
 
 Visitors need a usable schedule during outages and a way to judge how current it is.
 
