@@ -25,47 +25,44 @@ const fetcher = async () => {
   if (feed === null) throw Error('offline');
   return {ok:true, json:async () => feed};
 };
-const create = period => context.ICRSignageLive.create({
-  period, api, fetcher, now:()=>clock, update(day,rows,saved){ last={day,rows,saved}; }
+const create = () => context.ICRSignageLive.create({
+  api, fetcher, now:()=>clock, update(day,rows,saved){ last={day,rows,saved}; }
 });
 (async () => {
-  const daily = create('daily');
-  await Promise.all([daily(),daily()]);
+  const weekly = create();
+  await Promise.all([weekly(),weekly()]);
   assert.equal(calls,1);
   assert.equal(last.rows.length,2);
   assert.equal(last.rows[0].recurrence,'Weekdays');
   assert.doesNotMatch([...store.values()][0],/private|zoom|description|mid"/i);
-  await create('morning')();
-  assert.equal(last.rows.length,1);
+  await create()();
+  assert.equal(last.rows.length,2);
   assert.equal(last.rows[0].startMs,Date.parse(morning.startDateTime));
-  await create('evening')();
-  assert.equal(last.rows.length,1);
-  assert.equal(last.rows[0].recurrence,'One-time event');
+  assert.equal(last.rows[1].recurrence,'One-time event');
   assert.equal(calls,1);
   clock += 900000;
   feed = [{...morning,room:'Serenity Room'}];
-  await daily();
+  await weekly();
   assert.equal(last.rows[0].room,'Serenity Room');
   clock += 900000;
   feed = null;
-  await daily();
+  await weekly();
   assert.equal(last.saved,true);
   assert.equal(last.rows[0].room,'Serenity Room');
   clock += 60000;
   feed = [];
-  await daily();
+  await weekly();
   assert.equal(last.saved,false);
   assert.equal(last.rows.length,0);
   clock = Date.parse('2026-12-25T00:00:01-05:00');
   feed = [{title:'malformed'}];
-  await daily();
+  await weekly();
   assert.equal(last.day,'2026-12-25');
   assert.equal(last.saved,true);
   assert.equal(last.rows,undefined);
   clock = Date.parse('2026-12-27T12:00:00-05:00');
-  const weekly = create('weekly');
   feed = [
-    {...morning, title:"Sunday Women's Group", startDateTime:'2026-12-27T11:00:00-05:00', endDateTime:'2026-12-27T12:00:00-05:00'},
+    {...morning, modeType:'In Person', title:"Sunday Women's Group", startDateTime:'2026-12-27T11:00:00-05:00', endDateTime:'2026-12-27T12:00:00-05:00'},
     {...morning, title:'Progress Not Perfection', startDateTime:'2027-01-02T10:30:00-05:00', endDateTime:'2027-01-02T11:30:00-05:00'},
     {...afternoon, modeType:'Remote', startDateTime:'2026-12-28T14:00:00-05:00', endDateTime:'2026-12-28T15:00:00-05:00'},
     {...morning, title:'New Monday evening', startDateTime:'2027-01-04T19:00:00-05:00', endDateTime:'2027-01-04T20:00:00-05:00'},
@@ -83,7 +80,7 @@ const create = period => context.ICRSignageLive.create({
   assert.deepEqual(Array.from(last.rows, m=>m.title), ['Progress Not Perfection', 'New Monday evening']);
   context.localStorage = undefined;
   feed = [];
-  await create('daily')();
+  await create()();
   assert.equal(last.saved,false);
   console.log('Live signage tests passed');
 })().catch(error=>{console.error(error); process.exitCode=1;});

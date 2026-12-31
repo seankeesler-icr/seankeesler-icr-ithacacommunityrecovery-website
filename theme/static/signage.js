@@ -3,19 +3,15 @@
   const schedule = JSON.parse(document.querySelector('#schedule').textContent);
   const board = document.querySelector('main');
   const zone = 'America/New_York';
-  const weekly = board.dataset.period === 'weekly';
   const {localDate, addDays} = ICRCalendar;
   const weekLabel = new Intl.DateTimeFormat('en-US', {timeZone: zone, month:'short', day:'numeric'});
   const weekday = new Intl.DateTimeFormat('en-US', {timeZone: zone, weekday:'short'});
-  const dateLabel = new Intl.DateTimeFormat('en-US', {
-    timeZone: zone, weekday: 'long', month: 'long', day: 'numeric'
-  });
   const floors = new Map([
     ['Unity Room', 'Basement'], ['Serenity Room', 'First floor'],
     ['Seeds of Hope Room', 'Second floor'], ['Room for Improvement', 'Second floor']
   ]);
   const attendance = new Map([
-    ['Hybrid', 'Also online'], ['Remote', 'Online only'], ['In Person', 'In person only']
+    ['Hybrid', 'Also online'], ['In Person', 'In person only']
   ]);
   // The scheduler groups several fellowships under Other.
   const groups = new Map([
@@ -99,7 +95,6 @@
   let liveDay, liveRows, failedDay;
   const check = globalThis.ICRSignageLive?.create({
     api: board.dataset.api,
-    period: board.dataset.period,
     update(day, rows, saved) {
       liveDay = day;
       liveRows = rows;
@@ -110,61 +105,55 @@
 
   function render(now) {
     const day = localDate(now);
-    const end = weekly ? addDays(day, 6) : day;
-    document.querySelector('time').textContent = weekly
-      ? weekLabel.format(new Date(day + 'T12:00Z')) + ' – ' + weekLabel.format(new Date(end + 'T12:00Z'))
-      : dateLabel.format(now);
+    const end = addDays(day, 6);
+    document.querySelector('time').textContent =
+      weekLabel.format(new Date(day + 'T12:00Z')) + ' – ' + weekLabel.format(new Date(end + 'T12:00Z'));
     const live = day === liveDay && liveRows !== undefined;
     const covered = live || (day >= board.dataset.start && end <= board.dataset.end);
     document.querySelector('#saved').hidden = !covered || failedDay !== day;
-    let meetings = live ? liveRows : schedule[day] || [];
-    if (weekly && covered) {
-      if (!live) meetings = Array.from({length: 7}, (_, i) => schedule[addDays(day, i)] || []).flat();
-      meetings = weeklyRows(meetings, now);
-    } else if (!covered) meetings = [];
-    if (progress) {
-      const pages = paginate(meetings);
-      if (day !== currentDay || page >= pages.length || progress.hidden !== (pages.length === 1)) {
-        clearTimeout(timer);
-        timer = null;
-        progress.firstElementChild.getAnimations?.().forEach(animation => animation.cancel());
-        page = 0;
-        if (weekly && currentDay !== day) {
-          try {
-            const saved = JSON.parse(localStorage.getItem('icr:weekly:next'));
-            if (saved?.day === day && Number.isInteger(saved.page) && saved.page >= 0)
-              page = saved.page % pages.length;
-          } catch { /* Storage may be disabled on the player. */ }
-        }
-        currentDay = day;
-      }
-      meetings = pages[page];
-      counter.hidden = countdown.hidden = progress.hidden = pages.length === 1;
-      counter.textContent = (page + 1) + ' of ' + pages.length;
-      pageCount = pages.length;
-      if (weekly && meetings.length) {
-        // A short playlist slot may reload the URL before a rotation finishes.
+    const rows = live ? liveRows : Array.from({length: 7}, (_, i) => schedule[addDays(day, i)] || []).flat();
+    let meetings = covered ? weeklyRows(rows, now) : [];
+    const pages = paginate(meetings);
+    if (day !== currentDay || page >= pages.length || progress.hidden !== (pages.length === 1)) {
+      clearTimeout(timer);
+      timer = null;
+      progress.firstElementChild.getAnimations?.().forEach(animation => animation.cancel());
+      page = 0;
+      if (currentDay !== day) {
         try {
-          localStorage.setItem('icr:weekly:next', JSON.stringify({day, page: (page + 1) % pageCount}));
-        } catch { /* Continuous rotation still works without storage. */ }
+          const saved = JSON.parse(localStorage.getItem('icr:weekly:next'));
+          if (saved?.day === day && Number.isInteger(saved.page) && saved.page >= 0)
+            page = saved.page % pages.length;
+        } catch { /* Storage may be disabled on the player. */ }
       }
-      if (!timer) {
-        if (!progress.hidden) {
-          deadline = performance.now() + duration;
-          updateCountdown();
-          progress.firstElementChild.animate?.([{transform: 'scaleX(0)'}, {transform: 'scaleX(1)'}], duration);
-        }
-        timer = setTimeout(() => {
-          timer = null;
-          page = (page + 1) % pageCount;
-          refresh();
-        }, duration);
+      currentDay = day;
+    }
+    meetings = pages[page];
+    counter.hidden = countdown.hidden = progress.hidden = pages.length === 1;
+    counter.textContent = (page + 1) + ' of ' + pages.length;
+    pageCount = pages.length;
+    if (meetings.length) {
+      // A short playlist slot may reload the URL before a rotation finishes.
+      try {
+        localStorage.setItem('icr:weekly:next', JSON.stringify({day, page: (page + 1) % pageCount}));
+      } catch { /* Continuous rotation still works without storage. */ }
+    }
+    if (!timer) {
+      if (!progress.hidden) {
+        deadline = performance.now() + duration;
+        updateCountdown();
+        progress.firstElementChild.animate?.([{transform: 'scaleX(0)'}, {transform: 'scaleX(1)'}], duration);
       }
+      timer = setTimeout(() => {
+        timer = null;
+        page = (page + 1) % pageCount;
+        refresh();
+      }, duration);
     }
     board.replaceChildren();
     if (!meetings.length) {
       board.style.removeProperty('--rows');
-      board.append(element('p', covered ? (weekly ? 'No meetings at 518 in the next seven days.' : progress ? 'No meetings scheduled today.' : 'No meetings scheduled for this part of the day.')
+      board.append(element('p', covered ? 'No meetings at 518 in the next seven days.'
         : 'Schedule unavailable. Please check the website.'));
       return;
     }
@@ -173,27 +162,19 @@
     for (const m of meetings) {
       const row = document.createElement('section');
       row.className = 'columns meeting';
-      const active = weekly ? m.active : now >= m.startMs && now < m.endMs;
-      const remote = m.modeType === 'Remote';
       const type = m.calType.map(t => t === 'Other' ? groups.get(m.title) || t : t);
       const mode = element('b', attendance.get(m.modeType) || 'Check website');
-      mode.className = remote ? 'online' : m.modeType === 'Hybrid' ? 'hybrid' : 'local';
-      const location = remote ? mode : cell(m.room || 'Room not listed', floors.get(m.room));
-      if (!remote) {
-        const details = location.querySelector('span') || location.appendChild(element('span', ''));
-        if (details.textContent) details.append(' · ');
-        details.append(mode);
-      }
+      mode.className = m.modeType === 'Hybrid' ? 'hybrid' : 'local';
+      const location = cell(m.room || 'Room not listed', floors.get(m.room));
+      const details = location.querySelector('span') || location.appendChild(element('span', ''));
+      if (details.textContent) details.append(' · ');
+      details.append(mode);
       const meeting = cell(m.title, type.join(' / ') || 'Other');
       const group = meeting.lastElementChild;
-      if (m.recurrence === 'One-time event') {
-        group.append(element('b', m.recurrence));
-      } else if (m.recurrence) {
-        group.append(element('small', ' · ' + m.recurrence));
-      }
+      group.append(element('small', ' · ' + m.recurrence));
       if (m.oneTime) group.append(element('b', 'One-time event'));
       row.append(cell(m.start, 'to ' + m.end), meeting, location);
-      if (active) {
+      if (m.active) {
         row.classList.add('active');
         group.append(element('em', 'In progress'));
       }
@@ -216,6 +197,5 @@
   refresh();
   window.addEventListener('resize', refresh);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-  if (progress) setInterval(() => { if (!countdown.hidden) updateCountdown(); }, 250);
-  else setInterval(refresh, 30000);
+  setInterval(() => { if (!countdown.hidden) updateCountdown(); }, 250);
 })();

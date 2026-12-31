@@ -181,15 +181,13 @@ def signage_recurrence(label):
     return ', '.join(order[i][:3] for i in indices)
 
 
-def signage_days(snapshot, period):
+def signage_days(snapshot):
     """Only put public display fields on the TV. Each start belongs to one slide."""
     days = {}
     for meeting in snapshot['meetings']:
         start, end = [instant(meeting[key + 'DateTime']).astimezone(ZONE)
                       for key in ('start', 'end')]
-        if period == 'weekly' and meeting['modeType'] == 'Remote':
-            continue
-        if period in ('morning', 'evening') and (start.hour < 13) != (period == 'morning'):
+        if meeting['modeType'] == 'Remote':
             continue
         row = {key: meeting[key] for key in ('title', 'calType', 'room', 'modeType')}
         row['recurrence'] = signage_recurrence(meeting.get('recurrenceLabel', ''))

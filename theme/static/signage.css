@@ -17,7 +17,7 @@ h1, h2 { font-family: Georgia, serif; }
 h1 { font-size: min(5.4vh, 3.25vw); }
 .brand, .labels { font-weight: bold; letter-spacing: .09em; text-transform: uppercase; }
 .brand { color: var(--gold); font-size: 2.45vh; margin-bottom: .7vh; }
-.date { font-size: min(3.2vh, 1.95vw); gap: 2vw; font-weight: bold; }
+.date { flex-direction: column; align-items: flex-end; font-size: min(3.2vh, 1.95vw); gap: 0; font-weight: bold; }
 .date strong { background: var(--gold); color: var(--green); padding: 1vh 1vw; border-radius: 1vh; font-size: 2.6vh; }
 .columns {
   display: grid;
@@ -40,7 +40,6 @@ main p { margin: auto; font-size: 4vh; }
 .meeting b { display: inline-block; white-space: nowrap; line-height: 1.1; justify-self: start; padding: .12em .45em; border-radius: .36em; font-size: .75em; }
 .meeting span b { font-size: .96em; }
 .hybrid { background: #d2ebdf; color: #104d3d; }
-.online { background: #e6e4fc; color: #403378; }
 .local { background: #fce5ce; color: #77380c; }
 main .active { background: #fff1c6; box-shadow: inset .65vw 0 #df9222; }
 em { font-style: normal; margin-left: 1em; color: #804007; }
@@ -63,7 +62,6 @@ header { position: relative; }
   transform-origin: left;
   box-shadow: inset -0.4vw 0 #fff;
 }
-.daily-status { flex-direction: column; align-items: flex-end; gap: 0; }
 #countdown {
   color: var(--gold);
   font-size: 2.55vh;

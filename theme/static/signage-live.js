@@ -1,11 +1,10 @@
-/* Cache only display fields, separately for daily and weekly schedules. */
+/* Cache display fields for the rolling week. */
 (() => {
   'use strict';
   const {localDate, addDays, createScheduleLoader} = ICRCalendar;
   const ttl = 15 * 60 * 1000;
   const zone = 'America/New_York';
   const time = new Intl.DateTimeFormat('en-US', {timeZone: zone, hour: 'numeric', minute: '2-digit'});
-  const hour = new Intl.DateTimeFormat('en-US', {timeZone: zone, hour: '2-digit', hourCycle: 'h23'});
   const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
   function recurrence(m) {
@@ -42,21 +41,18 @@
     };
   }
 
-  function create({api, period, update, now = Date.now, fetcher = fetch}) {
+  function create({api, update, now = Date.now, fetcher = fetch}) {
     const load = createScheduleLoader({api, fetcher, now, allowFallback: false, prepareRecord});
-    const weekly = period === 'weekly';
-    const key = (weekly ? 'icr:signage:rolling:v1:' : 'icr:signage:v1:') + api;
+    const key = 'icr:signage:rolling:v1:' + api;
     let day, pending, nextCheck = 0, latest;
     function show(rows, saved) {
-      if (weekly) return update(day, rows?.filter(row => row.modeType !== 'Remote'), saved);
-      update(day, rows?.filter(row => period === 'daily' ||
-        (Number(hour.format(row.startMs)) < 13) === (period === 'morning')), saved);
+      update(day, rows?.filter(row => row.modeType !== 'Remote'), saved);
     }
 
     async function check() {
       const stamp = now();
       const today = localDate(stamp);
-      const end = weekly ? addDays(today, 6) : today;
+      const end = addDays(today, 6);
       function inRange(value) {
         const date = localDate(value);
         return date >= today && date <= end;
