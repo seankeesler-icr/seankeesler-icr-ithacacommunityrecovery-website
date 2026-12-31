@@ -1,6 +1,6 @@
 # ICR website business requirements
 
-**All requirements are proposed.** They describe visitor needs and ways to verify them. They do not establish policy or confirm compliance.
+**All active requirements are proposed.** They describe visitor needs and ways to verify them. They do not establish policy or confirm compliance.
 
 | Area | What reviewers should consider |
 | --- | --- |
