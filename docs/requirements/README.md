@@ -1,6 +1,6 @@
 # ICR website business requirements
 
-These drafts describe what people should be able to do on the Ithaca Community Recovery website and how ICR can check the results. They draw on existing site behavior and proposed changes. **All requirements are proposed.** The drafts do not establish policy or certify that the site meets every requirement.
+**All requirements are proposed.** They describe visitor needs and ways to verify them. They do not establish policy or confirm compliance.
 
 | Area | What reviewers should consider |
 | --- | --- |
@@ -15,20 +15,20 @@ These drafts describe what people should be able to do on the Ithaca Community R
 
 ## Automated coverage
 
-The [CI workflow](../../.github/workflows/calendar-build.yml) runs the linked tests on pushes to `main` and on manual runs. Coverage describes what the tests check, independently of approval status.
+The [CI workflow](../../.github/workflows/calendar-build.yml) runs on pushes to `main` and by request.
 
-- **Automated** means tests cover the entire acceptance check.
-- **Partial** links to tests for part of the check and identifies what remains to verify.
-- **None** means no automated test was found for this check. Use the acceptance check for manual review.
+- **Automated** tests cover the full acceptance check.
+- **Partial** rows link to tests and identify what remains to check.
+- **None** means no matching test was found. Review the row manually.
 
-When a test changes, update the corresponding rows. A scheduled deployment alone does not verify the published result.
+Update coverage when tests change. Deployment alone does not verify the published site.
 
-## How to review a requirement
+## Review process
 
-1. Read the outcome and try the acceptance check in the same row. Use fictional records and isolated test systems for inquiries and private data.
-2. Reference the requirement ID in feedback, issues and tests. Record unresolved decisions in the relevant document.
-3. When ICR makes a decision, update the row's status and link to a shareable decision record with the date and approving role. Keep private correspondence and personal details out of Git.
+1. Run the acceptance check. Use fictional records and isolated test systems for inquiries and private data.
+2. Cite the ID in feedback, issues and tests. Record open questions in the relevant document.
+3. After ICR decides, update the status and link to a shareable decision record with the date and approving role. Keep personal details and private correspondence out of Git.
 
-**Proposed** means awaiting a decision. **Approved** means ICR has accepted the requirement. **Retired** means it no longer applies. Preserve retired IDs and link to replacements. A code change or a passing test alone does not establish approval.
+**Proposed** items await review. **Approved** items have ICR’s approval. **Retired** items no longer apply. Keep retired IDs and link to replacements. Passing tests do not imply approval.
 
-Implementation instructions belong in the [project README](../../README.md) and the linked technical guides. Keep these requirements focused on outcomes that should survive a change of hosting provider or software.
+See the [project README](../../README.md) for implementation details.
