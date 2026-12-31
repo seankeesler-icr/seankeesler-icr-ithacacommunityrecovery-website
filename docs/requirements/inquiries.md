@@ -1,14 +1,27 @@
 # Contact, rental and volunteer inquiries
 
-Visitors need to reach ICR without sharing unnecessary details. Staff need to retrieve requests even if notifications fail.
+## INQ-BR-01 — Reaching ICR
 
-| ID | Status | Requirement | Acceptance check | Automated coverage |
-| --- | --- | --- | --- | --- |
-| INQ-01 | Proposed | Route general, rental and volunteer inquiries to the teams responsible. | Submit one test request per form. Verify one record in each correct queue and notification to the intended team. | **Partial** — [Mock rental submission](../../scripts/test-inquiries.cjs) checks a saved row and notification count. Check all three destinations and recipients. |
-| INQ-02 | Proposed | Mark required fields. Phone is optional. Require messages for general and volunteer inquiries only. Discourage sensitive details. | Enter a name and valid email. Leave phone and message blank. Only Rentals should proceed. Other forms should flag the missing message. | **Partial** — [Blank field tests](../../scripts/test-inquiries.cjs) cover rental acceptance and contact rejection. Check volunteer rules, labels and privacy guidance. |
-| INQ-03 | Proposed | Confirm receipt only after saving. Never imply email delivery, a promised reply or a reservation. | Simulate a notification failure after saving a rental inquiry. Check the receipt and confirm staff can find the failure and follow up. | **Partial** — [Simulated mail failure](../../scripts/test-inquiries.cjs) checks the saved record and failure status. Check visitor-facing receipt wording. |
-| INQ-04 | Proposed | Preserve entries after errors. Prevent duplicates on unchanged retries. | Drop the response after saving. Retry without edits. Verify one record and a receipt. | **Partial** — [Duplicate submission](../../scripts/test-inquiries.cjs) checks one record and one notification. Check retries and retained input. |
-| INQ-05 | Proposed | Offer a phone alternative when online submission fails. | Disable scripts or disconnect the service. Find ICR’s number without submitting. | **None** |
+Visitors need to reach the responsible team without disclosing unnecessary personal information.
+
+**Status** — Proposed
+
+| ID | Functional requirement | Acceptance criteria | Automated coverage |
+| --- | --- | --- | --- |
+| INQ-FR-01 | Route general, rental and volunteer inquiries to the teams responsible. | Submit one test request per form. Verify one record in each correct queue and notification to the intended team. | **Partial** — [Mock rental submission](../../scripts/test-inquiries.cjs) checks a saved row and notification count. Check all three destinations and recipients. |
+| INQ-FR-02 | Mark required fields. Phone is optional. Require messages for general and volunteer inquiries only. Discourage sensitive details. | Enter a name and valid email. Leave phone and message blank. Only Rentals should proceed. Other forms should flag the missing message. | **Partial** — [Blank field tests](../../scripts/test-inquiries.cjs) cover rental acceptance and contact rejection. Check volunteer rules, labels and privacy guidance. |
+| INQ-FR-05 | Offer a phone alternative when online submission fails. | Disable scripts or disconnect the service. Find ICR’s number without submitting. | **None** |
+
+## INQ-BR-02 — Reliable submissions
+
+Visitors need to know whether ICR received an inquiry and be able to retry without creating duplicates.
+
+**Status** — Proposed
+
+| ID | Functional requirement | Acceptance criteria | Automated coverage |
+| --- | --- | --- | --- |
+| INQ-FR-03 | Confirm receipt only after saving. Never imply email delivery, a promised reply or a reservation. | Simulate a notification failure after saving a rental inquiry. Check the receipt and confirm staff can find the failure and follow up. | **Partial** — [Simulated mail failure](../../scripts/test-inquiries.cjs) checks the saved record and failure status. Check visitor-facing receipt wording. |
+| INQ-FR-04 | Preserve entries after errors. Prevent duplicates on unchanged retries. | Drop the response after saving. Retry without edits. Verify one record and a receipt. | **Partial** — [Duplicate submission](../../scripts/test-inquiries.cjs) checks one record and one notification. Check retries and retained input. |
 
 ## Questions for ICR
 

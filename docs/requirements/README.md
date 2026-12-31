@@ -13,11 +13,17 @@
 | [Signage](signage.md) | Can people at 518 find their room without exposing online meeting details? |
 | [Accessibility](accessibility.md) | Can visitors complete essential tasks across devices and with assistive technology? |
 
+## Reading the requirements
+
+Each business requirement (BR) states a need. The functional requirements (FRs) beneath it describe what the site or its contributors must do. Each row has acceptance criteria and test coverage. The section status applies to its rows unless a row states otherwise.
+
+Existing requirements keep their area and number. For example, `SIGN-06` is now `SIGN-FR-06`. The heading determines the parent BR. Retired IDs such as `SIGN-02` stay retired.
+
 ## Automated coverage
 
 The [CI workflow](../../.github/workflows/calendar-build.yml) runs on pushes to `main` and by request.
 
-- **Automated** tests cover the full acceptance check.
+- **Automated** tests cover the full set of acceptance criteria.
 - **Partial** rows link to tests and identify what remains to check.
 - **None** means no matching test was found. Review the row manually.
 
@@ -25,7 +31,7 @@ Update coverage when tests change. Deployment alone does not verify the publishe
 
 ## Review process
 
-1. Run the acceptance check. Use fictional records and isolated test systems for inquiries and private data.
+1. Check each row against its acceptance criteria. Use fictional records and isolated test systems for inquiries and private data.
 2. Cite the ID in feedback, issues and tests. Record open questions in the relevant document.
 3. After ICR decides, update the status and link to a shareable decision record with the date and approving role. Keep personal details and private correspondence out of Git.
 
