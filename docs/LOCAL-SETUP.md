@@ -17,6 +17,6 @@ python3 -m venv .venv
 
 ## Verify setup
 
-Run `.venv/bin/python -m pelican --version`. If the command prints a version number, continue to [Preview changes locally](preview-changes.md).
+Run `.venv/bin/python -m pelican --version`. If the command prints a version number, continue to [Preview changes locally](sop/preview-changes.md).
 
 If the command fails, check that you’re in the project folder and that both setup commands completed without errors.

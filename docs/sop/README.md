@@ -1,6 +1,12 @@
 # Website maintenance procedures
 
-Drafts for ICR editors and volunteers. Choose the task by what visitors should see. See the [glossary](#glossary) for unfamiliar terms.
+## Getting started
+
+If this is your first time editing the website, [set up your local development environment](../LOCAL-SETUP.md) first. To [add a meeting](add-meeting.md), use the calendar application. No local setup is needed for calendar edits.
+
+## Procedures
+
+Drafts for ICR editors and volunteers. See the [glossary](#glossary) for unfamiliar terms.
 
 | Task | Where to start |
 | --- | --- |
@@ -9,7 +15,6 @@ Drafts for ICR editors and volunteers. Choose the task by what visitors should s
 | [Add a page and optional menu link](add-page.md) | Information that should stay available year-round |
 | [Link pages in Markdown](link-pages.md) | A link within a page or post |
 | [Add images](add-images.md) | A photograph, illustration or flyer |
-| [Set up a local development environment](local-setup.md) | Install and verify project dependencies |
 | [Preview changes locally](preview-changes.md) | Check edits in a browser before publishing |
 | [Publish changes](publish-changes.md) | Review, deployment and corrections |
 

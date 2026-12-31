@@ -1,6 +1,6 @@
 # Preview changes locally
 
-If this is your first time working in this checkout, [set up your local environment](local-setup.md) first.
+If this is your first time working in this checkout, [set up your local environment](../LOCAL-SETUP.md) first.
 
 ## Run the preview
 
