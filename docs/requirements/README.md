@@ -4,6 +4,8 @@ These drafts describe what people should be able to do on the Ithaca Community R
 
 | Area | What reviewers should consider |
 | --- | --- |
+| [Website content](content.md) | Can visitors find the information they need to visit, participate or support ICR? |
+| [Editorial standards](editorial-standards.md) | How should contributors verify, approve and maintain public information? |
 | [Meeting calendar](calendar.md) | Can someone find a meeting and tell whether the schedule is current? |
 | [Privacy](privacy.md) | What information should ICR collect, share and retain? |
 | [Inquiries](inquiries.md) | Can visitors reach the right team and tell whether ICR received their request? |
