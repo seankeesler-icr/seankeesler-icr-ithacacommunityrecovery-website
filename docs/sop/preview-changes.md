@@ -1,24 +1,26 @@
-# Preview changes locally
+# Set up a local development environment
 
-Use a local preview to check edits before publishing. These commands run from the project folder on macOS or Linux.
+Run these commands from the project folder on macOS or Linux. If you’ve already set up this checkout, skip to [Preview changes](#preview-changes).
 
 ## Before you start
 
 Install Git, Python 3 with virtual environment support and Make. The project tests use Python 3.12 and Node.js 22. Builds need internet access to retrieve the meeting schedule.
 
-## Procedure
+## One-time setup
 
-1. For a new checkout, create the Python environment and install dependencies. Repeat the second command when `requirements.txt` changes.
+Create the Python environment and install dependencies. Repeat the second command when `requirements.txt` changes.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-2. Run `make devserver`. Wait for the first successful build before opening [localhost:8000](http://localhost:8000/).
-3. Open the edited page by its [slug](README.md#slug). For example, `Slug: visit` becomes `http://localhost:8000/visit/`.
-4. Save each edit, wait for the rebuild and refresh the browser. The page does not reload itself.
-5. Stop the server with Ctrl+C before running another build in this checkout.
+## Preview changes
+
+1. Run `make devserver`. Wait for the first successful build before opening [localhost:8000](http://localhost:8000/).
+2. Open the edited page by its [slug](README.md#slug). For example, `Slug: visit` becomes `http://localhost:8000/visit/`.
+3. Save each edit, wait for the rebuild and refresh the browser. The page does not reload itself.
+4. Stop the server with Ctrl+C before running another build in this checkout.
 
 **Forms can send real inquiries.** Check labels and keyboard navigation without submitting. Use an isolated test endpoint for submission tests.
 

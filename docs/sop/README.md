@@ -9,7 +9,7 @@ Drafts for ICR editors and volunteers. Choose the task by what visitors should s
 | [Add a page and optional menu link](add-page.md) | Information that should stay available year-round |
 | [Link pages in Markdown](link-pages.md) | A link within a page or post |
 | [Add images](add-images.md) | A photograph, illustration or flyer |
-| [Preview changes](preview-changes.md) | Local setup and checks before review |
+| [Set up a local development environment](preview-changes.md) | Install dependencies and preview changes |
 | [Publish changes](publish-changes.md) | Review, deployment and corrections |
 
 ## Before you edit
