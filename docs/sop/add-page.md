@@ -22,14 +22,19 @@ Keywords: arrival, parking, directions
 ```
 
 2. Start section headings with `##`. The page template displays the title as the main heading.
-3. [Link to the page](link-pages.md) from a related page so visitors can find it. A menu entry is optional.
-4. For a menu entry, open [pelicanconf.py](../../pelicanconf.py). Add a pair with your menu label and slug, as shown below. Put it inside the existing `NAV` list for the header or `FOOTER_NAV` for the footer. Separate entries with commas and keep the other entries.
+3. [Link to the page](link-pages.md) from a related page and save your changes.
+
+## Optional menu link
+
+1. Choose the header or footer menu.
+2. Open [pelicanconf.py](../../pelicanconf.py). Find `NAV` for the header or `FOOTER_NAV` for the footer.
+3. Insert your menu label and page slug as a pair where you want the link to appear in the list. Separate entries with commas. Use a trailing slash and no leading slash, as in this example.
 
 ```python
 ('Visitor guide', 'visitor-guide/'),
 ```
 
-5. Save the files. Keep the trailing slash and omit the leading slash in the menu path.
+4. Save `pelicanconf.py`.
 
 ## Verify and troubleshoot
 
