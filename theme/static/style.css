@@ -834,11 +834,6 @@ label {
     }
 }
 
-.meeting-tabs a[aria-current="page"] {
-    background: var(--green);
-    color: var(--cream)
-}
-
 /* Live native meeting schedule */
 [hidden] {
     display: none !important
@@ -876,7 +871,7 @@ label {
     cursor: pointer
 }
 
-.calendar-toolbar button:hover,
+.calendar-dates button:hover,
 .calendar-retry:hover {
     background: var(--sage)
 }
@@ -894,9 +889,39 @@ label {
     background: transparent
 }
 
-.calendar-view [aria-pressed="true"] {
+.meeting-tabs a:hover,
+.calendar-view button:hover {
+    background: var(--cream);
+    color: var(--green);
+    box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.meeting-tabs a[aria-current="page"],
+.calendar-view button[aria-pressed="true"] {
     background: var(--green);
-    color: white
+    color: var(--cream);
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+}
+
+.meeting-tabs a:focus-visible,
+.calendar-view button:focus-visible {
+    outline: 3px solid var(--rust);
+    outline-offset: 1px;
+}
+
+@media (forced-colors: active) {
+    .meeting-tabs a:hover,
+    .calendar-view button:hover {
+        outline: 1px dashed Highlight;
+        outline-offset: -3px;
+    }
+
+    .meeting-tabs a:focus-visible,
+    .calendar-view button:focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 1px;
+    }
 }
 
 .calendar-dates {

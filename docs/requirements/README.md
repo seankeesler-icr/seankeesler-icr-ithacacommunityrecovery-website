@@ -34,7 +34,7 @@ The project requester approved requirements implemented in the website repositor
 
 Manual checks listed in the coverage column still apply. In addition to the implementation gaps below, these items remain proposed.
 
-- ACC-FR-04 needs a non-color cue for the selected calendar view.
+- ACC-FR-04 — Calendar category and view controls passed manual checks for selection, hover and keyboard focus in Chromium, including grayscale and forced colors. Event details and form feedback still need review with images and motion disabled.
 - ACC-FR-06 and CON-FR-03 need confirmed accessible entrance and route details.
 - CON-FR-02 needs first-meeting attendance guidance. CON-FR-10 needs consistent event cost and registration details.
 - [Editorial standards](editorial-standards.md) require confirmation of group names, content reviews, permissions and responsibilities.

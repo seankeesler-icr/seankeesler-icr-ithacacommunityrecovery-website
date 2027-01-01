@@ -197,7 +197,18 @@
   const listContainer=$('[data-meetings]');
   const builtDay=root.dataset.builtDay;
   const builtList=listContainer.firstElementChild;
-  const builtNotice=$('[data-updated]').textContent;
+  const status=$('[data-status]');
+  function showCount(total, partial=false) {
+    const text=`${total} meeting${total===1?'':'s'}${categoryTypes[category]?' · '+categoryTypes[category]:''} · All times Eastern.` +
+      (partial?' Some days are outside the saved schedule and are marked unavailable.':'');
+    if(status.textContent!==text)status.textContent=text;
+  }
+  let displayedRange;
+  let displayedKey;
+  // Match timestamps even when the API returns UTC instead of an offset.
+  for (const clock of root.querySelectorAll('[data-meetings] time[datetime]')) {
+    clock.dateTime = new Date(clock.dateTime).toISOString();
+  }
   const formatUpdated = new Intl.DateTimeFormat('en-US',{timeZone:zone,dateStyle:'medium',timeStyle:'short'});
   $('[data-date]').value = selected;
   $('.calendar-toolbar').hidden = false;
@@ -231,9 +242,9 @@
     const item = element('li', undefined, 'meeting-card');
     const clock = element('div', undefined, 'meeting-time');
     const start = element('time', timeFormat.format(new Date(m.startDateTime)));
-    start.dateTime = m.startDateTime;
+    start.dateTime = new Date(m.startDateTime).toISOString();
     const end = element('time', timeFormat.format(new Date(m.endDateTime)));
-    end.dateTime = m.endDateTime;
+    end.dateTime = new Date(m.endDateTime).toISOString();
     clock.append(start, ' ', element('span','–'), ' ', end);
     if (localDate(m.startDateTime) < date) clock.append(element('small','Continues from previous day'));
     if (localDate(m.endDateTime) > date) clock.append(element('small','Ends ' + label(localDate(m.endDateTime), true)));
@@ -377,18 +388,27 @@
     const start = dates[0];
     const end = dates.at(-1);
     const embedded = !apiOnly && view==='day' && builtDay===start && !!builtList;
-    // Reset the list and freshness notice before changing the heading.
-    if(embedded)listContainer.replaceChildren(builtList);
-    else listContainer.replaceChildren();
+    // Keep the current DOM during refreshes, but never show a different date's list.
+    const range = view + '|' + start + '|' + end;
+    const sameRange = range === displayedRange;
+    if (!sameRange) {
+      displayedRange = range;
+      displayedKey = undefined;
+      if (embedded) {
+        if (listContainer.firstElementChild !== builtList) listContainer.replaceChildren(builtList);
+      } else listContainer.replaceChildren();
+    }
     delete root.dataset.builtDay;
     const notice=$('[data-updated]');
-    notice.hidden=!embedded;
-    notice.textContent=embedded ? builtNotice : '';
+    // Keep background checks silent while a schedule is already visible.
+    notice.hidden=!apiOnly;
+    notice.textContent='';
     $('[data-heading]').textContent = view==='month' ? new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'long',year:'numeric'}).format(new Date(start+'T12:00:00Z')) : view==='week' ? `${label(start,true)} – ${label(dates[6],true)}` : (selected===localDate()?'Today · ':'')+label(selected);
     for (const b of root.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed',String(b.dataset.view===view));
     $('[data-previous]').setAttribute('aria-label',`Previous ${view}`);
     $('[data-next]').setAttribute('aria-label',`Next ${view}`);
-    $('[data-status]').textContent=embedded?'Checking current meetings…':'Loading meetings…';
+    if(embedded && !sameRange)showCount(root.querySelectorAll('[data-meetings] .meeting-card').length);
+    else if(!listContainer.firstElementChild)status.textContent='Loading meetings…';
     $('[data-retry]').hidden=true;
     root.setAttribute('aria-busy','true');
     function render(snapshot,checking=false) {
@@ -407,9 +427,8 @@
       $('[data-date]').removeAttribute('min');$('[data-date]').removeAttribute('max');
       $('[data-previous]').disabled=false;$('[data-next]').disabled=false;
       const updated = formatUpdated.format(new Date(snapshot.updatedAt));
-      notice.hidden=!checking && snapshot.source==='live' && !apiOnly;
-      notice.textContent=checking ? 'Showing the schedule from '+updated+' (Ithaca time) while checking for updates.'
-        : snapshot.source==='live' ? '' : 'Live calendar unavailable. The saved schedule from '+updated+' (Ithaca time) may be outdated.';
+      notice.hidden=!apiOnly && (checking || snapshot.source==='live');
+      notice.textContent=notice.hidden ? '' : 'Live calendar unavailable. The saved schedule from '+updated+' (Ithaca time) may be outdated.';
       $('[data-retry]').hidden=checking || snapshot.source==='live';
       if(apiOnly){
         $('[data-updated]').textContent='API-only: '+data.length+' occurrences received directly from the Calendar API. Checked '+updated+' (Ithaca time). No saved data used.';
@@ -421,7 +440,16 @@
           }
         }
       }
-      let total=0;
+      const days=dates.map(date=>forDay(data,date,category).filter(m=>view==='day' || matchesFilters(m,$('[data-mode]').value,$('[data-search]').value,$('[data-name]').value)));
+      const total=days.reduce((count, meetings)=>count+meetings.length, 0);
+      const unavailable=dates.map(date=>date<snapshot.startDate || date>snapshot.endDate);
+      showCount(total, unavailable.includes(true));
+      // Preserve keyboard focus and horizontal scroll across equivalent responses.
+      const key=JSON.stringify([localDate(), unavailable, days.map(day=>day.map(m=>[
+        m.title, Date.parse(m.startDateTime), Date.parse(m.endDateTime), m.calType,
+        m.modeType, m.room, m.description, safeLink(m.zoomLink)
+      ]))]);
+      if(key===displayedKey)return;
       const fragment=document.createDocumentFragment();
       let monthGrid;
       if(view==='month'){
@@ -442,10 +470,9 @@
         scroll.append(monthGrid);
         fragment.append(scroll);
       }
-      const days=dates.map(date=>forDay(data,date,category).filter(m=>view==='day' || matchesFilters(m,$('[data-mode]').value,$('[data-search]').value,$('[data-name]').value)));
       if(view==='week')fragment.append(weekCalendar(dates,days,snapshot));
       for(let dayIndex=0;dayIndex<dates.length;dayIndex++){
-        const date=dates[dayIndex],meetings=days[dayIndex];total+=meetings.length;
+        const date=dates[dayIndex],meetings=days[dayIndex];
         if(view==='week')continue;
         const available=date>=snapshot.startDate && date<=snapshot.endDate;
         if(view==='month'){
@@ -502,8 +529,13 @@
           blank.setAttribute('aria-hidden','true');monthGrid.append(blank);
         }
       }
-      $('[data-meetings]').replaceChildren(fragment);
-      $('[data-status]').textContent=`${total} meeting${total===1?'':'s'}${categoryTypes[category]?' · '+categoryTypes[category]:''} · All times Eastern.` + (dates.some(date=>date<snapshot.startDate || date>snapshot.endDate)?' Some days are outside the saved schedule and are marked unavailable.':'');
+      // On first load the build already rendered today's cards. Compare the
+      // list itself because the two section wrappers have different aria labels.
+      const initial=embedded && listContainer.firstElementChild===builtList;
+      if(!initial || !builtList.firstElementChild?.isEqualNode(fragment.firstElementChild.firstElementChild)){
+        listContainer.replaceChildren(fragment);
+      }
+      displayedKey=key;
     }
     try {
       const snapshot=await getSchedule(start,end,{force,hasEmbedded:embedded,onCached:data=>render(data,true)});
@@ -517,7 +549,8 @@
         $('[data-retry]').hidden=false;
         return;
       }
-      $('[data-meetings]').replaceChildren();
+      displayedKey=undefined;
+      listContainer.replaceChildren();
       $('[data-updated]').hidden=false;
       $('[data-updated]').textContent=apiOnly?'API-only request failed. No saved schedule was requested or displayed.':'The live calendar and saved schedule could not be loaded.';
       $('[data-status]').textContent='Meetings are unavailable right now. Try again.';

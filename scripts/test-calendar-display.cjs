@@ -44,9 +44,34 @@ function visit({time='2026-12-23T05:00:01Z', query='', snapshot=saved, category=
 (async()=>{
   const before=visit({time:'2026-12-23T04:59:59Z'});
   assert.match(before.list(),/Embedded 22/);
+  assert.equal(before.get('updated').hidden,true);
+  assert.match(before.get('status').textContent,/All times Eastern/);
   before.requests[0](null);await tick();
   assert.match(before.list(),/Embedded 22/);
   assert.match(before.get('updated').textContent,/outdated/);
+
+  // A saved preview and equivalent live response must keep the same DOM.
+  for(const view of ['day','week','month']){
+    const stable=visit({query:'?view='+view});
+    await tick();
+    const preview=stable.get('meetings').firstChild;
+    const count=stable.get('status').textContent;
+    assert.match(count,/All times Eastern/);
+    assert.ok(preview);
+    assert.equal(stable.get('updated').hidden,true);
+    const live=saved.meetings.map(m=>({...m,startDateTime:new Date(m.startDateTime).toISOString()}));
+    stable.requests.forEach(finish=>finish(live));
+    await tick();
+    assert.equal(stable.get('meetings').firstChild,preview);
+    assert.equal(stable.get('updated').hidden,true);
+    assert.equal(stable.get('status').textContent,count);
+    stable.get('retry').click();
+    assert.equal(stable.get('status').textContent,count);
+    assert.equal(stable.get('meetings').firstChild,preview);
+    stable.requests.forEach(finish=>finish(live.map(m=>({...m,title:'Changed meeting'}))));
+    await tick();
+    assert.match(stable.list(),/Changed meeting/);
+  }
 
   const after=visit();
   assert.match(after.get('heading').textContent,/December 23/);
