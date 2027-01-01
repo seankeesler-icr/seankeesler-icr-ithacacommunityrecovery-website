@@ -9,7 +9,7 @@
     {% if post.banner_image %}<img src="{{ SITEURL }}/{{ post.banner_image }}" alt="">{% endif %}
 </a>
 {% endfor %}
-<section class="hero hero-photo">
+<section class="hero hero-photo" data-api="{{ CALENDAR_FEED_URL|e }}" data-snapshot="{{ SITEURL }}/calendar/meetings.json">
     <img class="home-hero-photo" src="{{ SITEURL }}/theme/images/518-HOPE-Sign-CROPPED.png"
         alt="Ithaca Community Recovery at 518 West Seneca Street, with a sign reading Hope, Healing, Recovery — Next Right"
         fetchpriority="high">
@@ -22,7 +22,13 @@
             href="{{ SITEURL }}/icr-new-meetings-page/">Find a meeting <span aria-hidden="true">›</span></a>
     </div>
 
+    <div class="hero-copy hero-meetings" hidden>
+        <div data-list></div>
+        <a href="{{ SITEURL }}/icr-new-meetings-page/">View all meetings →</a>
+    </div>
 </section>
+<script src="{{ SITEURL }}/theme/calendar.js" defer></script>
+<script src="{{ SITEURL }}/theme/home-meetings.js" defer></script>
 {% if latest_posts %}<section class="latest-posts" aria-labelledby="latest-posts-title"><div class="latest-posts-heading"><h2 id="latest-posts-title">News &amp; Events</h2><a href="{{ SITEURL }}/news/">All news & events ›</a></div><div class="posts-list">{% for post in latest_posts %}{% include 'post-card.html' %}{% endfor %}</div></section>{% endif %}
 
 <section class="pathways" aria-label="How can we help?">{% for title,desc,url,icon in [('Volunteer with us','Give your

@@ -6,7 +6,7 @@
 | --- | --- |
 | [Website content](content.md) | Can visitors find the information they need to visit, participate or support ICR? |
 | [Editorial standards](editorial-standards.md) | How should contributors verify, approve and maintain public information? |
-| [Meeting calendar](calendar.md) | Can visitors find meetings when the calendar service is unavailable? |
+| [Meeting calendar](calendar.md) | Can visitors join online meetings from the homepage and find meetings during calendar outages? |
 | [Privacy](privacy.md) | What information should ICR collect, share and retain? |
 | [Inquiries](inquiries.md) | Can visitors reach the right team and tell whether ICR received their request? |
 | [Announcements](announcements.md) | When should an announcement appear, and who can still see it afterward? |

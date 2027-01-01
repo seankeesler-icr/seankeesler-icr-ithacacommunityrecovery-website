@@ -53,6 +53,18 @@ The [daily workflow](../../.github/workflows/daily-build-deploy.yml) requests a 
 | CAL-FR-09 **Unverified** | Check the calendar service directly on a schedule independent of website builds. | Between builds, simulate a timeout and an invalid response while the saved schedule remains available. Verify the monitor detects both failures. | **None** |
 | CAL-FR-10 **Unverified** | Notify maintainers when a refresh fails, including when fallback succeeds. Notify them when fresh data returns. | Simulate a failed refresh with a successful fallback, then restore the service. Verify test recipients receive an outage alert and a recovery notice. Repeat with no usable snapshot. | **None** |
 
+## CAL-BR-05 — Joining an online meeting from the homepage
+
+Visitors need to join an online meeting directly from the homepage when it is in progress or starts within the next 10 minutes.
+
+**Status** — Proposed
+
+| ID | Functional requirement | Acceptance criteria | Automated coverage |
+| --- | --- | --- | --- |
+| CAL-FR-12 | List online and hybrid meetings from 10 minutes before their scheduled start until their scheduled end. | For a 7–8 p.m. Ithaca meeting, check that it is absent at 6:49, appears at 6:50, remains visible at 7:00 and 7:59, and disappears at 8:00. Exclude in-person-only meetings. | **Automated** — [Homepage timing](../../scripts/test-home-meetings.cjs) |
+| CAL-FR-13 | Replace the homepage welcome text with meeting names, fellowships and formats on the left of the hero photo. Hide the photo on mobile while meetings are displayed. Restore the welcome text when no meeting qualifies. Keep the first eligible meeting and its join button, when available, visible without scrolling. | On mobile and desktop, open the homepage with a featured announcement. Without scrolling, verify the meeting details and any join button are visible. Compare the labels with the calendar and check that the welcome text returns after the last meeting ends. | **Partial** — [Welcome text and labels](../../scripts/test-home-meetings.cjs). Check layout in a browser. |
+| CAL-FR-14 | Show a **Join via Zoom** button for each listed meeting with a public Zoom link. | With two overlapping meetings, verify each button opens the correct Zoom link directly. Remove one link and verify that meeting stays listed without a button. | **Partial** — [Link destinations](../../scripts/test-home-meetings.cjs). Check navigation in a browser. |
+
 ## Questions for ICR
 
 - What maximum snapshot age and date range should CAL-FR-11 enforce?
