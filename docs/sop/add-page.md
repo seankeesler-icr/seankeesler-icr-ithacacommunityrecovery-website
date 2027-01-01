@@ -1,17 +1,10 @@
 # Add a page and optional menu link
 
-Use a page for information that remains available. For temporary promotions, [add a news item](add-news-item.md).
-
-> [!NOTE]
-> **Proposed change — Content organization**
->
-> Dedicated event pages would move to `content/announcements/YYYY/`. Permanent pages would stay in `content/pages/`.
->
-> [Review the proposed folder structure](organize-announcements.md). Until the change is implemented, follow the current procedure below.
+Use a page for information that remains available. For a dedicated event page, use the [event year folder](organize-announcements.md). For temporary promotions, [add a news item](add-news-item.md).
 
 ## Before you start
 
-[Start an editing branch](README.md#before-you-edit). Choose a short [slug](README.md#slug) using lowercase letters, numbers and hyphens. Check existing slugs in `content/pages/` and [URL inventory](../URLS.md) before choosing one.
+[Start an editing branch](README.md#before-you-edit). Choose a short [slug](README.md#slug) using lowercase letters, numbers and hyphens. Check existing slugs across `content/pages/`, `content/announcements/` and the [URL inventory](../URLS.md) before choosing one.
 
 If the page includes a photo or illustration, [prepare and add images](add-images.md) before committing the page.
 

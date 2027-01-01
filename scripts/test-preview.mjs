@@ -60,7 +60,9 @@ assert.equal((await visit('/a/?x=1', '', 'GET', 'https://www.ithacacommunityreco
 assert.match((await visit('/', '', 'GET', 'https://icr-website.matt-kaskela.workers.dev')).headers.get('X-Robots-Tag'), /noindex/);
 // Old image URLs still resolve without storing the original files.
 env.ASSETS.fetch = async request => new Response(request.url);
-assert.equal(imageAliases.size, 20);
+assert.equal(imageAliases.size, 27);
+assert.equal(imageAliases.get('/images/alcathon-2026.webp'), '/announcements/2026/images/alcathon-2026.webp');
+assert.equal(imageAliases.get('/theme/images/chill-challenge/dip.jpg'), '/announcements/2027/images/chill-dip.webp');
 for (const [oldPath, target] of imageAliases) {
   const source = target.startsWith('/theme/') ? target.replace('/theme/', 'theme/static/') : 'content' + target;
   assert.equal(readFileSync(new URL('../' + source, import.meta.url)).toString('ascii', 8, 12), 'WEBP');

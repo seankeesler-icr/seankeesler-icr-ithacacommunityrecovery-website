@@ -1,6 +1,6 @@
 # Posts and visibility windows
 
-Posts are Markdown pages under `content/pages/` with `Post: true` and `Template: post`. The `scheduled_posts` plugin filters listing visibility at build time in America/New_York. All post pages are generated so direct links continue working.
+Posts are Markdown pages in [year folders](sop/organize-announcements.md) under `content/announcements/YYYY/` with `Post: true` and `Template: post`. The `scheduled_posts` plugin filters listing visibility at build time in America/New_York. All post pages are generated so direct links continue working.
 
 Example metadata:
 
@@ -24,16 +24,16 @@ Event_date: 2026-12-31
 Event_time: 8:00 PM – 12:30 AM
 Event_location: 518 West Seneca Street, Ithaca
 Event_location_url: visit/
-Event_image: images/alcathon-2026.webp
+Event_image: announcements/2026/images/alcathon-2026.webp
 ```
 
-Use a site-relative path without a leading slash for the location link. Omit the link for plain text. Store the flyer under `content/images/`. It appears beside the text on desktop and below it on narrow screens. Include essential flyer information in the text for accessibility.
+Use a site-relative path without a leading slash for the location link. Omit the link for plain text. Store the flyer under `content/announcements/YYYY/images/`. It appears beside the text on desktop and below it on narrow screens. Include essential flyer information in the text for accessibility.
 
 Omit `Event_date` for news items to show “Published” and the publication date. Event dates do not affect visibility or sorting.
 
 ## Visibility
 
-Publish_on is inclusive, starting at midnight. Hide_on is exclusive: the post is hidden from that date onward. Both must be YYYY-MM-DD and Hide_on must be later. Set `Featured: true` to show an active post above the homepage hero. Optional `Banner_text` replaces the summary there, and `Banner_image` takes a decorative image path relative to content (e.g. `images/alcathon-fireworks.webp`). The latest three other active posts appear below the hero; `/news/` shows all active posts, newest publish date first. When none are active, the homepage section disappears and the news page shows an empty state.
+Publish_on is inclusive, starting at midnight. Hide_on is exclusive: the post is hidden from that date onward. Both must be YYYY-MM-DD and Hide_on must be later. Set `Featured: true` to show an active post above the homepage hero. Optional `Banner_text` replaces the summary there, and `Banner_image` takes a decorative image path relative to content (e.g. `announcements/2026/images/alcathon-fireworks.webp`). The latest three other active posts appear below the hero; `/news/` shows all active posts, newest publish date first. When none are active, the homepage section disappears and the news page shows an empty state.
 
 Upcoming and expired posts are omitted from the site's generated search index and sitemap. They remain accessible by direct URL and display a window-status notice. This is visibility management, not access control: unpublished information must not be stored in a public post.
 

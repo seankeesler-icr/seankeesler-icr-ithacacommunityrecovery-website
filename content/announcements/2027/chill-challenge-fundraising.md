@@ -1,7 +1,7 @@
 Title: Chill Challenge Fundraising Help
 Slug: chill-challenge-fundraising
 Description: Get Ithaca Chill Challenge fundraising tips and sample emails to share with friends and family.
-Social_image: theme/images/chill-challenge/fundraising.webp
+Social_image: announcements/2027/images/chill-fundraising.webp
 Status: hidden
 Template: fundraising
 

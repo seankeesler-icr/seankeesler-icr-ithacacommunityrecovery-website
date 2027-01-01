@@ -11,7 +11,16 @@ SITEURL = ''
 PRODUCTION_URL = 'https://ithacacommunityrecovery.org'
 OUTPUT_PATH = 'output/'
 PATH = 'content'
+PAGE_PATHS = ['pages', 'announcements']
+ARTICLE_EXCLUDES = PAGE_PATHS.copy()
 STATIC_PATHS = ['favicon.ico', 'images', 'wp-content/uploads']
+# Publish only the image folders, keeping Markdown out of static assets.
+_content = _Path(__file__).resolve().parent / PATH
+STATIC_PATHS.extend(sorted(
+    directory.relative_to(_content).as_posix()
+    for directory in _content.glob('announcements/[0-9][0-9][0-9][0-9]/images')
+    if directory.is_dir()
+))
 TIMEZONE = 'America/New_York'
 DEFAULT_LANG = 'en'
 THEME = 'theme'
@@ -76,8 +85,8 @@ SEO = {
             'width': 1208, 'height': 689, 'type': 'image/webp',
             'alt': 'The Hope, Healing, Recovery sign at 518 West Seneca Street',
         },
-        'theme/images/chill-challenge/fundraising.webp': {'width': 1220, 'height': 240, 'type': 'image/webp'},
-        'images/alcathon-2026.webp': {'width': 1448, 'height': 1119, 'type': 'image/webp'},
+        'announcements/2027/images/chill-fundraising.webp': {'width': 1220, 'height': 240, 'type': 'image/webp'},
+        'announcements/2026/images/alcathon-2026.webp': {'width': 1448, 'height': 1119, 'type': 'image/webp'},
         'wp-content/uploads/New_Chill_2024_Screensaver_art.webp': {'width': 2403, 'height': 1599, 'type': 'image/webp'},
         'wp-content/uploads/ICR_banner.webp': {'width': 750, 'height': 108, 'type': 'image/webp'},
         'wp-content/uploads/donate_heart.webp': {'width': 644, 'height': 364, 'type': 'image/webp'},

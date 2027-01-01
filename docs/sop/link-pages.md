@@ -2,16 +2,9 @@
 
 Use this procedure for links in the body of a page or announcement. See [Add a page](add-page.md) for navigation menus.
 
-> [!NOTE]
-> **Proposed change — Content organization**
->
-> Event pages would move to `content/announcements/YYYY/`. Their public links would still use the same slugs.
->
-> [Review the proposed folder structure](organize-announcements.md). Until the change is implemented, follow the current procedure below.
-
 ## Before you start
 
-Open the destination file in `content/pages/` and find its [slug](README.md#slug). For example, [visit.md](../../content/pages/visit.md) has the slug `visit`.
+Open the destination file in `content/pages/` or its [announcement year folder](organize-announcements.md) and find its [slug](README.md#slug). For example, [visit.md](../../content/pages/visit.md) has the slug `visit`.
 
 ## Procedure
 
@@ -34,6 +27,6 @@ For example:
 
 [Preview](preview-changes.md) the source page. Tab to each link, press Enter and confirm the destination heading. Check the back button.
 
-These examples assume the site’s one-level page URLs. From `/visitor-guide/`, `../visit/` opens `/visit/`. Using `visit/` alone would open `/visitor-guide/visit/`. If a link fails, check the published slug, trailing slash and spelling. Keep `.md`, `content/pages/` and `localhost` out of public links.
+These examples assume the site’s one-level page URLs. From `/visitor-guide/`, `../visit/` opens `/visit/`. Using `visit/` alone would open `/visitor-guide/visit/`. If a link fails, check the published slug, trailing slash and spelling. Use the slug for links to event pages too. For example, link to `../alcathon-2026/` even though the source is in `content/announcements/2026/`. Keep `.md`, source folders and `localhost` out of public page links.
 
 See [editorial standards](../requirements/editorial-standards.md).

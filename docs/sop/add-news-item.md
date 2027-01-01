@@ -2,20 +2,13 @@
 
 Use this procedure for a temporary announcement. Use [Add a meeting](add-meeting.md) to put an occurrence on the calendar.
 
-> [!NOTE]
-> **Proposed change — Content organization**
->
-> Announcements and event pages would share a folder for each year under `content/announcements/YYYY/`.
->
-> [Review the proposed folder structure](organize-announcements.md). Until the change is implemented, follow the current procedure below.
-
 ## Before you start
 
 Confirm the text, dates and any image permissions with the organizer. For flyers, banners and social previews, [prepare and add images](add-images.md) before putting them in the repository. **Anyone with the direct link can read a deployed post before or after its promotion dates.**
 
 ## Procedure
 
-1. [Start an editing branch](README.md#before-you-edit). Create a Markdown file in `content/pages/`. Choose a short, descriptive filename using lowercase letters, numbers and hyphens, such as `spring-update-2027.md`.
+1. [Start an editing branch](README.md#before-you-edit). Create a Markdown file in `content/announcements/YYYY/`. [Choose the year](organize-announcements.md#choose-a-year) the event starts, or the publication year for news without an event date. Choose a short, descriptive filename using lowercase letters, numbers and hyphens, such as `spring-update-2027.md`.
 2. Keep `Template: post` and `Post: true`. Choose a unique [slug](README.md#slug) and supply your own title, dates, description, summary and text. Leave one blank line between the [metadata](README.md#metadata) and the body.
 
 For example:
@@ -34,7 +27,7 @@ Read about [ways to volunteer](../volunteer/) at 518.
 ```
 
 3. Pick dates in Ithaca time. This example appears March 1 through March 31. The first hidden day is April 1. Both dates are required.
-4. For an event, add the event details **above the blank line**. Omit unused fields. Include the cost, access details and registration instructions in the body. Add an [event flyer](add-images.md) if available.
+4. For an event, add the event details **above the blank line**. Omit unused fields. Include the cost, access details and registration instructions in the body. Save an optional [event flyer](add-images.md) in the same year’s `images/` folder. Use a path relative to `content/` for `Event_image`, `Banner_image` and `Social_image`.
 
 For example:
 

@@ -5,13 +5,6 @@ Use [Squoosh](https://squoosh.app/) to create a **WebP** copy of a photo, illust
 > [!IMPORTANT]
 > This website does not automatically resize images. Prepare a web copy **before adding it to the repository**. Keep the full-resolution original separately.
 
-> [!NOTE]
-> **Proposed change — Content organization**
->
-> Event images would go in `content/announcements/YYYY/images/`. Shared images would stay in `content/images/`.
->
-> [Review the proposed folder structure](organize-announcements.md). Until the change is implemented, follow the current procedure below.
-
 ## Before you start
 
 1. Confirm permission to publish, consent from identifiable people and any required credit. Check faces, name tags, signs, reflections and attendance lists. If in doubt, pause and ask the organizer.
@@ -58,14 +51,14 @@ Use these as starting targets. Width is measured in pixels (px). File size in ki
 
 ## Add the image to the website
 
-1. Save only the prepared copy in `content/images/`. Use lowercase letters, numbers and hyphens in a descriptive filename, such as `serenity-room.webp`.
+1. Save the prepared copy in `content/announcements/YYYY/images/` for an [event or announcement](organize-announcements.md). Use `content/images/` for shared or permanent images. Create the folder if needed. Use lowercase letters, numbers and hyphens in a descriptive filename, such as `serenity-room.webp`.
 2. For a photo in a page or post, insert the following below the [page metadata](README.md#metadata). Replace the filename and write alternative text that conveys the image’s purpose. Leave the brackets empty for a purely decorative image.
 
 ```markdown
 ![Tables and chairs arranged for a group meeting in the Serenity Room](../images/serenity-room.webp)
 ```
 
-3. For a flyer on an event post with `Event_date`, set `Event_image` to your flyer’s path relative to `content/`. For example, use `Event_image: images/alcathon-2026.webp` for a file named `alcathon-2026.webp` in `content/images/`. The template links to the full image. Include essential event details in the body.
+3. For a flyer on an event post with `Event_date`, set `Event_image` to your flyer’s path relative to `content/`. For example, use `Event_image: announcements/2026/images/alcathon-2026.webp` for a file named `alcathon-2026.webp` in `content/announcements/2026/images/`. The template links to the full image. Include essential event details in the body.
 4. Add any required credit and include both the image and the edited Markdown file in the change.
 
 ## Verify the result
@@ -93,6 +86,6 @@ If you cannot export WebP, choose JPEG for photographs or PNG for graphics with 
 - **File too large:** Check the pixel dimensions first. If the width is already appropriate, reduce WebP or JPEG quality gradually or optimize the PNG.
 - **Blurry photo:** Start again from the original. Avoid enlarging a small copy or repeatedly saving a JPEG.
 - **Unreadable flyer:** Export from the editable original at a higher resolution. Check the smallest text on a phone and repeat the details in the post.
-- **Missing image:** Check letter case and the extension. Body links start with `../images/` on standard pages. Event metadata starts with `images/`. Confirm the image appears in `git status` before publishing.
+- **Missing image:** Check letter case and the extension. Body links start with `../images/` for shared images or `../announcements/YYYY/images/` for event images. Omit `../` in metadata. Confirm the image appears in `git status` before publishing.
 
 See [editorial standards](../requirements/editorial-standards.md) and [accessibility requirements](../requirements/accessibility.md).

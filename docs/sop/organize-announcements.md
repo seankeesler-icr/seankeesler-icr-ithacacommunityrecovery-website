@@ -1,8 +1,6 @@
 # Organize announcements and events by year
 
-**Proposed for review.** Until the site build supports these folders, keep Markdown in `content/pages/` and new images in `content/images/`. Follow the current [news](add-news-item.md), [page](add-page.md) and [image](add-images.md) procedures.
-
-## Proposed folder structure
+## Folder structure
 
 Keep permanent pages in `content/pages/`. Put each year’s announcements, event pages and supporting pages together in `content/announcements/YYYY/`. Give each year one shared `images/` folder.
 
@@ -23,6 +21,11 @@ content/
 │       ├── chill-challenge.md
 │       ├── chill-challenge-fundraising.md
 │       └── images/
+│           ├── chill-hero.webp
+│           ├── chill-dip.webp
+│           ├── chill-community.webp
+│           ├── chill-celebrate.webp
+│           └── chill-fundraising.webp
 ├── images/
 └── wp-content/
 ```
@@ -31,13 +34,13 @@ content/
 
 1. For an event, use the year it starts. The Alcathon starts December 31, 2026, so it belongs in `2026/` even though it ends after midnight. The January 2027 Chill Challenge belongs in `2027/` even if promotion begins in December 2026.
 2. Keep supporting pages with the event. For example, put the Chill Challenge fundraising guide beside the event page.
-3. For news without an event date, use the year in `Publish_on`. Create a year folder when you add its first item.
+3. For news without an event date, use the year in `Publish_on`. Create a four-digit year folder when you add its first item. The build discovers each year’s `images/` folder automatically.
 
 ## Add the page and images
 
 - For scheduled news, follow [Add a news item or event](add-news-item.md) using the year folder. For a dedicated event page, keep its own template and visibility settings. Sharing a folder does not make the Chill Challenge page a scheduled post.
-- Save event-specific images in that year’s `images/` folder. Include the event name in each filename so flyers and banners are easy to match. Keep permanent and shared images in `content/images/` and existing legacy assets in `content/wp-content/`.
-- Write image metadata paths relative to `content/`. For the Alcathon example, the relevant fields would be
+- [Prepare event images](add-images.md) and save them in that year’s `images/` folder. Include the event name in each filename so flyers and banners are easy to match. Keep permanent and shared images in `content/images/` and existing legacy assets in `content/wp-content/`.
+- Write image metadata paths relative to `content/`. The [Alcathon post](../../content/announcements/2026/alcathon-2026.md) uses these fields.
 
 ```text
 Slug: alcathon-2026

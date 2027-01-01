@@ -4,9 +4,9 @@
 
 If this is your first time editing the website, [set up your local development environment](../LOCAL-SETUP.md) first. To [add a meeting](add-meeting.md), use the calendar application. No local setup is needed for calendar edits.
 
-## Proposed changes
+## Where files belong
 
-[Organize announcements and events by year](organize-announcements.md) shows how each year’s announcements, event pages and images would share one folder. Continue using the current procedures until the change is implemented.
+Keep permanent pages in `content/pages/`. [Organize announcements and events by year](organize-announcements.md) in `content/announcements/YYYY/`, with their images in the same year’s `images/` folder.
 
 ## Procedures
 
@@ -36,7 +36,7 @@ git pull --ff-only
 git switch -c content/visitor-guide
 ```
 
-Edit Markdown files in `content/pages/`. Pelican builds the website in `output/` and replaces those files on rebuild. Keep private drafts, personal information and credentials out of Git.
+Edit the Markdown source in the appropriate folder under `content/`. Pelican builds the website in `output/` and replaces those files on rebuild. Keep private drafts, personal information and credentials out of Git.
 
 [Preview](preview-changes.md) before you [publish](publish-changes.md). The [requirements](../requirements/README.md) describe proposed outcomes and acceptance checks.
 

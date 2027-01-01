@@ -1,6 +1,6 @@
 # Ithaca Community Recovery website
 
-[Visit the public site](https://ithacacommunityrecovery.org/). Pelican builds the website from [Markdown pages](content/pages/) and the [theme](theme/). Cloudflare serves it through the `icr-website` Worker.
+[Visit the public site](https://ithacacommunityrecovery.org/). Pelican builds the website from [permanent pages](content/pages/), [announcements and events](content/announcements/) and the [theme](theme/). Cloudflare serves it through the `icr-website` Worker.
 
 ## Getting started
 
