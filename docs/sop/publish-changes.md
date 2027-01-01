@@ -51,6 +51,8 @@ git push -u "$(git config branch.main.remote)" HEAD
 
 Open [the public site](https://ithacacommunityrecovery.org/) in a private window. Check the changed page, inbound links and any listing or menu entry. If Cloudflare reports a failure, read the first build error and confirm the previous version remains available. If an edit is wrong, correct it or revert the pull request, then check the replacement deployment.
 
+A **Calendar fallback** warning means the build used the [published schedule](../../integrations/calendar/README.md#build-fallback). Check the retrieval time and covered dates in the log. After recovery, rebuild to refresh the saved schedule. If neither source is usable, leave the previous deployment in place.
+
 ## Daily updates
 
 [Daily website deployment](../../.github/workflows/daily-build-deploy.yml) requests a Cloudflare build at 12:15 a.m. Ithaca time. It requires GitHub Actions and the `CLOUDFLARE_DEPLOY_HOOK` secret. A successful request alone does not confirm publication.

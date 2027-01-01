@@ -31,14 +31,14 @@ ICR needs to publish website changes during calendar outages without losing the 
 
 **Status** — Proposed
 
-The [build plugin](../../plugins/recovery_calendar/__init__.py) requests fresh data and stops on failure. The fallback in CAL-FR-04 runs in the visitor’s browser. It cannot keep a build running.
+The [build plugin](../../plugins/recovery_calendar/__init__.py) tries live data first. Its [build fallback](../../integrations/calendar/README.md#build-fallback) accepts published data up to 48 hours old covering today and the following six Ithaca dates. CAL-FR-04 covers the separate browser fallback.
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
-| CAL-FR-06 **[Approved](README.md#approval-on-2027-01-01)** | Request fresh data from the ICR calendar service first on every build. | Supply different live and saved schedules. Verify the build uses live data without requesting the published snapshot. | **Partial** — [Calendar tests](../../scripts/test_calendar_plugin.py) check feed requests. Verify source priority with both sources available. |
-| CAL-FR-07 **Unmet** | If the calendar refresh fails, fetch `/calendar/meetings.json` from the live website. Use a valid snapshot for the calendar and signage. | Block the calendar service during a test build. Verify an unrelated edit appears, the calendar and signage retain the published meetings and the build reports fallback use. | **None** |
-| CAL-FR-08 **Unmet** | Preserve the original retrieval timestamp in the snapshot metadata across fallback builds. | Run two fallback builds. Verify both snapshots retain the original `updatedAt` value. | **None** |
-| CAL-FR-11 **Unmet** | Reject missing, invalid or expired snapshots and those without the required date range. Stop publication and retain the last deployment if neither source is usable. | With the service down, test each rejection case. Verify the deployed site stays unchanged. Test a valid snapshot at the age limit and one just beyond it. | **None** |
+| CAL-FR-06 **[Approved](README.md#approval-on-2027-01-01)** | Request fresh data from the ICR calendar service first on every build. | Supply different live and saved schedules. Verify the build uses live data without requesting the published snapshot. | **Automated** — [Live source priority](../../scripts/test_calendar_fallback.py). |
+| CAL-FR-07 | If the calendar refresh fails, fetch `/calendar/meetings.json` from the live website. Use a valid snapshot for the calendar and signage. | Block the calendar service during a test build. Verify an unrelated edit appears, the calendar and signage retain the published meetings and the build reports fallback use. | **Automated** — [Outage build with an unrelated edit](../../scripts/test_calendar_fallback.py). |
+| CAL-FR-08 | Preserve the original retrieval timestamp in the snapshot metadata across fallback builds. | Run two fallback builds. Verify both snapshots retain the original `updatedAt` value. | **Automated** — [Consecutive fallback builds](../../scripts/test_calendar_fallback.py). |
+| CAL-FR-11 | Reject missing, invalid or expired snapshots and those without the required date range. Stop publication and retain the last deployment if neither source is usable. | With the service down, test each rejection case. Verify the deployed site stays unchanged. Test a valid snapshot at the age limit and one just beyond it. | **Partial** — [Snapshot validation and local build failure](../../scripts/test_calendar_fallback.py). Confirm the prior deployment remains available after a failed Cloudflare build. |
 
 ## CAL-BR-04 — Calendar service monitoring
 
@@ -68,7 +68,7 @@ Visitors need to join an online meeting directly from the homepage when it is in
 
 ## Questions for ICR
 
-- What maximum snapshot age and date range should CAL-FR-11 enforce?
+- Should ICR retain the 48-hour age limit and seven-day minimum coverage for CAL-FR-11?
 - How often should the service be checked? Who receives alerts and through which channel?
 
 - Who resolves discrepancies between listings and organizer information?

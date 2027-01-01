@@ -44,7 +44,17 @@ Today is selected using Ithaca time, with Day, Week, and Month controls. Categor
 
 The separate [daily workflow](../../docs/sop/publish-changes.md#daily-updates) requests a Cloudflare deployment at 12:15 a.m. Ithaca time. Scheduled runs may be delayed.
 
-Weekly and detail GET requests retry transient network/read failures and HTTP 408/429/500/502/503/504 responses up to three total attempts, waiting 1 then 2 seconds. Each attempt retains the configured timeout. Invalid JSON/schema and permanent HTTP failures stop immediately. An API/network/schema failure remaining after retries stops the build; no stale snapshot is silently used. Deployment must run only after success, so an unsuccessful refresh leaves the previously published site untouched. The timestamp continues to show that older publication time. Monitor failed workflow notifications and use a manual rebuild for urgent changes.
+## Build fallback
+
+The build requests live weeks and meeting details first. GET requests retry transient network errors and HTTP 408, 429, 500, 502, 503 and 504 up to three total attempts with delays of one and two seconds. Permanent errors or invalid data end that source’s attempt immediately.
+
+If any live request or validation fails, the build discards partial results and requests `CALENDAR_SNAPSHOT_URL` from the public site, even for a preview build. The [calendar plugin](../../plugins/recovery_calendar/__init__.py) checks schema version 1, meeting records, joining links and date coverage. A valid empty schedule is allowed.
+
+- `CALENDAR_SNAPSHOT_MAX_AGE_HOURS` defaults to 48 in [pelicanconf.py](../../pelicanconf.py). The exact limit is inclusive. Future timestamps are rejected.
+- The schedule must cover today through the next six dates in Ithaca, including across month and daylight saving boundaries. Other dates outside the saved range still require live access.
+- The **Calendar fallback** warning gives the original retrieval time and coverage. The homepage, meeting pages and signage use the same saved data. Each rebuild updates `today` for Ithaca and preserves `updatedAt`, so republishing never extends the age limit.
+
+If neither source passes, Pelican stops before clearing the output directory. Deploy only successful builds. Check the previous deployment and retry after recovery.
 
 See GitHub’s schedule documentation: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule.
 
@@ -59,6 +69,6 @@ See GitHub’s schedule documentation: https://docs.github.com/en/actions/refere
 
 The [rental agent](../../docs/sop/add-meeting.md) manages entries in the calendar service. It supplies occurrences and exceptions. The website displays the supplied meeting times, format, room, description and Zoom link when available.
 
-With `CALENDAR_FETCH_DETAILS = True`, the build requests details once per unique meeting ID with up to four concurrent requests. It preserves occurrence times, rooms and categories. A failed detail request stops the build.
+With `CALENDAR_FETCH_DETAILS = True`, the build requests details once per unique meeting ID with up to four concurrent requests. It preserves occurrence times, rooms and categories. A failed detail request triggers [build fallback](#build-fallback).
 
 The public snapshot can contain descriptions, Zoom links, IDs, passcodes and invitations even when the meeting card shows only a join link. Keep private information and host credentials out of the public feed. The weekly display excludes online-only meetings and joining details.

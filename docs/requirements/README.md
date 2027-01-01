@@ -47,7 +47,6 @@ Flags beside requirement IDs describe this branch. **Unmet** marks a confirmed g
 | Area | Requirements | Finding |
 | --- | --- | --- |
 | [Image delivery](accessibility.md#acc-br-02--readable-information) | ACC-FR-09 | **Unmet** — Templates lack lazy loading for offscreen images. |
-| [Calendar builds](calendar.md#cal-br-03--publication-continuity) | CAL-FR-07, 08, 11 | **Unmet** — Builds stop on feed failure without retrieving, validating or preserving a published snapshot. |
 | [Monitoring](calendar.md#cal-br-04--calendar-service-monitoring) | CAL-FR-09, 10 | **Unverified** — No independent checks or outage and recovery alerts appear in the repository. Confirm external monitoring with ICR. |
 | [Rental spaces](content.md#con-br-04--rentals-and-events) | CON-CR-12 | **Unmet** — Rentals shows only the Serenity Room photo and lacks details for each space. |
 | [Rental procedures](content.md#con-br-04--rentals-and-events) | CON-CR-13 | **Unmet** — Rentals omits how ICR confirms a booking. |

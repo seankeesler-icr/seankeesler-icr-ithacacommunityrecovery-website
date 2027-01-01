@@ -35,7 +35,7 @@ jobs:
           node scripts/test-home-meetings.cjs
           node scripts/test-inquiries.cjs
           node scripts/test-preview.mjs
-      - name: Build with fresh calendar data
+      - name: Build with live or validated published calendar data
         run: make publish PYTHON=python
       - name: Check search results and signage exclusions
         run: node scripts/test-search.cjs

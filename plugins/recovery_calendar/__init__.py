@@ -82,7 +82,7 @@ def fetch_week(base, start, timeout):
         raise ValueError('Calendar feed must return an array')
     return data
 
-def normalize(records):
+def normalize(records, *, published=False):
     unique = {}
     for raw in records:
         if not isinstance(raw, dict) or not isinstance(raw.get('title'), str) or not raw['title'].strip():
@@ -102,7 +102,16 @@ def normalize(records):
             item[key] = value
         if urlparse(item['zoomLink']).scheme != 'https' or not urlparse(item['zoomLink']).netloc:
             item['zoomLink'] = ''
-        item['recurrenceLabel'] = recurrence_label(raw)
+        if published:
+            # Published rows contain the display label, not the raw recurrence rule.
+            label = raw.get('recurrenceLabel')
+            if not isinstance(label, str) or not label.strip():
+                raise ValueError('Invalid published recurrence label')
+            if any(raw.get(key) != item[key] for key in ('mid', 'modeType', 'room', 'zoomRoom', *PUBLIC_DETAILS)):
+                raise ValueError('Invalid published meeting fields or joining link')
+            item['recurrenceLabel'] = label
+        else:
+            item['recurrenceLabel'] = recurrence_label(raw)
         item['startDateTime'], item['endDateTime'] = start.isoformat(), end.isoformat()
         unique[(item['mid'] or item['title'], item['startDateTime'], item['endDateTime'])] = item
     return sorted(unique.values(), key=lambda m: (instant(m['startDateTime']), m['title']))
@@ -113,15 +122,20 @@ def for_day(meetings, day, category):
     return [m for m in meetings if instant(m['startDateTime']) < end and instant(m['endDateTime']) > start
             and (TYPES[category] is None or TYPES[category] in m['calType'])]
 
+def calendar_weeks(settings):
+    weeks = int(settings.get('CALENDAR_WEEKS', 5))
+    if not 1 <= weeks <= 12:
+        raise ValueError('CALENDAR_WEEKS must be between 1 and 12')
+    return weeks
+
+
 def build_snapshot(settings, now=None, fetcher=fetch_week, detail_fetcher=fetch_detail):
     now = now or datetime.now(timezone.utc)
     today = now.astimezone(ZONE).date()
     current_week = today - timedelta(days=(today.weekday() + 1) % 7)
     month_start = today.replace(day=1)
     start = month_start - timedelta(days=(month_start.weekday() + 1) % 7)
-    weeks = int(settings.get('CALENDAR_WEEKS', 5))
-    if not 1 <= weeks <= 12:
-        raise ValueError('CALENDAR_WEEKS must be between 1 and 12')
+    weeks = calendar_weeks(settings)
     horizon = current_week + timedelta(weeks=weeks, days=-1)
     month_end = horizon.replace(day=monthrange(horizon.year, horizon.month)[1])
     end = month_end + timedelta(days=(5 - month_end.weekday()) % 7)
@@ -147,13 +161,61 @@ def build_snapshot(settings, now=None, fetcher=fetch_week, detail_fetcher=fetch_
             'startDate': start.isoformat(), 'endDate': end.isoformat(), 'today': today.isoformat(),
             'meetings': meetings}
 
+def published_snapshot(settings, now=None):
+    request = Request(settings['CALENDAR_SNAPSHOT_URL'], headers={
+        'Accept': 'application/json', 'Cache-Control': 'no-cache',
+        'User-Agent': 'ICR-Website-Build/1.0 (+https://ithacacommunityrecovery.org/)',
+    })
+    data = fetch_json(request, settings.get('CALENDAR_TIMEOUT', 20))
+    if (not isinstance(data, dict) or type(data.get('schemaVersion')) is not int
+            or data['schemaVersion'] != 1 or not isinstance(data.get('meetings'), list)):
+        raise ValueError('Invalid published calendar schema')
+
+    now = now or datetime.now(timezone.utc)
+    updated = instant(data.get('updatedAt'))
+    age = now.astimezone(timezone.utc) - updated
+    if not timedelta(0) <= age <= timedelta(hours=settings['CALENDAR_SNAPSHOT_MAX_AGE_HOURS']):
+        raise ValueError('Published calendar is expired or dated in the future')
+
+    today = now.astimezone(ZONE).date()
+    start = date.fromisoformat(data['startDate'])
+    end = date.fromisoformat(data['endDate'])
+    if start > today or end < today + timedelta(days=6):
+        raise ValueError('Published calendar does not cover the seven-day signage window')
+
+    meetings = normalize(data['meetings'], published=True)
+    for meeting in meetings:
+        if (instant(meeting['startDateTime']).astimezone(ZONE).date() > end
+                or instant(meeting['endDateTime']).astimezone(ZONE).date() < start):
+            raise ValueError('Published meeting is outside the snapshot date range')
+    # Rebuild the embedded day without advancing the original freshness clock.
+    return {'schemaVersion': 1, 'updatedAt': data['updatedAt'], 'today': today.isoformat(),
+            'startDate': start.isoformat(), 'endDate': end.isoformat(), 'meetings': meetings}
+
+
 def prepare(pelican):
-    # Fail the build on network/schema errors. Never silently publish stale data.
+    settings = pelican.settings
+    settings.pop('_CALENDAR_SNAPSHOT', None)
+    # A configuration mistake must not be hidden by a successful fallback.
+    calendar_weeks(settings)
+    if not settings.get('CALENDAR_FEED_URL'):
+        raise ValueError('CALENDAR_FEED_URL is required')
     try:
-        snapshot = build_snapshot(pelican.settings)
+        snapshot = build_snapshot(settings)
     except Exception as error:
-        raise RuntimeError('Calendar update failed; do not deploy this build.') from error
-    pelican.settings['_CALENDAR_SNAPSHOT'] = snapshot
+        if not settings.get('CALENDAR_SNAPSHOT_URL'):
+            raise RuntimeError('Calendar refresh failed and no published URL is configured.') from error
+        logger = logging.getLogger(__name__)
+        logger.warning('Live calendar refresh failed (%s). Checking published schedule.',
+                       type(error).__name__)
+        try:
+            snapshot = published_snapshot(settings)
+        except Exception as failure:
+            raise RuntimeError('No usable published calendar. Stop publication and retain the last deployment.') from failure
+        logger.warning('Calendar fallback: using published schedule retrieved %s, covering %s through %s.',
+                       snapshot['updatedAt'], snapshot['startDate'], snapshot['endDate'])
+    settings['_CALENDAR_SNAPSHOT'] = snapshot
+
 
 def signage_recurrence(label):
     """Shorten the calendar's public recurrence label for television."""

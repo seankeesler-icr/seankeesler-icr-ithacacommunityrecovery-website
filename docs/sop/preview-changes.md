@@ -27,6 +27,6 @@ Open a terminal in the project folder. Each build needs internet access to refre
 - Check the title, links, images, dates, menu and search results. Narrow the window and navigate by keyboard.
 - If port 8000 is busy, run `make devserver PORT=8002` and open [localhost:8002](http://localhost:8002/).
 - If an old page remains after a deletion or rename, stop the server and run `make publish` for a clean local build. Restart the preview. This command replaces generated files in `output/`.
-- If a build fails, check the terminal before trusting the preview. A calendar service failure can block unrelated edits. Retry when the service returns.
+- If a build fails, check the terminal before trusting the preview. A **Calendar fallback** warning means the preview uses the published schedule. If both sources fail, retry after service returns.
 
 Next, [publish the change](publish-changes.md). See [accessibility checks](../requirements/accessibility.md) and [calendar requirements](../requirements/calendar.md).

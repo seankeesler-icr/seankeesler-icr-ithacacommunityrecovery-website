@@ -6,7 +6,7 @@ Cloudflare serves the Pelican site at [ithacacommunityrecovery.org](https://itha
 
 - The [Worker configuration](../wrangler.jsonc) sets `PRIMARY_SITE` to `pelican`. The [routing script](../worker/index.mjs) supports a seven-day WordPress preview in the visitor’s browser. Keep the WordPress origin available for preview, administration, missing uploads and rollback.
 - The [GitHub build](../.github/workflows/calendar-build.yml) tests pushes to `main` and manual runs. It saves an artifact. The [daily workflow](../.github/workflows/daily-build-deploy.yml) requests a Cloudflare build at 12:15 a.m. Ithaca time. Check Cloudflare’s deployment history and the public site to confirm publication.
-- If a scheduled post or calendar update is missing, follow [Publish website changes](sop/publish-changes.md). A failed calendar refresh stops the build. Check the last successful deployment before retrying.
+- If a scheduled post or calendar update is missing, follow [Publish website changes](sop/publish-changes.md). If the live calendar fails, the build tries the [published schedule](../integrations/calendar/README.md#build-fallback). Check its original timestamp in the build log. Publication stops if neither source is usable.
 - After routing changes, check the public site in a private window, test the [WordPress preview](CLOUDFLARE.md#public-and-legacy-websites) and exit it. See [routing checks and rollback](CLOUDFLARE.md#verify-routing-and-roll-back) for recovery steps.
 - Review the [URL inventory](URLS.md) for redirects and unresolved WordPress links.
 

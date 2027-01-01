@@ -49,6 +49,9 @@ PLUGINS = ['recovery_calendar', 'scheduled_posts', 'social_dates', 'site_output'
 CALENDAR_FEED_URL = 'https://ithaca-recovery.vercel.app/api/retrieve/meeting'
 CALENDAR_WEEKS = 5
 CALENDAR_TIMEOUT = 20
+# Always recover from the public site, including during preview builds.
+CALENDAR_SNAPSHOT_URL = PRODUCTION_URL + '/calendar/meetings.json'
+CALENDAR_SNAPSHOT_MAX_AGE_HOURS = 48
 
 # Match the signed-out app's event details; fetch once per unique meeting ID.
 CALENDAR_FETCH_DETAILS = True
