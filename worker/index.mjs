@@ -3,6 +3,30 @@ const host = 'ithacacommunityrecovery.org';
 const previewCookie = '__Host-icr-preview';
 const legacyCookie = '__Host-icr-legacy';
 
+// Serve previously shared image URLs from the current WebP assets.
+export const imageAliases = new Map([
+  ['/images/alcathon-2026.jpg', '/images/alcathon-2026.webp'],
+  ['/images/alcathon-fireworks.jpg', '/images/alcathon-fireworks.webp'],
+  ['/wp-content/uploads/518-HOPE-Sign-CROPPED.png', '/theme/images/518-HOPE-Sign-CROPPED.webp'],
+  ['/wp-content/uploads/ICC_desk_header_2017.jpg', '/theme/images/chill-challenge/fundraising.webp'],
+  ['/wp-content/uploads/ICR_banner.jpg', '/wp-content/uploads/ICR_banner.webp'],
+  ['/wp-content/uploads/New_Chill_2024_Screensaver_art.jpg', '/wp-content/uploads/New_Chill_2024_Screensaver_art.webp'],
+  ['/wp-content/uploads/Serenity-Room-Photo-cropped-background.jpg', '/wp-content/uploads/Serenity-Room-Photo-cropped-background.webp'],
+  ['/wp-content/uploads/donate_heart.png', '/wp-content/uploads/donate_heart.webp'],
+  ['/theme/images/518-HOPE-Sign-CROPPED.png', '/theme/images/518-HOPE-Sign-CROPPED.webp'],
+  ['/theme/images/chill-challenge/celebrate.jpg', '/theme/images/chill-challenge/celebrate.webp'],
+  ['/theme/images/chill-challenge/chill-hero.jpg', '/theme/images/chill-challenge/chill-hero.webp'],
+  ['/theme/images/chill-challenge/community.jpg', '/theme/images/chill-challenge/community.webp'],
+  ['/theme/images/chill-challenge/dip.jpg', '/theme/images/chill-challenge/dip.webp'],
+  ['/theme/images/chill-challenge/fundraising.jpg', '/theme/images/chill-challenge/fundraising.webp'],
+  ['/theme/images/history/childrens-home-1909.jpg', '/theme/images/history/childrens-home-1909.webp'],
+  ['/theme/images/history/childrens-home-1930s.jpg', '/theme/images/history/childrens-home-1930s.webp'],
+  ['/theme/images/logo.jpg', '/theme/images/logo.webp'],
+  ['/theme/images/meetings-qr.png', '/theme/images/meetings-qr.webp'],
+  ['/theme/images/visit/front.jpg', '/theme/images/visit/front.webp'],
+  ['/theme/images/visit/rear.jpg', '/theme/images/visit/rear.webp'],
+]);
+
 function toggle(cookie, enabled) {
   return new Response(null, {status: 303, headers: {
     'Location': 'https://' + host + '/',
@@ -59,7 +83,10 @@ export default {
       if (!live && !switched) return fetch(request);
     }
 
-    const assetRequest = new Request(request);
+    const alias = imageAliases.get(url.pathname);
+    const assetRequest = alias && ['GET', 'HEAD'].includes(request.method)
+      ? new Request(url.origin + alias + url.search, request)
+      : new Request(request);
     assetRequest.headers.delete('Cookie');
     assetRequest.headers.delete('Authorization');
     const response = await env.ASSETS.fetch(assetRequest);

@@ -44,8 +44,8 @@ CALENDAR_TIMEOUT = 20
 # Match the signed-out app's event details; fetch once per unique meeting ID.
 CALENDAR_FETCH_DETAILS = True
 
-# Enable snowfall for a specific build with SIGNAGE_SNOW=true make html.
-SIGNAGE_SNOW = _getenv('SIGNAGE_SNOW', 'false').strip().lower() == 'true'
+# Seasonal signage setting shared by local and production builds. Override with SIGNAGE_SNOW=false.
+SIGNAGE_SNOW = _getenv('SIGNAGE_SNOW', 'true').strip().lower() == 'true'
 
 # Shared identity and social previews. Asset paths are relative to the site root.
 ORGANIZATION = {
@@ -67,20 +67,21 @@ ORGANIZATION = {
     ],
 }
 SEO = {
-    'logo': 'theme/images/logo.jpg',
+    'logo': 'theme/images/logo.webp',
     'home_description': 'Find addiction recovery meetings, community resources and welcoming meeting spaces at 518 West Seneca Street in Ithaca, NY.',
-    'home_image': 'wp-content/uploads/518-HOPE-Sign-CROPPED.png',
-    'default_image': 'theme/images/518-HOPE-Sign-CROPPED.png',
+    'home_image': 'theme/images/518-HOPE-Sign-CROPPED.webp',
+    'default_image': 'theme/images/518-HOPE-Sign-CROPPED.webp',
     'images': {
-        'theme/images/518-HOPE-Sign-CROPPED.png': {
-            'width': 1208, 'height': 689, 'type': 'image/png',
+        'theme/images/518-HOPE-Sign-CROPPED.webp': {
+            'width': 1208, 'height': 689, 'type': 'image/webp',
             'alt': 'The Hope, Healing, Recovery sign at 518 West Seneca Street',
         },
-        'wp-content/uploads/518-HOPE-Sign-CROPPED.png': {'width': 1208, 'height': 689, 'type': 'image/png'},
-        'wp-content/uploads/New_Chill_2024_Screensaver_art.jpg': {'width': 2403, 'height': 1599, 'type': 'image/jpeg'},
-        'wp-content/uploads/ICR_banner.jpg': {'width': 750, 'height': 108, 'type': 'image/jpeg'},
-        'wp-content/uploads/donate_heart.png': {'width': 644, 'height': 364, 'type': 'image/png'},
-        'wp-content/uploads/Serenity-Room-Photo-cropped-background.jpg': {'width': 1200, 'height': 521, 'type': 'image/jpeg'},
+        'theme/images/chill-challenge/fundraising.webp': {'width': 1220, 'height': 240, 'type': 'image/webp'},
+        'images/alcathon-2026.webp': {'width': 1448, 'height': 1119, 'type': 'image/webp'},
+        'wp-content/uploads/New_Chill_2024_Screensaver_art.webp': {'width': 2403, 'height': 1599, 'type': 'image/webp'},
+        'wp-content/uploads/ICR_banner.webp': {'width': 750, 'height': 108, 'type': 'image/webp'},
+        'wp-content/uploads/donate_heart.webp': {'width': 644, 'height': 364, 'type': 'image/webp'},
+        'wp-content/uploads/Serenity-Room-Photo-cropped-background.webp': {'width': 1200, 'height': 521, 'type': 'image/webp'},
     },
     'locale': 'en_US',
     'twitter_card': 'summary_large_image',

@@ -2,6 +2,13 @@
 
 Use this procedure for links in the body of a page or announcement. See [Add a page](add-page.md) for navigation menus.
 
+> [!NOTE]
+> **Proposed change — Content organization**
+>
+> Event pages would move to `content/announcements/YYYY/`. Their public links would still use the same slugs.
+>
+> [Review the proposed folder structure](organize-announcements.md). Until the change is implemented, follow the current procedure below.
+
 ## Before you start
 
 Open the destination file in `content/pages/` and find its [slug](README.md#slug). For example, [visit.md](../../content/pages/visit.md) has the slug `visit`.

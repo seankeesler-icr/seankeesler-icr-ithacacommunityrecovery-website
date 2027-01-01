@@ -32,7 +32,7 @@ Newsletter signup opens Zeffy. Check the destination and consent wording with th
 
 - Confirm the board roster, planned giving copy, resource links, parking rules, entrances and room access with ICR. The original migration drew on the WordPress site. Verify current facts with the responsible team.
 - Check keyboard navigation, mobile layouts, meeting filters, form labels and the phone alternative. See [accessibility checks](requirements/accessibility.md).
-- The homepage uses `theme/static/images/518-HOPE-Sign-CROPPED.png`. Check text contrast when replacing it. Keep [previously shared image paths](METADATA.md) available.
+- The homepage uses `theme/static/images/518-HOPE-Sign-CROPPED.webp`. Check text contrast when replacing it. Keep [previously shared image paths](METADATA.md) available.
 
 ## Search and social sharing checks
 

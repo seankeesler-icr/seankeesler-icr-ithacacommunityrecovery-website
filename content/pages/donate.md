@@ -1,7 +1,7 @@
 Title: Keep the doors open
 Slug: donate
 Description: Support Ithaca Community Recovery through annual gifts, event sponsorships and planned giving to keep meeting space affordable.
-Social_image: wp-content/uploads/donate_heart.png
+Social_image: wp-content/uploads/donate_heart.webp
 Keywords: giving, gifts, donate, donations
 
 Your gift helps keep meeting space safe and affordable for people in recovery at 518 West Seneca Street.

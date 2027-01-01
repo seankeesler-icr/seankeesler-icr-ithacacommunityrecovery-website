@@ -1587,6 +1587,8 @@ label {
     background: var(--green);
     isolation: isolate;
 }
+.hero-photo > picture { display: contents; }
+
 .home-hero-photo {
     position: absolute;
     inset: 0;

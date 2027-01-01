@@ -10,8 +10,8 @@
 <title>{{ title|striptags|e }}</title>
 {% include "seo.html" %}
 {% include "structured-data.html" %}
-<link rel="icon" type="image/jpeg" href="{% if page %}../{% endif %}theme/images/logo.jpg"><link rel="stylesheet" href="{{ SITEURL }}/theme/style-{{ STYLE_VERSION|default('dev') }}.css"><script src="{{ SITEURL }}/theme/site.js" defer></script></head>
-<body {% if page and page.keywords %}data-keywords="{{ page.keywords|e }}" {% endif %}data-site-url="{{ SITEURL|e }}"><a class="skip" href="#main">Skip to content</a><div class="site-wrap"><header class="site-header"><a class="brand" href="{{ SITEURL }}/" aria-label="Ithaca Community Recovery home"><img src="{{ SITEURL }}/theme/images/logo.jpg" alt="" width="90" height="90"><span><strong>Ithaca</strong><span>Community Recovery</span></span></a>
+<link rel="icon" type="image/webp" href="{% if page %}../{% endif %}theme/images/logo.webp"><link rel="stylesheet" href="{{ SITEURL }}/theme/style-{{ STYLE_VERSION|default('dev') }}.css"><script src="{{ SITEURL }}/theme/site.js" defer></script></head>
+<body {% if page and page.keywords %}data-keywords="{{ page.keywords|e }}" {% endif %}data-site-url="{{ SITEURL|e }}"><a class="skip" href="#main">Skip to content</a><div class="site-wrap"><header class="site-header"><a class="brand" href="{{ SITEURL }}/" aria-label="Ithaca Community Recovery home"><img src="{{ SITEURL }}/theme/images/logo.webp" alt="" width="90" height="90"><span><strong>Ithaca</strong><span>Community Recovery</span></span></a>
 {% set meetings_url = 'icr-new-meetings-page/' %}
 {% macro current(url) -%}
   {%- if page and page.url == url -%}

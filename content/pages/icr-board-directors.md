@@ -2,7 +2,7 @@ Title: Board of Directors
 Slug: icr-board-directors
 Template: board
 Description: Meet the volunteer board members and officers who oversee Ithaca Community Recovery.
-Social_image: wp-content/uploads/ICR_banner.jpg
+Social_image: wp-content/uploads/ICR_banner.webp
 Keywords: leadership, governance, officers, trustees
 
 Ithaca Community Recovery is led by an all-volunteer board.

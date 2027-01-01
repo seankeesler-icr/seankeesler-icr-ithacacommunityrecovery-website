@@ -11,9 +11,16 @@
 </a>
 {% endfor %}
 <section class="hero hero-photo" data-api="{{ CALENDAR_FEED_URL|e }}" data-snapshot="{{ SITEURL }}/calendar/meetings.json">
-    <img class="home-hero-photo" src="{{ SITEURL }}/theme/images/518-HOPE-Sign-CROPPED.png"
-        alt="Ithaca Community Recovery at 518 West Seneca Street, with a sign reading Hope, Healing, Recovery — Next Right"
-        fetchpriority="high">
+    {% set hero_picture %}
+    <picture>
+        <source media="(max-width: 800px)" type="image/webp" srcset="{{ SITEURL }}/theme/images/518-hope-sign.webp">
+        <img class="home-hero-photo" src="{{ SITEURL }}/theme/images/518-HOPE-Sign-CROPPED.webp"
+            alt="Ithaca Community Recovery at 518 West Seneca Street, with a sign reading Hope, Healing, Recovery — Next Right"
+            fetchpriority="high">
+    </picture>
+    {% endset %}
+    <template id="hero-picture">{{ hero_picture }}</template>
+    <noscript>{{ hero_picture }}</noscript>
     <div class="hero-copy">
         <p class="eyebrow">WELCOME TO 518</p>
         <h1>A place for community recovery.</h1>

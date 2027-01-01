@@ -4,6 +4,10 @@
 
 If this is your first time editing the website, [set up your local development environment](../LOCAL-SETUP.md) first. To [add a meeting](add-meeting.md), use the calendar application. No local setup is needed for calendar edits.
 
+## Proposed changes
+
+[Organize announcements and events by year](organize-announcements.md) shows how each year’s announcements, event pages and images would share one folder. Continue using the current procedures until the change is implemented.
+
 ## Procedures
 
 Drafts for ICR editors and volunteers. See the [glossary](#glossary) for unfamiliar terms.
@@ -14,7 +18,7 @@ Drafts for ICR editors and volunteers. See the [glossary](#glossary) for unfamil
 | [Add a meeting](add-meeting.md) | A meeting on the schedule, including recurring meetings |
 | [Add a page and optional menu link](add-page.md) | Information that should stay available year-round |
 | [Link pages in Markdown](link-pages.md) | A link within a page or post |
-| [Add images](add-images.md) | A photograph, illustration or flyer |
+| [Prepare and add images](add-images.md) | A photograph, illustration or flyer |
 | [Preview changes locally](preview-changes.md) | Check edits in a browser before publishing |
 | [Publish changes](publish-changes.md) | Review, deployment and corrections |
 

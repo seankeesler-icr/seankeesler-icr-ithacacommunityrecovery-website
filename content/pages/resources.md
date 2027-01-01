@@ -1,7 +1,7 @@
 Title: Recovery resources
 Slug: resources
 Description: Explore recovery fellowships, local services and addiction support resources in Ithaca and beyond.
-Social_image: wp-content/uploads/ICR_banner.jpg
+Social_image: wp-content/uploads/ICR_banner.webp
 Keywords: assistance, treatment, recovery services
 
 Find local services, meeting lists and support groups. Check each organization’s website for current details.

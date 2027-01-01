@@ -2,9 +2,16 @@
 
 Use this procedure for a temporary announcement. Use [Add a meeting](add-meeting.md) to put an occurrence on the calendar.
 
+> [!NOTE]
+> **Proposed change — Content organization**
+>
+> Announcements and event pages would share a folder for each year under `content/announcements/YYYY/`.
+>
+> [Review the proposed folder structure](organize-announcements.md). Until the change is implemented, follow the current procedure below.
+
 ## Before you start
 
-Confirm the text, dates and any image permissions with the organizer. **Anyone with the direct link can read a deployed post before or after its promotion dates.**
+Confirm the text, dates and any image permissions with the organizer. For flyers, banners and social previews, [prepare and add images](add-images.md) before putting them in the repository. **Anyone with the direct link can read a deployed post before or after its promotion dates.**
 
 ## Procedure
 

@@ -12,6 +12,7 @@ Readers need guidance they can follow without knowing recovery terminology or fe
 | --- | --- | --- | --- |
 | ED-FR-01 | Use respectful language. Avoid assumptions about readers’ recovery, identity or beliefs. Use each group’s chosen name. | Review a meeting introduction and volunteer appeal. Remove labels applied to readers and verify names with organizers. | **None** |
 | ED-FR-03 | Lead with the next step. Use descriptive headings and links, explain jargon and include flyer details in text. | Ask a new reader to find the next step without opening a flyer. Read links in isolation to check their purpose. | **None** |
+| ED-FR-07 | Follow [Prepare and add images](../sop/add-images.md) before adding images to Git. Keep full-resolution originals outside the repository. | Review a sample change. Confirm the contributor retained the original separately and committed only publication-ready copies. Check dimensions, file size, format, identifying metadata and legibility against the SOP. | **None** — Review manually. |
 
 ## ED-BR-02 — Consent and attribution
 

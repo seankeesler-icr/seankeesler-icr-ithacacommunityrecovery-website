@@ -2,10 +2,6 @@ import os
 from urllib.parse import urlparse
 from pelicanconf import *
 
-# Seasonal signage override. Remove to return to the default in pelicanconf.py.
-if 'SIGNAGE_SNOW' not in os.environ:
-    SIGNAGE_SNOW = True
-
 # Allow an optional base URL for other hosts or subdirectory builds.
 _default_url = PRODUCTION_URL
 PRODUCTION_URL = os.environ.get('SITE_BASE_URL', PRODUCTION_URL).rstrip('/')

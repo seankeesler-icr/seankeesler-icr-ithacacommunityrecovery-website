@@ -13,9 +13,19 @@ class Element {
 const welcome = new Element();
 const list = new Element();
 const panel = {hidden:true, querySelector:() => list};
+const mobile = {
+  matches:true, media:'(max-width: 800px)',
+  addEventListener(name, fn) { this.resize = fn; }
+};
+let photo;
+const source = {};
+const template = {content:{querySelector:() => ({
+  cloneNode:() => ({remove() { photo = null; }, querySelector:() => source})
+})}};
 const hero = {
+  prepend(node) { photo = node; },
   dataset:{}, classList:{toggle() {}},
-  querySelector:selector => selector === '.hero-copy' ? welcome : panel
+  querySelector:selector => selector === '#hero-picture' ? template : selector === '.hero-copy' ? welcome : panel
 };
 const meeting = {
   title:'Test group', calType:['AA'], modeType:'Remote', zoomLink:'https://zoom.us/j/1',
@@ -29,7 +39,7 @@ const start = Date.parse(meeting.startDateTime);
 let now = start - 660000;
 let tick, ready;
 vm.runInNewContext(fs.readFileSync(require.resolve('../theme/templates/home-meetings.js'),'utf8'), {
-  window:{ICRCalendar:{...ICRCalendar, createScheduleLoader:() => async () => ({meetings})}},
+  window:{matchMedia:() => mobile, ICRCalendar:{...ICRCalendar, createScheduleLoader:() => async () => ({meetings})}},
   document:{
     querySelector:s => s === '.hero-photo' ? hero : null,
     getElementById:() => ({textContent:JSON.stringify(meetings.map(m => ({
@@ -42,9 +52,18 @@ vm.runInNewContext(fs.readFileSync(require.resolve('../theme/templates/home-meet
   setTimeout:fn => { tick = fn; }, clearTimeout() {}, setInterval() {}
 });
 assert.equal(panel.hidden, true);
+assert.ok(photo);
 now = start - 600000;
 tick();
 assert.equal(panel.hidden, false);
+assert.equal(photo, null);
+mobile.matches = false;
+mobile.resize();
+assert.ok(photo);
+assert.equal(source.media, 'not all');
+mobile.matches = true;
+mobile.resize();
+assert.equal(photo, null);
 const initialCard = list.firstChild;
 ready();
 setImmediate(() => {
@@ -68,4 +87,6 @@ setImmediate(() => {
   tick();
   assert.equal(list.children.length, 0);
   assert.equal(welcome.hidden, false);
+  assert.ok(photo);
+  assert.equal(source.media, mobile.media);
 });

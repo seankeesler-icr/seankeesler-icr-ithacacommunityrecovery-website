@@ -1,7 +1,7 @@
 // Run with node scripts/test-preview.mjs. No requests leave this process.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import worker from '../worker/index.mjs';
+import worker, {imageAliases} from '../worker/index.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url)));
 assert.equal(config.assets.run_worker_first, true);
@@ -58,4 +58,15 @@ for (const path of ['/wp-login.php', '/wp-admin/', '/wp-json/wp/v2', '/wp-conten
 }
 assert.equal((await visit('/a/?x=1', '', 'GET', 'https://www.ithacacommunityrecovery.org')).headers.get('Location'), apex + '/a/?x=1');
 assert.match((await visit('/', '', 'GET', 'https://icr-website.matt-kaskela.workers.dev')).headers.get('X-Robots-Tag'), /noindex/);
+// Old image URLs still resolve without storing the original files.
+env.ASSETS.fetch = async request => new Response(request.url);
+assert.equal(imageAliases.size, 20);
+for (const [oldPath, target] of imageAliases) {
+  const source = target.startsWith('/theme/') ? target.replace('/theme/', 'theme/static/') : 'content' + target;
+  assert.equal(readFileSync(new URL('../' + source, import.meta.url)).toString('ascii', 8, 12), 'WEBP');
+  assert.equal(await (await visit(oldPath + '?v=1')).text(), apex + target + '?v=1');
+  assert.equal(await (await visit(oldPath, '', 'HEAD')).text(), apex + target);
+}
+assert.equal(await (await visit('/wp-content/uploads/other.jpg')).text(), apex + '/wp-content/uploads/other.jpg');
+assert.match(await (await visit('/theme/images/logo.jpg', legacy)).text(), /^WordPress/);
 console.log('Public and preview routing tests passed');

@@ -12,8 +12,28 @@
     timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit'
   });
   let meetings = JSON.parse(document.getElementById('home-schedule').textContent);
-  let previous = '[]';
+  let previous = null;
   let timer;
+
+  const mobile = window.matchMedia('(max-width: 800px)');
+  const photoTemplate = hero.querySelector('#hero-picture');
+  let picture;
+
+  function syncPhoto() {
+    if (welcome.hidden && mobile.matches) {
+      picture?.remove();
+      picture = null;
+      return;
+    }
+    if (!picture) {
+      picture = photoTemplate.content.querySelector('picture').cloneNode(true);
+      hero.prepend(picture);
+    }
+    // Prevent a desktop meeting from fetching the mobile source on rotation.
+    const source = picture.querySelector('source');
+    source.media = welcome.hidden ? 'not all' : mobile.media;
+  }
+  mobile.addEventListener('change', syncPhoto);
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -87,6 +107,7 @@
     welcome.hidden = cards.length > 0;
     panel.hidden = !welcome.hidden;
     hero.classList.toggle('has-meetings', welcome.hidden);
+    syncPhoto();
     if (banner && hero.nextSibling !== (welcome.hidden ? banner : originalPosition)) {
       hero.parentNode.insertBefore(hero, welcome.hidden ? banner : originalPosition);
     }
