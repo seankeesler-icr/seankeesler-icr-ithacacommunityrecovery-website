@@ -35,6 +35,7 @@ The project requester approved requirements implemented in the website repositor
 Manual checks listed in the coverage column still apply. In addition to the implementation gaps below, these items remain proposed.
 
 - ACC-FR-04 — Calendar category and view controls passed manual checks for selection, hover and keyboard focus in Chromium, including grayscale and forced colors. Event details and form feedback still need review with images and motion disabled.
+- [ACC-FR-09](accessibility.md#acc-br-02--readable-information) — The Chill Challenge gallery uses lazy loading. Verify image requests and layout stability on a simulated slow connection, including announcement and event pages.
 - ACC-FR-06 and CON-FR-03 need confirmed accessible entrance and route details.
 - CON-FR-02 needs first-meeting attendance guidance. CON-FR-10 needs consistent event cost and registration details.
 - [Editorial standards](editorial-standards.md) require confirmation of group names, content reviews, permissions and responsibilities.
@@ -46,7 +47,6 @@ Flags beside requirement IDs describe this branch. **Unmet** marks a confirmed g
 
 | Area | Requirements | Finding |
 | --- | --- | --- |
-| [Image delivery](accessibility.md#acc-br-02--readable-information) | ACC-FR-09 | **Unmet** — Templates lack lazy loading for offscreen images. |
 | [Monitoring](calendar.md#cal-br-04--calendar-service-monitoring) | CAL-FR-09, 10 | **Unverified** — No independent checks or outage and recovery alerts appear in the repository. Confirm external monitoring with ICR. |
 | [Rental spaces](content.md#con-br-04--rentals-and-events) | CON-CR-12 | **Unmet** — Rentals shows only the Serenity Room photo and lacks details for each space. |
 | [Rental procedures](content.md#con-br-04--rentals-and-events) | CON-CR-13 | **Unmet** — Rentals omits how ICR confirms a booking. |
