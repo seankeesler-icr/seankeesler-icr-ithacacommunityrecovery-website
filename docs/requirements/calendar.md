@@ -6,7 +6,7 @@ The website and the display at 518 get meeting listings from the [ICR calendar s
 
 People need to find a meeting that fits their schedule and attendance needs without identifying themselves.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ People need to find a meeting that fits their schedule and attendance needs with
 
 Visitors need access to meeting information when the calendar service is unavailable.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ The [build plugin](../../plugins/recovery_calendar/__init__.py) requests fresh d
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
-| CAL-FR-06 | Request fresh data from the ICR calendar service first on every build. | Supply different live and saved schedules. Verify the build uses live data without requesting the published snapshot. | **Partial** — [Calendar tests](../../scripts/test_calendar_plugin.py) check feed requests. Verify source priority with both sources available. |
+| CAL-FR-06 **[Approved](README.md#approval-on-2027-01-01)** | Request fresh data from the ICR calendar service first on every build. | Supply different live and saved schedules. Verify the build uses live data without requesting the published snapshot. | **Partial** — [Calendar tests](../../scripts/test_calendar_plugin.py) check feed requests. Verify source priority with both sources available. |
 | CAL-FR-07 **Unmet** | If the calendar refresh fails, fetch `/calendar/meetings.json` from the live website. Use a valid snapshot for the calendar and signage. | Block the calendar service during a test build. Verify an unrelated edit appears, the calendar and signage retain the published meetings and the build reports fallback use. | **None** |
 | CAL-FR-08 **Unmet** | Preserve the original retrieval timestamp in the snapshot metadata across fallback builds. | Run two fallback builds. Verify both snapshots retain the original `updatedAt` value. | **None** |
 | CAL-FR-11 **Unmet** | Reject missing, invalid or expired snapshots and those without the required date range. Stop publication and retain the last deployment if neither source is usable. | With the service down, test each rejection case. Verify the deployed site stays unchanged. Test a valid snapshot at the age limit and one just beyond it. | **None** |
@@ -57,13 +57,14 @@ The [daily workflow](../../.github/workflows/daily-build-deploy.yml) requests a 
 
 Visitors need to join an online meeting directly from the homepage when it is in progress or starts within the next 10 minutes.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
 | CAL-FR-12 | List online and hybrid meetings from 10 minutes before their scheduled start until their scheduled end. | For a 7–8 p.m. Ithaca meeting, check that it is absent at 6:49, appears at 6:50, remains visible at 7:00 and 7:59, and disappears at 8:00. Exclude in-person-only meetings. | **Automated** — [Homepage timing](../../scripts/test-home-meetings.cjs) |
 | CAL-FR-13 | Replace the homepage welcome text with meeting names, fellowships and formats on the left of the hero photo. Hide the photo on mobile while meetings are displayed. Restore the welcome text when no meeting qualifies. Keep the first eligible meeting and its join button, when available, visible without scrolling. | On mobile and desktop, open the homepage with a featured announcement. Without scrolling, verify the meeting details and any join button are visible. Compare the labels with the calendar and check that the welcome text returns after the last meeting ends. | **Partial** — [Welcome text and labels](../../scripts/test-home-meetings.cjs). Check layout in a browser. |
 | CAL-FR-14 | Show a **Join via Zoom** button for each listed meeting with a public Zoom link. | With two overlapping meetings, verify each button opens the correct Zoom link directly. Remove one link and verify that meeting stays listed without a button. | **Partial** — [Link destinations](../../scripts/test-home-meetings.cjs). Check navigation in a browser. |
+| CAL-FR-15 | Show qualifying meetings from the saved schedule on the first render. Keep the homepage layout stable while live calendar data loads. | On desktop and mobile, delay the live response and load the homepage with a qualifying saved meeting and a featured announcement. Verify the meeting appears immediately without a flash of welcome text and the announcement stays in place. Return unchanged data and verify nothing shifts. Then change the live meeting details and verify the homepage reflects the changes. | **Partial** — [Saved schedule rendering and unchanged meeting cards](../../scripts/test-home-meetings.cjs). Verify visual stability and changed live data in a browser. |
 
 ## Questions for ICR
 

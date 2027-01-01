@@ -4,7 +4,7 @@
 
 Community members need to know what ICR does, who leads it and how to reach the right person.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ Visitors need to plan their arrival and understand the rules that apply at 518.
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
 | CON-FR-03 | Give the address, directions, parking and entrance details. Explain how to confirm room access and accessibility. | Follow the Visit page from street to meeting room. Check parking and accessible entrance directions against signs and staff guidance. | **None** |
-| CON-FR-11 | Make building rules easy to find and distinguish them from group practices. | Find the code of conduct from Visit and Rentals. Compare it with rules posted at 518. Find whom to ask about rules. | **None** |
+| CON-FR-11 **[Approved](README.md#approval-on-2027-01-01)** | Make building rules easy to find and distinguish them from group practices. | Find the code of conduct from Visit and Rentals. Compare it with rules posted at 518. Find whom to ask about rules. | **None** |
 
 ## CON-BR-04 — Rentals and events
 
@@ -42,7 +42,7 @@ Organizers need to compare rental spaces and know how to reserve one. Attendees 
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
-| CON-FR-06 | Rank the Rentals page first for room rental searches. | Search for “rent”, “rental”, “rentals”, “renting”, “venue”, “room hire” and “room reservation”. Verify Rentals ranks first for each. | **Automated** — [Search tests](../../scripts/test-search.cjs). |
+| CON-FR-06 **[Approved](README.md#approval-on-2027-01-01)** | Rank the Rentals page first for room rental searches. | Search for “rent”, “rental”, “rentals”, “renting”, “venue”, “room hire” and “room reservation”. Verify Rentals ranks first for each. | **Automated** — [Search tests](../../scripts/test-search.cjs). |
 | CON-FR-10 | Publish event dates, start times, end times when known, locations, costs and participation instructions in text. Explain required registration. | Hide images. Compare arrival time, location, cost and registration instructions with the organizer’s information. | **None** |
 
 | ID | Content requirement | Acceptance criteria | Automated coverage |
@@ -54,7 +54,7 @@ Organizers need to compare rental spaces and know how to reserve one. Attendees 
 
 Donors and volunteers need to understand how their contributions help and how to participate.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |

@@ -211,6 +211,12 @@ def add_context(generator):
                 item[key + 'Label'] = time.strftime('%I:%M %p').lstrip('0')
             groups[category].append(item)
     generator.context['signage_days'] = signage_days
+    # Only embed fields used for the homepage's first paint.
+    hero_fields = ('title', 'calType', 'modeType', 'startDateTime', 'endDateTime', 'zoomLink')
+    generator.context['home_meetings'] = [
+        {key: m[key] for key in hero_fields} for m in snapshot['meetings']
+        if m['modeType'] in ('Remote', 'Hybrid') and instant(m['endDateTime']).astimezone(ZONE).date() >= today
+    ]
     generator.context['calendar_snapshot'] = snapshot
     generator.context['calendar_today'] = groups
     generator.context['calendar_updated_label'] = instant(snapshot['updatedAt']).astimezone(ZONE).strftime('%B %d, %Y at %I:%M %p %Z')

@@ -1,4 +1,5 @@
 {% extends "base.html" %}{% block content %}
+<script type="application/json" id="home-schedule">{{ home_meetings|default([])|tojson }}</script>
 {% for post in featured_posts %}
 <a class="featured-post" href="{{ SITEURL }}/{{ post.url }}">
     <span class="featured-copy">
@@ -28,7 +29,7 @@
     </div>
 </section>
 <script src="{{ SITEURL }}/theme/calendar.js" defer></script>
-<script src="{{ SITEURL }}/theme/home-meetings.js" defer></script>
+<script>{% include "home-meetings.js" %}</script>
 {% if latest_posts %}<section class="latest-posts" aria-labelledby="latest-posts-title"><div class="latest-posts-heading"><h2 id="latest-posts-title">News &amp; Events</h2><a href="{{ SITEURL }}/news/">All news & events ›</a></div><div class="posts-list">{% for post in latest_posts %}{% include 'post-card.html' %}{% endfor %}</div></section>{% endif %}
 
 <section class="pathways" aria-label="How can we help?">{% for title,desc,url,icon in [('Volunteer with us','Give your

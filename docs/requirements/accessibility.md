@@ -6,7 +6,7 @@ Visitors should be able to find meetings, plan visits and contact ICR with assis
 
 People who use a keyboard or screen reader need to find meetings and contact ICR without assistance.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
@@ -21,10 +21,10 @@ Visitors need to read schedules and notices on small screens and with their pref
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
-| ACC-FR-03 | Support narrow screens and zoom. Offer a list view for dense schedules. | At 320 CSS pixels wide, then at 200% zoom, check the meeting list, address and form for clipping or overlap. | **None** |
+| ACC-FR-03 **[Approved](README.md#approval-on-2027-01-01)** | Support narrow screens and zoom. Offer a list view for dense schedules. | At 320 CSS pixels wide, then at 200% zoom, check the meeting list, address and form for clipping or overlap. | **None** |
 | ACC-FR-04 | Convey meaning without relying on color, images or motion alone. | Hide images, disable motion and use grayscale. Find an event time, distinguish errors from success and identify the selected filter. | **None** |
-| ACC-FR-07 | Keep text readable when site styles are removed. | Disable CSS or open Reader View. Check that category links, meeting names, times, formats and joining links remain distinct. | **Partial** — [Saved calendar](../../scripts/test_calendar_plugin.py) and [calendar display](../../scripts/test-calendar-display.cjs) tests check text spacing. Review the layout in a browser. |
-| ACC-FR-08 | Identify the current page or section in the primary navigation visually and for assistive technology. | On desktop and mobile, verify the current item is identifiable without color and announced by a screen reader. Check that Meetings remains the active section on AA, Al-Anon and Other Meetings pages. | **None** |
+| ACC-FR-07 **[Approved](README.md#approval-on-2027-01-01)** | Keep text readable when site styles are removed. | Disable CSS or open Reader View. Check that category links, meeting names, times, formats and joining links remain distinct. | **Partial** — [Saved calendar](../../scripts/test_calendar_plugin.py) and [calendar display](../../scripts/test-calendar-display.cjs) tests check text spacing. Review the layout in a browser. |
+| ACC-FR-08 **[Approved](README.md#approval-on-2027-01-01)** | Identify the current page or section in the primary navigation visually and for assistive technology. | On desktop and mobile, verify the current item is identifiable without color and announced by a screen reader. Check that Meetings remains the active section on AA, Al-Anon and Other Meetings pages. | **None** |
 
 ## ACC-BR-03 — Planning a visit
 
@@ -34,7 +34,7 @@ Visitors need to confirm meeting times and building access before traveling to 5
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
-| ACC-FR-05 | Keep meeting and contact details available without scripts. | Disable scripts. Find a dated meeting list and ICR’s phone number. | **Partial** — [Static schedule data](../../scripts/test_calendar_plugin.py). Verify the dated list and phone number in a browser with scripting off. |
+| ACC-FR-05 **[Approved](README.md#approval-on-2027-01-01)** | Keep meeting and contact details available without scripts. | Disable scripts. Find a dated meeting list and ICR’s phone number. | **Partial** — [Static schedule data](../../scripts/test_calendar_plugin.py). Verify the dated list and phone number in a browser with scripting off. |
 | ACC-FR-06 | Publish verified building access details and a contact for accommodation requests. | Check the Visit page against staff guidance on entrances and rooms. Find whom to contact with questions. | **None** |
 
 ## Questions for ICR

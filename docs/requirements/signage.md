@@ -4,7 +4,7 @@
 
 Visitors at 518 need to find upcoming meetings and their rooms at a glance.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ Visitors at 518 need to find upcoming meetings and their rooms at a glance.
 
 Meeting organizers need to keep online access details off public screens.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ Meeting organizers need to keep online access details off public screens.
 
 Visitors need access to meeting information when the [ICR calendar service](https://ithaca-recovery.vercel.app/) is unavailable.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |

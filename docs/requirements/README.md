@@ -1,6 +1,6 @@
 # ICR website business requirements
 
-**All active requirements are proposed.** They describe visitor needs and ways to verify them. They do not establish policy or confirm compliance.
+The register describes visitor needs, approval decisions and ways to verify each requirement. Approval does not certify compliance.
 
 | Area | What reviewers should consider |
 | --- | --- |
@@ -18,6 +18,27 @@
 Each business requirement (BR) states a need. Functional requirements (FRs) describe what the site or its contributors must do. Content requirements (CRs) specify what information to publish. Each row has acceptance criteria and test coverage. The section status applies to its rows unless a row states otherwise.
 
 Existing requirements keep their area and number. For example, `SIGN-06` is now `SIGN-FR-06`. The heading determines the parent BR. Retired IDs such as `SIGN-02` stay retired.
+
+## Approval on 2027-01-01
+
+The project requester approved requirements implemented in the website repository as of January 1, 2027. This decision covers the following sections and individual rows. A partially implemented section remains proposed, with approvals marked on individual rows.
+
+| Area | Approved sections | Additional approved rows |
+| --- | --- | --- |
+| [Accessibility](accessibility.md) | ACC-BR-01 | ACC-FR-03, 05, 07, 08 |
+| [Announcements](announcements.md) | ANN-BR-01, 02 | — |
+| [Calendar](calendar.md) | CAL-BR-01, 02, 05 | CAL-FR-06 |
+| [Content](content.md) | CON-BR-01, 05 | CON-FR-06, 11 |
+| [Inquiries](inquiries.md) | INQ-BR-01, 02, 03 | — |
+| [Signage](signage.md) | SIGN-BR-01, 02, 03 | — |
+
+Manual checks listed in the coverage column still apply. In addition to the implementation gaps below, these items remain proposed.
+
+- ACC-FR-04 needs a non-color cue for the selected calendar view.
+- ACC-FR-06 and CON-FR-03 need confirmed accessible entrance and route details.
+- CON-FR-02 needs first-meeting attendance guidance. CON-FR-10 needs consistent event cost and registration details.
+- [Editorial standards](editorial-standards.md) require confirmation of group names, content reviews, permissions and responsibilities.
+- [Privacy](privacy.md) requires decisions on optional analytics and confirmation of access controls for inquiry records. The site has no optional analytics integration to demonstrate consent and withdrawal.
 
 ## Implementation gaps
 

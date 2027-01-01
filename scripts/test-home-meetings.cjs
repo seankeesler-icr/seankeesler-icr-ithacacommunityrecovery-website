@@ -27,20 +27,29 @@ const meetings = ICRCalendar.normalize([
 ]);
 const start = Date.parse(meeting.startDateTime);
 let now = start - 660000;
-let tick;
-vm.runInNewContext(fs.readFileSync(require.resolve('../theme/static/home-meetings.js'),'utf8'), {
+let tick, ready;
+vm.runInNewContext(fs.readFileSync(require.resolve('../theme/templates/home-meetings.js'),'utf8'), {
   window:{ICRCalendar:{...ICRCalendar, createScheduleLoader:() => async () => ({meetings})}},
   document:{
     querySelector:s => s === '.hero-photo' ? hero : null,
-    createElement:() => new Element(), addEventListener() {}
+    getElementById:() => ({textContent:JSON.stringify(meetings.map(m => ({
+      ...m, description:undefined, startDateTime:new Date(m.startDateTime).toISOString()
+    })))}),
+    createElement:() => new Element(),
+    addEventListener(name, fn) { if (name === 'DOMContentLoaded') ready = fn; }
   },
   Date:class extends Date { static now() { return now; } },
   setTimeout:fn => { tick = fn; }, clearTimeout() {}, setInterval() {}
 });
+assert.equal(panel.hidden, true);
+now = start - 600000;
+tick();
+assert.equal(panel.hidden, false);
+const initialCard = list.firstChild;
+ready();
 setImmediate(() => {
-  assert.equal(panel.hidden, true);
-  now = start - 600000;
-  tick();
+  assert.equal(list.firstChild, initialCard);
+
   assert.equal(welcome.hidden, true);
   assert.equal(list.children.length, 3);
   const [hybrid, missing, remote] = list.children;

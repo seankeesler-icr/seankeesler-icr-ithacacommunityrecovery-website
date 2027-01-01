@@ -4,7 +4,7 @@
 
 Editors need promotions to start and end on the intended dates without a manual update.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ Editors need promotions to start and end on the intended dates without a manual 
 
 Visitors need to distinguish current events from past or upcoming promotions, including when following a saved link.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |

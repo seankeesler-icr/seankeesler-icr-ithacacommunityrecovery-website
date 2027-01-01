@@ -1,21 +1,17 @@
 (() => {
   'use strict';
   const hero = document.querySelector('.hero-photo');
-  const calendar = window.ICRCalendar;
-  if (!hero || !calendar) return;
+  if (!hero) return;
 
   const welcome = hero.querySelector('.hero-copy');
   const panel = hero.querySelector('.hero-meetings');
   const list = panel.querySelector('[data-list]');
   const banner = document.querySelector('.featured-post');
   const originalPosition = hero.nextSibling;
-  const load = calendar.createScheduleLoader({
-    api: hero.dataset.api, snapshotURL: hero.dataset.snapshot
-  });
   const time = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit'
   });
-  let meetings = [];
+  let meetings = JSON.parse(document.getElementById('home-schedule').textContent);
   let previous = '[]';
   let timer;
 
@@ -50,7 +46,9 @@
       visible.push({meeting, start, end, upcoming, status});
     }
     timer = setTimeout(render, next - now);
-    const key = JSON.stringify(visible.map(item => item.meeting));
+    // Ignore differences in non-displayed fields and timestamp formats.
+    const key = JSON.stringify(visible.map(({meeting: m, start, end}) =>
+      [m.title, m.calType, m.modeType, start, end, m.zoomLink]));
     function updateStatus(node, item) {
       node.className = item.upcoming ? 'meeting-status upcoming' : 'meeting-status';
       node.textContent = item.status;
@@ -74,7 +72,7 @@
       for (const label of [...meeting.calType, format]) badges.append(element('span', label));
       card.append(status, element(index ? 'h2' : 'h1', meeting.title), badges,
         element('p', `${time.format(start)} – ${time.format(end)} ET`));
-      const link = calendar.safeLink(meeting.zoomLink);
+      const link = meeting.zoomLink;
       if (link) {
         const join = element('a', 'Join via Zoom ↗', 'button');
         join.href = link;
@@ -94,20 +92,30 @@
     }
   }
 
-  async function refresh() {
-    const today = calendar.localDate();
-    try {
-      const result = await load(today, calendar.addDays(today, 1), {force: true});
-      meetings = result.meetings;
-    } catch {
-      // Keep the last usable schedule. The clock still removes ended meetings.
-    }
-    render();
-  }
+  // Render before the deferred calendar bundle or network response is needed.
+  render();
+  document.addEventListener('DOMContentLoaded', () => {
+    const calendar = window.ICRCalendar;
+    if (!calendar) return;
+    const load = calendar.createScheduleLoader({
+      api: hero.dataset.api, snapshotURL: hero.dataset.snapshot
+    });
 
-  refresh();
-  setInterval(() => { if (!document.hidden) refresh(); }, 300000);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) { render(); refresh(); }
+    async function refresh() {
+      const today = calendar.localDate();
+      try {
+        const result = await load(today, calendar.addDays(today, 1), {force: true});
+        meetings = result.meetings.map(m => ({...m, zoomLink: calendar.safeLink(m.zoomLink) || ''}));
+      } catch {
+        // Keep the last usable schedule. The clock still removes ended meetings.
+      }
+      render();
+    }
+
+    refresh();
+    setInterval(() => { if (!document.hidden) refresh(); }, 300000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { render(); refresh(); }
+    });
   });
 })();

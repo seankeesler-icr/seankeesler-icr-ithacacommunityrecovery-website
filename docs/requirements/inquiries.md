@@ -4,7 +4,7 @@
 
 Visitors need a way to contact the appropriate ICR team and receive a response.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Visitors need a way to contact the appropriate ICR team and receive a response.
 
 Visitors need to know whether ICR received an inquiry and be able to retry without creating duplicates.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ Visitors need to know whether ICR received an inquiry and be able to retry witho
 
 Staff need to know when an inquiry arrives and be able to retrieve it if email fails.
 
-**Status** — Proposed
+**Status** — [Approved](README.md#approval-on-2027-01-01)
 
 | ID | Functional requirement | Acceptance criteria | Automated coverage |
 | --- | --- | --- | --- |
