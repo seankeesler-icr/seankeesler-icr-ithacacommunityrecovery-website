@@ -1,6 +1,8 @@
 # Chill Challenge page
 
-`content/announcements/2027/chill-challenge.md` uses `theme/templates/chill-challenge.html`. The main menu includes **Chill Challenge**, linking to `/chill-challenge-2027/`. The donation page also links to it.
+`content/announcements/2027/chill-challenge.md` uses `theme/templates/chill-challenge.html`. The 2027 campaign is retired. Both `/chill-challenge-2027/` and `/chill-challenge-fundraising/` show notices for visitors following old links. The event is off the menu. Donate keeps a year-round description without a link while the campaign is inactive. See [Retire a campaign or temporary page](sop/organize-announcements.md#retire-a-campaign-or-temporary-page).
+
+## Original campaign
 
 The overview adapts the user-supplied screenshot into the existing cream/green/rust theme. It describes the fundraiser without promoting the screenshot’s expired 2025 date, unverified totals, or registration availability. The official website has a 2027 sponsorship announcement alongside older dates and closed registration text, so time-sensitive arrangements remain on that site. Registration/donation transactions are handled there; this page introduces the event and links out.
 

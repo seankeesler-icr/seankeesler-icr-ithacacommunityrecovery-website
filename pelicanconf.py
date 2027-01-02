@@ -31,7 +31,7 @@ DEFAULT_PAGINATION = False
 FEED_ALL_ATOM = CATEGORY_FEED_ATOM = TRANSLATION_FEED_ATOM = AUTHOR_FEED_ATOM = AUTHOR_FEED_RSS = None
 # Only set verified, public Google Forms embed URLs. No credentials belong here.
 FORMS = {'contact': '', 'rentals': 'https://docs.google.com/forms/d/e/1FAIpQLSfgLguEQGfOCY_FvsADG2GUuy9pPpQbxTwlKpnyoBN8E8-jmg/viewform?embedded=true', 'volunteer': '', 'subscribe': ''}
-NAV = [('Meetings', 'icr-new-meetings-page/'), ('Visit 518', 'visit/'), ('Rentals', 'rentals/'), ('Chill Challenge', 'chill-challenge-2027/'), ('About', 'about/')]
+NAV = [('Meetings', 'icr-new-meetings-page/'), ('Visit 518', 'visit/'), ('Rentals', 'rentals/'), ('About', 'about/')]
 NEWSLETTER_URL = 'https://www.zeffy.com/en-US/newsletter-form/subscribe-to-get-notified-about-new-events-17150?utm_source=website'
 FOOTER_NAV = [('News & events', 'news/'), ('Contact', 'contact/'), ('Resources', 'resources/'), ('Volunteer', 'volunteer/'), ('Subscribe', NEWSLETTER_URL), ('Code of Conduct', 'code-of-conduct/'), ('Search', 'search/')]
 

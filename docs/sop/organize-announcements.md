@@ -49,6 +49,26 @@ Event_image: announcements/2026/images/alcathon-2026.webp
 Social_image: announcements/2026/images/alcathon-2026.webp
 ```
 
+## Retire a campaign or temporary page
+
+Use this procedure for dedicated pages such as the Chill Challenge. Scheduled posts use `Hide_on`.
+
+1. Keep the Markdown, images, slug and template in place. Update the metadata at the top of each campaign page, including any fundraising guide. The title and description become the public notice. For example,
+
+   ```text
+   Campaign_status: retired
+   Title: Thank you for supporting the 2027 Chill Challenge!
+   Description: We’re grateful to everyone who participated, volunteered, and donated.
+   Retired_link: donate/
+   Retired_label: Support Ithaca Community Recovery
+   ```
+
+2. For an optional button, supply both a site path without a leading slash and a label. Point a retired guide back to the event page. The original body stays in the file and visitors see only the notice in its place.
+3. Remove promotional links from other pages, including Donate. Keep the year-round description of the Ithaca Chill Challenge on Donate and link it only while the campaign is active. Ask the site maintainer to remove the campaign from `NAV` in `pelicanconf.py` if listed.
+4. [Preview the site](preview-changes.md). Open each old URL and test its button. Check that registration links are gone and the pages are absent from site search and the sitemap. The notice also asks search engines to stop indexing the page.
+
+For a new annual campaign, create pages in the new year’s folder with unique slugs. Omit the retirement fields and write a new title and description.
+
 ## Verify links and visibility
 
 [Preview the site](preview-changes.md). Check the page at its slug, such as `/alcathon-2026/`. Keep existing slugs when moving pages. Check new slugs across all years and permanent pages because the year folder does not appear in the page URL. Verify the banner, full-size flyer, social preview image and links between related pages.

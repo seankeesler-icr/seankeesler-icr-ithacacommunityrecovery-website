@@ -1,5 +1,5 @@
 <meta name="description" content="{{ description|e }}">
-<meta name="robots" content="{{ (page.robots if page and page.robots else SEO.robots)|e }}">
+<meta name="robots" content="{{ ("noindex, follow" if retired else page.robots if page and page.robots else SEO.robots)|e }}">
 <link rel="canonical" href="{{ canonical|e }}">
 {% if not page %}
 {% if SEO.bing_verification %}<meta name="msvalidate.01" content="{{ SEO.bing_verification|e }}">{% endif %}

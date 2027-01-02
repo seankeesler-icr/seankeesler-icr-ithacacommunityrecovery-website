@@ -15,7 +15,7 @@ Gifts to the annual fund cover day-to-day expenses and improvements to the build
 ## Other ways to give
 
 - **Sponsorships.** [Explore sponsorship opportunities](https://www.zeffy.com/en-US/donation-form/support-recovery-2026-corporate-sponsorships-for-icr) for ICR events and spaces.
-- **Ithaca Chill Challenge.** [Take the plunge or support a participant](../chill-challenge-2027/) in our New Year’s Day fundraiser.
+- **Ithaca Chill Challenge.** Every New Year’s Day, participants raise funds for ICR by letting donors vote on whether they take a plunge into Cayuga Lake or stay dry.
 - **Planned giving.** [Learn how to include ICR in your will or trust](../planned-giving/).
 
 Zeffy processes online annual gifts and sponsorships.
